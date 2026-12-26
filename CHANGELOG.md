@@ -4,6 +4,28 @@ All notable changes to Data Studio are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.4] - 2026-12-26
+
+### Added
+
+- Interactive architecture explorer published with GitHub Pages: click any
+  conversation entry, UI workspace, Host module, context source or guardrail to
+  inspect its role and implementation link. The page includes bilingual copy,
+  light/dark themes, keyboard-accessible controls and pausable flow animation.
+
+### Fixed
+
+- Removed the ambiguous semver caret and tool-namespace wildcard from the
+  architecture diagrams: the labels now read `DSH 0.3.x` and `15 native tools`
+  (or their Chinese equivalents), while the exact range remains in Requirements.
+- Simplified the README DSH compatibility badge to `0.3.x`; the technical
+  requirement still states `^0.3.0-rc.5`.
+
+### Changed
+
+- The architecture image and its caption now open the interactive explorer.
+  Static previews remain available for README hosts and offline viewing.
+
 ## [0.1.3] - 2026-12-26
 
 ### Changed

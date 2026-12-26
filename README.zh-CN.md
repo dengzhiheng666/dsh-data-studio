@@ -10,8 +10,9 @@
 <a href="https://www.npmjs.com/package/dsh-data-studio"><img src="https://img.shields.io/npm/v/dsh-data-studio?color=CB3837&amp;logo=npm&amp;logoColor=white" alt="npm version"></a>
 <a href="#quality"><img src="https://img.shields.io/badge/tests-159%20passing-16A34A" alt="159 项测试通过"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2563EB" alt="Apache 2.0 许可证"></a>
-<a href="#quick-start"><img src="https://img.shields.io/badge/DeepSeek%20Harness-%5E0.3.0--rc.5-0F766E" alt="DeepSeek Harness ^0.3.0-rc.5"></a>
+<a href="#quick-start"><img src="https://img.shields.io/badge/DeepSeek%20Harness-0.3.x-0F766E" alt="DSH 0.3.x"></a>
 <a href="https://github.com/dengzhiheng666/dsh-data-studio/stargazers"><img src="https://img.shields.io/github/stars/dengzhiheng666/dsh-data-studio?style=flat&amp;color=0F766E" alt="GitHub stars"></a>
+<a href="https://dengzhiheng666.github.io/dsh-data-studio/"><img src="https://img.shields.io/badge/architecture-explorer-0F766E" alt="交互式架构探索"></a>
 
 <p>
   <a href="#demo">演示</a>&nbsp;·&nbsp;
@@ -25,7 +26,7 @@
   <a href="README.md">English</a>
 </p>
 
-<sub><b>v0.1.3</b> · 内置导览与双语文档更新 · 8 个工作区 · 15 个原生 Agent 工具 · 内置中英文保险演示 · 已在 DSH 0.3.0-rc.5（Windows Desktop）验证</sub>
+<sub><b>v0.1.4</b> · 内置导览与双语文档更新 · 8 个工作区 · 15 个原生 Agent 工具 · 内置中英文保险演示 · 已在 DSH 0.3.0-rc.5（Windows Desktop）验证</sub>
 
 </div>
 
@@ -265,9 +266,14 @@ dsh-data-studio 为双向协作而设计，而不只是一个单向的「问 AI�
 ## 架构
 
 <p align="center">
-  <a href="docs/assets/readme/architecture.zh.png" title="查看原图">
+  <a href="https://dengzhiheng666.github.io/dsh-data-studio/" title="打开交互式架构探索">
     <img src="docs/assets/readme/architecture.zh.png" alt="架构图：DSH 对话与 Agent 调用 15 个插件内工具；React UI 与 Host StudioService 共用同一个工作区；Host 对工作区文件、数据库、知识库与现有 DSH 会话执行受控 I/O。" width="100%"  />
   </a>
+</p>
+
+<p align="center">
+  <a href="https://dengzhiheng666.github.io/dsh-data-studio/"><b>▶ 打开交互式架构探索 →</b></a><br/>
+  <sub>在交互页面中点击任意模块，查看它的职责、数据流与护栏。上方为静态预览图。</sub>
 </p>
 
 运行在 **DSH Host 内的纯 Node 引擎**。React UI 与 15 个 Agent 工具在同一个 `StudioService` 相遇。没有 Python sidecar、第二套模型客户端，也没有额外的本地 HTTP 服务：owner-only RPC 复用 DSH 的连接，`ctx.tools` / `ctx.effect` 管理工具生命周期。UI 由 `src/client/` 经 esbuild 构建为 `client.js`，再由 DSH 客户端模块加载。

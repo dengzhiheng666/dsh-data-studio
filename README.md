@@ -10,8 +10,9 @@
 <a href="https://www.npmjs.com/package/dsh-data-studio"><img src="https://img.shields.io/npm/v/dsh-data-studio?color=CB3837&amp;logo=npm&amp;logoColor=white" alt="npm version"></a>
 <a href="#quality"><img src="https://img.shields.io/badge/tests-159%20passing-16A34A" alt="159 tests passing"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2563EB" alt="License Apache 2.0"></a>
-<a href="#quick-start"><img src="https://img.shields.io/badge/DeepSeek%20Harness-%5E0.3.0--rc.5-0F766E" alt="DeepSeek Harness ^0.3.0-rc.5"></a>
+<a href="#quick-start"><img src="https://img.shields.io/badge/DeepSeek%20Harness-0.3.x-0F766E" alt="DSH 0.3.x"></a>
 <a href="https://github.com/dengzhiheng666/dsh-data-studio/stargazers"><img src="https://img.shields.io/github/stars/dengzhiheng666/dsh-data-studio?style=flat&amp;color=0F766E" alt="GitHub stars"></a>
+<a href="https://dengzhiheng666.github.io/dsh-data-studio/"><img src="https://img.shields.io/badge/architecture-explorer-0F766E" alt="Interactive architecture explorer"></a>
 
 <p>
   <a href="#demo">Demo</a>&nbsp;·&nbsp;
@@ -25,7 +26,7 @@
   <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-<sub><b>v0.1.3</b> · Guided tour + documentation release · 8 workspaces · 15 native agent tools · Built-in bilingual demo · Tested on DSH 0.3.0-rc.5 (Windows Desktop)</sub>
+<sub><b>v0.1.4</b> · Guided tour + documentation release · 8 workspaces · 15 native agent tools · Built-in bilingual demo · Tested on DSH 0.3.0-rc.5 (Windows Desktop)</sub>
 
 </div>
 
@@ -265,9 +266,14 @@ The plugin adds no telemetry. This is a security posture, not a compliance certi
 ## Architecture
 
 <p align="center">
-  <a href="docs/assets/readme/architecture.en.png" title="Open full-resolution image">
+  <a href="https://dengzhiheng666.github.io/dsh-data-studio/" title="Open the interactive architecture explorer">
     <img src="docs/assets/readme/architecture.en.png" alt="Architecture: DSH chat and agent call 15 plugin-local tools; the React UI and Host StudioService share one workspace; the Host performs workspace-scoped I/O against files, databases, knowledge and the existing DSH session." width="100%"  />
   </a>
+</p>
+
+<p align="center">
+  <a href="https://dengzhiheng666.github.io/dsh-data-studio/"><b>▶ Open the interactive architecture explorer →</b></a><br/>
+  <sub>Click any block in the live page to inspect its role, flow and guardrails. The image above is the static preview.</sub>
 </p>
 
 A **pure Node engine inside the DSH Host**. The React UI and the 15 agent tools meet at the same `StudioService`. There is no Python sidecar, no second model client and no separate local HTTP server: owner-only RPC rides DSH's connection, while `ctx.tools` / `ctx.effect` own the plugin's tool lifecycle. The UI bundle is built from `src/client/` to `client.js` and loaded as a DSH client module.
