@@ -4,6 +4,14 @@ All notable changes to Data Studio are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-12-26
+
+### Fixed
+
+- Regenerated the English and Simplified Chinese architecture diagrams from a
+  clean UTF-8 source. Em dashes, middle dots, arrows and Chinese labels now
+  render correctly in the README on GitHub and npm.
+
 ## [0.1.1] - 2026-12-26
 
 ### Added

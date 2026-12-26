@@ -24,7 +24,7 @@
   <a href="README.md">English</a>
 </p>
 
-<sub><b>v0.1.1</b> · 内置导览与双语文档更新 · 8 个工作区 · 15 个原生 Agent 工具 · 内置中英文保险演示 · 已在 DSH 0.3.0-rc.5（Windows Desktop）验证</sub>
+<sub><b>v0.1.2</b> · 内置导览与双语文档更新 · 8 个工作区 · 15 个原生 Agent 工具 · 内置中英文保险演示 · 已在 DSH 0.3.0-rc.5（Windows Desktop）验证</sub>
 
 </div>
 

@@ -24,7 +24,7 @@
   <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-<sub><b>v0.1.1</b> · Guided tour + documentation release · 8 workspaces · 15 native agent tools · Built-in bilingual demo · Tested on DSH 0.3.0-rc.5 (Windows Desktop)</sub>
+<sub><b>v0.1.2</b> · Guided tour + documentation release · 8 workspaces · 15 native agent tools · Built-in bilingual demo · Tested on DSH 0.3.0-rc.5 (Windows Desktop)</sub>
 
 </div>
 
