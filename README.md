@@ -1,127 +1,348 @@
-# dsh-data-studio — Data Studio for DeepSeek Harness
+<div align="center">
 
-**A governed Data Studio that lives inside DSH — and talks to DSH's native chat.**
+<img src="docs/assets/readme/hero.en.jpg" alt="dsh-data-studio — Your data, in dialogue. Native Data Studio for DeepSeek Harness." width="100%" />
 
-dsh-data-studio turns the Data Studio from Kung Fu Whale into a native DeepSeek Harness plugin. It is a pure-Node engine (no Python sidecar, no second model client, no separate API key) with an enterprise-minded local workspace, eight working surfaces, and first-class tools for the native DSH chat.
+# dsh-data-studio
 
-> Tested on DSH **0.3.0-rc.5** (Windows Desktop). Requires DSH `^0.3.0-rc.5`.
+**Your data, in dialogue.** A governed analytics workspace that docks beside your DeepSeek Harness conversations — with SQL, pivots, 20 chart types, dashboards, cited reports, a knowledge base and automations in one place. Your native DSH agent works in the same workspace through 15 plugin-local tools.
 
-## What you get
+<a href="https://www.npmjs.com/package/dsh-data-studio"><img src="https://img.shields.io/npm/v/dsh-data-studio?color=CB3837&amp;logo=npm&amp;logoColor=white" alt="npm version"></a>
+<a href="#quality"><img src="https://img.shields.io/badge/tests-159%20passing-16A34A" alt="159 tests passing"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2563EB" alt="License Apache 2.0"></a>
+<a href="#quick-start"><img src="https://img.shields.io/badge/DeepSeek%20Harness-%5E0.3.0--rc.5-0F766E" alt="DeepSeek Harness ^0.3.0-rc.5"></a>
+<a href="https://github.com/dengzhiheng666/dsh-data-studio/stargazers"><img src="https://img.shields.io/github/stars/dengzhiheng666/dsh-data-studio?style=flat&amp;color=0F766E" alt="GitHub stars"></a>
 
-Data Studio now docks in the **right-hand sidebar**, so the conversation and its composer stay visible beside it:
+<p>
+  <a href="#demo">Demo</a>&nbsp;·&nbsp;
+  <a href="#quick-start">Quick start</a>&nbsp;·&nbsp;
+  <a href="#gallery">Screenshots</a>&nbsp;·&nbsp;
+  <a href="#workspaces">Workspaces</a>&nbsp;·&nbsp;
+  <a href="#agent">Agent workflow</a>&nbsp;·&nbsp;
+  <a href="#security">Security</a>&nbsp;·&nbsp;
+  <a href="#architecture">Architecture</a>&nbsp;·&nbsp;
+  <a href="CHANGELOG.md">Changelog</a>&nbsp;·&nbsp;
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-- Open it from the **数据工作室** header action in any conversation, or from the right-sidebar guide's Data Studio card. The right-sidebar tab is remembered; the header action reopens it if closed.
-- On plugin load it opens once for the session already on screen. It is scoped to that session's workspace and stays in sync with the chat's tools.
-- Use the DSH right-sidebar fullscreen control for a wider BI-style working surface, then return to the side-by-side layout.
-- **Right-side collapsible settings docks across all eight workspaces**: chart settings, pivot fields, SQL saved queries, data sources, report outline, knowledge documents, automation list and dashboard canvas settings all dock on the right. Each dock collapses to a slim labeled rail with one click, expands again from the rail, and remembers its state per tab across tab switches and reloads. Collapsing gives the chart/table canvas the full width.
-- The main tab bar starts with **Data → SQL → Pivot → Charts → Dashboard → Analysis → Knowledge → Automation**, matching the first-run workflow (connect a source first, then write queries). New workspaces and the demo open on Data by default; existing workspaces keep their last active tab.
+<sub><b>v0.1.1</b> · Guided tour + documentation release · 8 workspaces · 15 native agent tools · Built-in bilingual demo · Tested on DSH 0.3.0-rc.5 (Windows Desktop)</sub>
 
-| Workspace | What it does |
+</div>
+
+---
+
+<a id="overview"></a>
+## Why dsh-data-studio?
+
+> Most analytics tools ask you to leave the conversation. dsh-data-studio puts the workspace next to it — same DSH model, same permissions, same session.
+
+| Pillar | What it means for you |
 | --- | --- |
-| **SQL** | CodeMirror 6 **permission-aware** SQL editor with DSH-tinted syntax colors, line numbers, bracket matching, **context-aware autocomplete**, dialect detection from the source, and live syntax/access diagnostics with an inline status bar. **Autocomplete**: typing `p` in a SELECT list opens a menu of columns starting with `p` (ranked above SQL keywords, with table and type detail plus a schema tooltip); after `FROM` / `JOIN` it shows matching tables with column/row-count details instead of keyword noise. Columns are also suggested in `WHERE`, `ON`, `GROUP BY`, `ORDER BY`, `HAVING`, `SET` and `RETURNING`; alias-qualified (`s.`), table-qualified and schema-qualified paths work, comma-separated FROM lists are understood, and referencing tables in the whole statement lets `SELECT p` work even before the FROM line is typed. **Tab accepts the highlighted completion** (Shift-Tab and normal Tab still indent when no menu is open), Enter also accepts, Esc closes, and Ctrl+Space opens it explicitly. Completion stays quiet inside strings/comments and after AS aliases; it reads the latest source schema without recreating the editor. Read-only is the default; on sources explicitly marked **Can modify data**, the editor shows a writable badge and accepts one `INSERT` / `UPDATE` / `DELETE` / `REPLACE` statement at a time, with affected-row feedback (DDL, ATTACH, PRAGMA writes and admin statements stay blocked). Saved queries & history, Ctrl/⌘+Enter run (selection or whole statement), **SQL result table parity with the Data tab**: per-column filter menu with active filter chips, quick search, column sort, live filtered/total row counts, CSV export of the filtered view, **Generate query** from the current result filters (a new editable saved query opens in SQL, not auto-run), and **Save as data source** for all rows in the filtered result snapshot. Result filters run client-side over the returned rows and preserve the original 1000-row/result truncation; they never re-execute the database query. Quick Visual tab and AI-insights handoff to native chat remain. **SQL selection → DSH agent reference**: select query text and press **Ctrl+Shift+I** (or click the selection-only *Reference in chat* status-bar button) to insert the selection as an atomic inline quote in the conversation composer without sending. The sent blockquote carries a stable reference id plus the selected lines; a hover summary shows source, query, line range and character count. On the next turn the native Agent calls `data_studio_sql_reference` to load the whole current query, original snapshot, full source schema and recent run metadata, then can answer about the selected part and propose a complete replacement via `data_studio_sql_propose_edit`. Proposed changes are rendered **inline inside the SQL editor itself** (no separate review panel below): original lines get a red background, and the suggested replacement appears directly beneath each line as a green inline widget with its own **Reject / Accept** buttons. Every changed line (or an indivisible structural block) is independently reviewable, with a compact inline header showing the summary, pending count, and **Reject all / Accept all** one-click actions. **Alt+A** accepts, **Alt+R** rejects, **Alt+↑/↓** selects, and buttons also work with the keyboard; clicking the red line or green suggestion selects it. An accepted line is applied immediately (results are cleared) while a rejected line keeps the original SQL; accepted and rejected lines can be mixed. Accept all validates and applies the remaining proposed SQL; reject all clears the remaining suggestions without changing the current SQL. The editor grows while reviewing and scrolls selected suggestions into view. Invalid partial acceptances are blocked by the SQL guard; stale proposals against manual edits show an inline warning and a dismiss button. **AI Insights → result reference**: after running a query, the AI Insights panel has **Reference query result to DSH**. It captures the displayed result snapshot (columns, rows, types, elapsed time, truncation) together with the whole executed SQL, current saved query SQL, source schema and related metadata, then inserts a compact `[Data Studio query result reference: resref_…]` quote into the chat composer without sending. The user types their own question and sends it. The Agent calls `data_studio_result_reference` for paged rows (offset/limit), column statistics, full query/schema context and pending proposals; it can then propose SQL changes through the same per-line red/green review even from a result reference. Stale, failed or data-changing results cannot be referenced. |
-| **Data** | Sources explorer, lazy schema refresh, table/column browser, **Excel-style per-column filters**, quick search, server-side paging and sorting, CSV export, column metadata and an interactive ER-style relationship graph. Every table column header has a funnel button: it opens a sortable, searchable checklist of distinct values (respecting other active columns), Select All, Clear / Apply, and a collapsible advanced operator editor (equals, contains, comparisons, between, blanks). Filters from different columns combine with AND; active-filter chips and Clear all make the current state visible. **SSMS Object Explorer-style right-click menus** are available on data sources, tables and columns: source → new SQL query / browse tables / refresh / copy name or connection; table → **Select Top 1000 Rows** / Top 100 / script SELECT / copy SELECT or qualified name / view columns or relationships / refresh; column → Top 1000 values for this column / Top 1000 distinct / ascending or descending Top 1000 / non-null count / column SELECT script / copy name. Data-view menu queries open a new saved SQL tab and execute once automatically, with dialect-correct TOP / FETCH FIRST / LIMIT syntax; scripts and source new queries open in the editor without running. **Save the filtered Data table as a personal SQLite data source**: the header has **Generate query** (creates a new saved `SELECT … WHERE/ORDER BY` query against the original source, opens it in SQL, does not auto-run) and **Save as data source** (in-app name dialog; materializes **all matching rows across every page**, not just the visible 100 rows, into a standalone readonly SQLite file under `.kungfu-studio/personal-data/` for real workspaces or `.kungfu-studio/demo/snapshots/` for demo). Saving also adds a `SELECT * FROM "table"` reader query, so the new source is visible in the Data tab and immediately selectable as a pivot/chart dataset; names are auto-deduplicated. Current quick search, column filters and sort are included. **Every data cell** has its own right-click menu: **Reference cell to DSH (includes the full row)**, **Copy cell value**, and **Copy column = value**. The DSH reference carries a stable cell reference id, column/value, row number on the current page, complete captured row, row-identity basis (primary key / unique column / explicit all-column fallback) and write readiness; it lands in the chat composer as an un-sent `[Data Studio cell reference: cellref_…]` quote so the user can ask the Agent to create or update a query. Menus are keyboard navigable (↑ ↓ / Enter / Esc), portal-rendered and positioned inside the viewport. The source dialog has a **Read-only / Can modify data** access picker per source. For **TXT** files, the layout selector auto-probes **separator-delimited** text (comma, semicolon, tab, pipe or whitespace) versus **fixed-width** columns; the user can force either layout, choose a delimiter, or provide explicit character widths. |
-| **Pivot** | Excel-style **Fields board**: search fields, then drag them into Rows, Columns, Values or Filters; drag chips between zones or onto another chip to reorder. Clean grouped headers show each column field once, with a separate measure caption/row so labels are not repeated. **Row totals, column totals and the grand-total corner** can be toggled independently; sticky row labels and single-measure row totals stay visible while scrolling. **Heatmap** ships with a blue default plus teal, amber, violet, red–green diverging, red–blue diverging and neutral gray palettes, adjustable intensity, reverse, and a live legend. Rows (up to 4), columns (up to 3), multiple measures with sum/avg/count/min/max/countDistinct, inline editable filters, number formats, sort, CSV export. Quick 行/列/Σ buttons remain as keyboard/mouse-friendly fallbacks. |
-| **Charts** | 20 chart types from the vendored KFW SVG engine, linked-pivot or direct-query data, SVG/PNG export. **Type-aware professional inspector**: only settings the selected chart can actually honour are shown. All types get title/subtitle, number format and decimals, palette (except semantic waterfall), plus applicable labels, legend visibility/position (top/bottom), grid lines, X/Y axis titles, categories sort, Top N with optional Other bucket, stacked/100% modes, average or custom target/reference lines (cartesian axes) and linear trendline + R² for scatter/bubble. Chart-specific controls: **waterfall** opening baseline, total column, increase/decrease colours; **donut** inner radius and centre total; **histogram** bins; **box** mean/outlier visibility; **heatmap** colour-scale reversal and value labels; **radar** fill opacity; **gauge** minimum/maximum/target; **bubble** size legend; **sankey** flow-link opacity. **Tableau Modern** is the default (Tableau 10 colours); eight further curated Power BI/Office, Blue-Teal, Warm Executive, Green Finance, Plum, Soft Office and Slate palettes replace the over-saturated sets, and waterfall uses dedicated semantic increase/decrease/neutral-total colours instead of the UI brand colour. The chart type picker is a compact icon-only 5-column tile grid with 19px line glyphs: the active type name is shown beside the section heading, and every tile has a hover hint and accessible name. **Pivot Chart** mode opens a draggable Pivot fields dialog that edits the linked PivotTable live, so field layout uses the same Excel-style board as the Pivot tab. |
-| **Dashboard** | Responsive grid with KPI, chart, pivot and Markdown note widgets; layout mode with keyboard-friendly controls, auto-arrange, widget settings, per-widget data loading. |
-| **Analysis** | Structured reports with live embedded charts at the top, chart attachment picker/remove/edit links, outline, templates, per-section briefs, Markdown editing, preview, Markdown/HTML export. **Agentic knowledge citations**: inline `[n]` superscripts link to numbered source notes with title, section heading, retrieved excerpt, source, query and chunk id. Each section has a knowledge button for local retrieval and one-click citing; AI drafting instructions require the native chat to call knowledge tools, cite only retrieved chunks and write citations back with the report. |
-| **Knowledge** | Workspace-scoped **knowledge base** on its own SQLite database (`.kungfu-studio/knowledge.sqlite`), separate from data sources. Search, ranked excerpts, tags, document/chunk viewer. Add pasted Markdown/TXT, upload workspace files (PDF, DOCX, HTML, Markdown, TXT) or fetch a public web page. Text is chunked with Markdown heading context; retrieval is local lexical-hybrid BM25-style search (CJK bigrams + Latin tokens) with no extra model/API key. The built-in demo includes a separate in-memory SQLite knowledge DB with **8 insurance documents per language (34 Chinese chunks / 26 English chunks)** and five ready citations in its analysis report. |
-| **Automation** | Manual/interval/daily/weekly/monthly runbooks with deterministic steps: refresh query data, pivot or chart; export CSV, analysis or dashboard; log a notification. Runs while DSH is open, keeps run history. |
+| **Native to DSH** | Docks in the right sidebar, expands to fullscreen, and shares one Host workspace with the native chat. No Python sidecar, no second model client, no plugin API key. |
+| **One complete loop** | Data → SQL → Pivot → Charts → Dashboard → Analysis → Knowledge → Automation. Exploration stays connected to the story you publish and the routine you automate. |
+| **Guardrails in the Host** | Read-only SQL by default, explicit per-source write access, workspace-contained paths, memory-only database passwords, human-approved SQL edits and no hidden model calls. |
+| **Evidence you can inspect** | 159 automated tests, a deterministic bilingual insurance demo, real UI captures in this README, and a codebase that runs as a pure Node plugin inside DSH. |
 
-### Data sources
+**At a glance:** 8 workspaces · 15 `data_studio_*` agent tools · 20 chart types · 14-step in-app guided tour · workspace files, SQLite/Access and 5 live databases · built-in Chinese and English demo.
 
-- Local files: CSV, TSV, TXT, JSON, JSONL, XLSX/XLSM (first sheet), Parquet. **TXT** files auto-detect separator vs fixed-width layouts, set `header` explicitly, and accept either auto-detected columns or manual character widths such as `4, 12, 10`.
-- SQLite database files and local Access `.mdb` / `.accdb` files (the latter read via a cached SQLite materialisation).
-- PostgreSQL, MySQL/MariaDB, SQL Server, Oracle, Trino through the official Node drivers (`pg`, `mysql2`, `mssql`, `oracledb`, `trino-client`).
-- **Per-source access mode**: the add-source dialog defaults to **Read-only**; SQLite files and live database connections can be switched to **Can modify data**. Flat files, Parquet, Access and other imported snapshots remain read-only, because they are materialised analysis snapshots rather than live databases. External database accounts must also grant write privileges.
-- Existing **KFW Data Studio workspaces** open directly: the plugin uses the same `.kungfu-studio/studio.json` layout and keeps unknown fields. The old workspace is not copied or converted.
-- A complete, deterministic **insurance demo** (Chinese and English, four SQLite databases, 8 saved queries, 3 pivots, 6 charts including the **target-attainment gap waterfall**, dashboard with KPI row + waterfall, a chart-illustrated analysis report with **five cited knowledge notes**, a **demo knowledge database of 8 documents**, and an automation runbook) is included and isolated from real saves.
+---
 
-### Native chat ↔ Data Studio
+<a id="demo"></a>
+## Demo
 
-The **Data → 关系图** workspace draws an interactive schema map: database clusters with PK/FK/relationship columns, colour-coded foreign-key/inferred/shared-key/junction links, cardinality and confidence labels, search, relationship-kind filters, drag-to-arrange tables, wheel zoom, panning, fit view and node/relationship inspectors. Inspectors jump directly to the related table for browsing.
+<div align="center">
 
-SQL selection references use the native DSH conversation composer (`ctx.conversation.input.for(session).insertQuote(text, summary)`), so they participate in the normal draft history, removal and send pipeline. The persisted reference record (`sqlReferences`) ties the quote to the saved query, selected line range and query snapshot. The marker inside the quote is `[Data Studio SQL reference: sqlref_…]`; the Agent uses it with `data_studio_sql_reference` to load the whole context and with `data_studio_sql_propose_edit` to create a pending replacement. The plugin injects the conversation/session services only for this feature and always resolves the composer for the current session; no message is sent automatically and no proposed SQL is applied without Accept.
+<a href="docs/assets/readme/demo.en.mp4" title="Watch the full dsh-data-studio tour">
+  <img src="docs/assets/readme/demo.en.gif" alt="dsh-data-studio product tour: Dashboard, SQL, Relationships, Pivot, Charts, Analysis, Knowledge, Automation, and the native agent workflow" width="880" />
+</a>
 
-The Host registers fifteen plugin-local agent tools that act on the same Host service the UI uses:
+<sub>▶ <a href="docs/assets/readme/demo.en.mp4"><b>Watch the full tour (MP4, ~55 s)</b></a> · Real UI captures from the built-in insurance demo workspace.</sub>
 
-- `data_studio_status` — workspace state, sources, asset inventory and what the user is currently looking at.
-- `data_studio_sources` — list/describe/catalog/scan and add local files from the workspace.
-- `data_studio_query` — run read-only SQL against a saved source/query.
-- `data_studio_assets` — list/get/create/update/delete queries, pivots, charts, dashboards, analyses, automations, templates.
-- `data_studio_open` — switch the user's Data Studio tab or open a saved asset.
-- `data_studio_knowledge_list` — list documents, tags, source types and chunk counts.
-- `data_studio_knowledge_search` — function-call retrieval; returns ranked chunks with ids, titles, headings, excerpts and full content for citations.
-- `data_studio_knowledge_get` — read a full chunk or document to verify a passage before citing.
-- `data_studio_knowledge_add` — add Markdown/text, a contained workspace file or a public web page to the current knowledge base.
-- `data_studio_knowledge_delete` — remove one knowledge document (data sources and analyses untouched).
-- `data_studio_sql_reference` — load the complete context behind an inline SQL reference id: selected text and line range, whole current query, original snapshot, source tables/columns, recent runs and pending proposals. Tool guidance directs the Agent to use it before answering or proposing edits.
-- `data_studio_sql_propose_edit` — validates a complete replacement SQL for the referenced saved query and stores it as a pending review. It sets the SQL tab/query as active and displays one unified diff with independent Accept/Reject controls per changed line or structural block. Accepting a line applies it immediately; rejecting restores the original line; the saved query changes only through those explicit decisions. It rejects invalid or unchanged SQL, and it cannot bypass the review flow.
-- `data_studio_result_reference` — load the full context behind a `[Data Studio query result reference: resref_…]` marker: snapshot metadata and column statistics, a bounded row page (offset/limit up to 200 rows per call), executed SQL, the whole current query and history, the complete source schema, pending proposals and guidance. It accepts the result-reference id or query id for `data_studio_sql_propose_edit`.
-- `data_studio_cell_reference` — load the context behind a `[Data Studio cell reference: cellref_…]` marker: the selected column and value, the whole captured row, the row-identity strategy (primary key, single unique column, or an explicit unsafe all-column fallback), write readiness, full source schema, related saved queries and guidance for building SELECT/UPDATE SQL. It never executes writes; it points the Agent to create a saved query draft or propose an edit for user review.
-- `data_studio_element_reference` — load the context behind a `[Data Studio element reference: elref_…]` marker: the element kind, captured DOM/table context, the freshest matching asset when it is a query/pivot/chart/dashboard/widget/analysis/automation/source, active workspace context, a compact inventory of assets and guidance for answering or automating a referenced action button. It only reads context and never performs the action.
+</div>
 
-Page buttons such as **Ask AI**, **AI draft** and **AI outline** send a normal message through DSH's `sessionController.prompt` queue. The native chat uses the tools above to query real data and write assets back. **AI drafting** prompts the agent to plan one or more `data_studio_knowledge_search` queries, verify with `get`, produce inline numbered markers and save citation snapshots with the report. The page polls the Host revision and refreshes live. Demo mode is isolated per conversation and is never saved over the real workspace.
+### Try it in 30 seconds
 
-The **AI Insights → Reference query result to DSH** button uses the same native composer quote path. It saves a `resultReferences` snapshot containing the displayed columns/rows and the complete query context, then inserts the reference without sending. The conversation tool `data_studio_result_reference` returns a bounded row page plus column statistics, the executed SQL, the current query SQL, history, source schema and pending proposals; further pages are requested with `offset`/`limit`. From that context the Agent can also call `data_studio_sql_propose_edit` with the result-reference id or query id, giving the user the same per-change red/green SQL review. Snapshots keep the most recent five references.
+1. Open **Data Studio** from a conversation header action or the right-sidebar guide card, then choose **Demo**. Browsing the demo needs no API key; AI features use your existing DSH model and permissions.
+2. Start on **Dashboard**, or follow the guided tour if it opens. Walk the tabs left to right and open **Data → Relationships** to explore four linked SQLite databases, 12 tables and 19 links.
+3. Choose **Exit Demo** to return to your real workspace. Demo edits live only in Host memory and never overwrite real files.
 
-**Data cells → DSH cell reference**: right-click any cell in the Data table for a context menu with **Reference cell to DSH (includes the full row)**, **Copy cell value**, and **Copy column = value**. The reference uses the native composer quote path without sending, with a `[Data Studio cell reference: cellref_…]` marker, source/table.column title, value and a shown row-identity summary. It stores the complete captured row, column types, key metadata and access mode in `cellReferences` (latest 40). The native Agent calls `data_studio_cell_reference` to get the full row object, source schema, whether writes are allowed, related queries and safe UPDATE guidance. Primary keys are preferred, then declared single-column unique keys; if a table has neither, the tool marks all-column matching as unsafe and asks the Agent to verify uniqueness with a `SELECT COUNT(*)` before recommending any UPDATE. The Agent can create a saved query draft with `data_studio_assets` or propose an edit with `data_studio_sql_propose_edit`; it never executes writes, and read-only/demo sources require the user to switch access mode before running.
+The included demo ships in Chinese and English: 4 SQLite databases, 12 tables, 8 saved queries, 3 pivots, 6 charts, a 12-widget dashboard, a 6-section report with 3 live charts and 5 citations, 8 knowledge documents per language and a 6-step monthly runbook.
 
-**Universal element menus and DSH automation buttons**: every Data Studio tab keeps one right-click vocabulary. All buttons, tabs, table cells and annotated content elements (charts, dashboard widgets, report sections/visuals/citations, knowledge documents/chunks, automation steps, asset lists) expose at least **Reference this element to DSH** and **Automate with DSH**. Reference inserts a compact `[Data Studio element reference: elref_…]` quote into the native composer without sending; `data_studio_element_reference` loads the captured context plus the fresh current asset, active workspace context and asset inventory. The primary creation buttons — **Add source**, **New query**, **New pivot**, **New chart**, **New dashboard**, **Add widget**, **New analysis**, **Add knowledge**, **Search knowledge**, **New automation**, and **Run/Dry-run automation** — open a menu on click or right-click with **Manual: …**, **Reference this element to DSH**, and **Automate with DSH (prefills an editable instruction)**. The third item inserts the contextual reference and a helpful, fully editable prompt after it; nothing is sent until the user reviews and submits. DSH may directly create/update ordinary assets after the user sends, but must explain and wait for confirmation before delete/overwrite/bulk changes, data writes, enabling or running automations. Element references keep the latest 80 snapshots in `elementReferences`; existing SQL, result, cell and Data explorer references keep their specialized context and tools.
- 
-### Knowledge base and agentic RAG
+### Prefer a guided hand? Take the built-in tour.
 
-- **Hybrid workflow**: the Knowledge tab and each report section's knowledge button run deterministic local retrieval immediately. The same index is exposed to native-chat function calling, so the agent can iterate: search, inspect a chunk, reformulate the query and cite evidence. No extra LLM call or model API key is introduced by the plugin.
-- **Citation notes**: every report can store `citations` snapshots `{number, chunkId, documentId, title, sourceType, source, heading, snippet, query}`. Inline `[n]` pointers jump to the bottom **Citations and source notes** block. Removing a citation renumbers the remaining markers and notes; exported Markdown and HTML keep the source notes. The notes retain the saved excerpt even if a knowledge document is later deleted.
-- **Sources**: pasted Markdown/TXT, local TXT/Markdown/HTML/PDF/DOCX, or public http(s) web pages. PDF and DOCX text extraction runs only in the plugin Host; scanned/image-only PDFs without a text layer are not OCR'd. Web ingestion supports static HTML/text pages and PDFs (not authenticated pages or JavaScript-rendered apps).
+A **14-step interactive tour** walks through all eight workspaces using the demo — switching views, spotlighting the relevant surface and restoring your previous workspace when you finish. It starts automatically in an empty workspace (after any other DSH dialog has cleared) and can be replayed anytime from **Tour** in the header. Use **Next / Back**, the progress dots or `←` / `→`; press `Esc` to close. Tick **Don’t auto-start this tour again** to stop automatic launches. Your real data is never modified during the tour.
 
-## Install
+<p align="center">
+  <img src="docs/assets/readme/tour.en.jpg" alt="The 14-step guided tour spotlighting the dashboard workspace, with step navigation, progress dots and an auto-start opt-out" width="100%" />
+</p>
 
-Install the published package from **Plugins → Add plugin**, or with the DSH CLI:
+---
+
+<a id="quick-start"></a>
+## Quick start
+
+**Requirements:** DeepSeek Harness `^0.3.0-rc.5`. Verified on DSH **0.3.0-rc.5** with Windows Desktop.
+
+### Install from npm
+
+In **DSH → Plugins → Add plugin**, search for `dsh-data-studio`; or use the CLI:
 
 ```powershell
 dsh plugin add dsh-data-studio
 ```
 
-Open **数据工作室 / Data Studio** from the conversation header action or the right-sidebar guide. On first load the plugin opens once for the session already on screen. The demo workspace is isolated and starts with sample insurance data, queries, pivots, charts, a dashboard, an analysis report and automation.
+If your DSH build asks you to confirm or reload after installing a plugin, follow its prompt. Then:
 
-### From source
+1. Open any conversation and choose **Data Studio** in the header (or the right-sidebar guide card). The right-sidebar tab is remembered; the header action reopens it if you close it.
+2. Choose **Demo** for a zero-setup tour, or **Add source** to connect your own data.
+3. Use the right-sidebar fullscreen control for a wider BI surface, and return to the side-by-side view whenever you want to ask the agent about what you see.
+
+The plugin opens once for the session already on screen and is scoped to that session's workspace. Existing **Kung Fu Whale** Data Studio workspaces open directly from `.kungfu-studio/studio.json`; unknown fields are preserved.
+
+### Run from source
+
+Developed and tested with **Node.js 24**.
 
 ```powershell
+git clone https://github.com/dengzhiheng666/dsh-data-studio.git
 cd dsh-data-studio
 npm ci
 npm run check
 ```
 
-The build emits `client.js` (a `window.__ModuleLoader__` module whose id equals the package name). Runtime entry is `index.js`.
+`npm run check` rebuilds `client.js` (an esbuild bundle loaded by DSH's client module loader) and runs the test suite. Load the checkout as a local plugin in your DSH profile to try local changes.
 
-## Security and enterprise posture
+---
 
-- **Read-only by default SQL guard** ported from KFW (lexical scanner, comments/strings aware, PRAGMA write blacklist, multi-statement rejection, locking-read rejection). Reads still use read-only SQLite connections and authorizers; PostgreSQL and MySQL read-only sessions are enforced in read-only mode. Only a source saved as **Can modify data** allows one guarded `INSERT` / `UPDATE` / `DELETE` / `REPLACE` from the SQL editor. The write intent is Host-checked per request; DDL, ATTACH/DETACH, transactions, admin PRAGMAs and stored-procedure/admin keywords stay blocked, and a SQLite write connection gets a narrow authorizer allowing only SELECT/READ/FUNCTION plus INSERT/UPDATE/DELETE. Row limits apply to every read path.
-- **Path containment**: local sources must resolve inside the conversation workspace. Uploaded files go under `.kungfu-studio/uploads`, automation exports under `.kungfu-studio/exports`; symlink escapes are refused. Interactive CSV/SVG/PNG/Markdown/HTML downloads are generated in the browser and saved by the browser to the user's chosen download location — they do not write to the workspace. Client payloads never supply arbitrary filesystem paths to Host writes.
-- **Credentials stay out of disk**: database passwords are kept in Host memory only and are never returned by RPC, written to `studio.json`, or sent to agent tools. Re-entering a password is required after Host restart. Use least-privilege read-only database accounts; SQL Server has no session-level read-only switch.
-- **Demo isolation**: demo documents live only in memory and are rejected by the real save path.
-- **Knowledge isolation and function-calling lifecycle**: each real workspace gets its own SQLite knowledge file under `.kungfu-studio/`; the demo knowledge DB is a separate in-memory SQLite database and never touches the real file. Knowledge files must resolve inside the workspace and symlink escapes are refused. All knowledge tools are registered through the plugin's `ctx.tools` / `ctx.effect` scope and are removed when the plugin is disabled; no global fetch hooks, monkeypatches or DSH tool names outside the `data_studio_*` namespace are installed. Disabling the plugin leaves DSH unaffected.
-- **Knowledge ingestion guards**: only the Host fetches web pages, with http(s)-only validation, DNS resolution checks, blocked localhost/private/link-local/reserved addresses on every redirect, a 15 s request timeout, 3-redirect limit and 5 MB response cap. Ingestion limits text to 2 M chars and files to 50 MB (upload 25 MB). PDF/DOCX/HTML parsers are loaded only when needed. No scripts from web pages are executed; `cheerio` reads HTML as data and the fetched page's `script/nav/footer` nodes are dropped.
-- **Atomic saves** with backups, corrupt-state preservation, per-workspace serialization and revision conflict detection.
-- **Owner-only RPC**: the Host RPC channel is authenticated by DSH's connection and rejects non-owner peers; no separate localhost HTTP API is exposed.
-- **No hidden model calls**: all AI drafting happens in the user's DSH chat under their existing model, tools and permission policy. No API key is stored by this plugin.
+<a id="gallery"></a>
+## See it in action
 
+Real captures from the bilingual insurance demo. Every screen below is part of the same workspace.
+
+<table>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/assets/readme/dashboard.en.jpg" alt="Data Studio dashboard with KPI cards, target attainment waterfall, monthly trend and premium-mix donut" width="100%" />
+      <br/><sub><b>Dashboard</b> — KPI cards, waterfall, trend and mix, driven by live queries.</sub>
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/assets/readme/sql.en.jpg" alt="SQL editor with syntax highlighting, saved queries, read-only status and query result table" width="100%" />
+      <br/><sub><b>SQL</b> — schema-aware completion, read-only status, saved queries and result tools.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/assets/readme/relations.en.jpg" alt="Interactive relationship graph across four demo SQLite databases with 12 tables and 19 links" width="100%" />
+      <br/><sub><b>Relationships</b> — 4 databases, 12 tables and 19 links in an explorable map.</sub>
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/assets/readme/pivot.en.jpg" alt="Pivot table with fields board, heatmap colouring, row totals and column totals" width="100%" />
+      <br/><sub><b>Pivot</b> — drag-and-drop fields, heatmap, totals and number formats.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/assets/readme/charts.en.jpg" alt="Donut chart for premium mix by product, with chart picker and a type-aware settings inspector" width="100%" />
+      <br/><sub><b>Charts</b> — 20 chart types and a type-aware inspector; export SVG or PNG.</sub>
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/assets/readme/analysis.en.jpg" alt="Analysis report with three live charts, editable sections and a report outline" width="100%" />
+      <br/><sub><b>Analysis</b> — live report charts, editable sections and numbered citations.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/assets/readme/knowledge.en.jpg" alt="Knowledge workspace with a document viewer, chunk citations and a document list" width="100%" />
+      <br/><sub><b>Knowledge</b> — workspace-scoped documents, ranked excerpts and citation snapshots.</sub>
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/assets/readme/automation.en.jpg" alt="Automation runbook showing a monthly schedule and deterministic refresh, export and logging steps" width="100%" />
+      <br/><sub><b>Automation</b> — manual or scheduled refresh/export/log runbooks with history.</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/assets/readme/data.en.jpg" alt="Data browser with a table of insurance sales rows, column metadata and source explorer" width="100%" />
+  <br/><sub><b>Data browser (Data → Browse)</b> — filter, search, sort and page through a table; save a filtered view as a read-only snapshot or turn it into SQL.</sub>
+</p>
+
+---
+
+<a id="workspaces"></a>
+## Eight workspaces, one flow
+
+| Workspace | What it does | Power features |
+| --- | --- | --- |
+| **Data** | Browse, filter and understand every source. | Excel-style per-column filters, search, server-side paging and sorting, column metadata, explorer actions, CSV export. Save a filtered table as a personal read-only SQLite snapshot with a ready reader query. **Relationships** maps declared, inferred, shared-key and junction links with cardinality, confidence, search, drag, zoom and inspectors. |
+| **SQL** | Write, run and review queries with confidence. | CodeMirror 6 editor with context-aware completion, dialect and permission diagnostics, selection or statement execution (`Ctrl/⌘+Enter`), saved queries and history. Filter, sort and export results; turn results into a new saved query or a read-only snapshot. **AI insights** and inline SQL, result, cell and element references connect the editor to DSH chat. |
+| **Pivot** | Slice data without formulas. | Drag fields into Rows, Columns, Values and Filters (up to 4 row and 3 column fields). `sum`, `avg`, `count`, `min`, `max`, `countDistinct`; independent row/column/grand totals; sticky headers; heatmap palettes, intensity and legend; number formats, sorting and CSV export. |
+| **Charts** | Turn query or pivot results into a visual. | 20 chart types, linked-pivot or direct-query data. A type-aware inspector shows only applicable controls: titles, number formats, labels, legend, axes/grid, category sort, Top N + Other bucket, stacking, reference lines, trendline + R² and per-chart settings. Export SVG or PNG. |
+| **Dashboard** | Compose KPIs, charts, pivots and notes. | Responsive grid (12 columns by default), KPI, chart, pivot and Markdown widgets. Layout mode with move/resize controls, auto-arrange, per-widget settings and live data loading. |
+| **Analysis** | Draft structured, evidence-backed reports. | Report charts at the top, outline, goals and templates, per-section briefs, Markdown edit/preview, Markdown and HTML export. Numbered citations link to saved source notes with excerpt, heading, query and chunk id. |
+| **Knowledge** | Keep the context behind your analysis. | Workspace-scoped SQLite index. Add pasted text, upload TXT, Markdown, HTML, PDF or DOCX, or fetch a static public web page. Local ranked lexical retrieval (CJK bigrams + Latin tokens), chunk viewer, tags and traceable search results. |
+| **Automation** | Run the routine while DSH is open. | Manual, interval, daily, weekly or monthly runbooks. Deterministic steps refresh queries, pivots or charts; export query CSV, analysis Markdown or dashboard JSON; write a notification log. Enable/disable and inspect run history. |
+
+### Data sources
+
+- **Workspace files:** CSV, TSV, TXT (delimiter or fixed-width layouts), JSON, JSONL, XLSX/XLSM (first sheet), Parquet and SQLite.
+- **Local databases:** SQLite files and Access `.mdb` / `.accdb` files (materialised through a local read-only cache for Access).
+- **Live databases:** PostgreSQL, MySQL/MariaDB, SQL Server, Oracle and Trino through their Node drivers.
+- **Existing KFW workspaces:** reads and writes `.kungfu-studio/studio.json` in place and keeps fields it does not know about.
+
+---
+
+<a id="agent"></a>
+## Works with your agent
+
+dsh-data-studio is built for two-way work, not a one-way “Ask AI” button.
+
+- **Page → chat.** Highlight SQL, reference a result snapshot, right-click a cell or reference any page element. The plugin inserts a native DSH composer quote; **nothing is sent automatically**.
+- **Chat → workspace.** The agent calls 15 plugin-local `data_studio_*` tools against the same Host workspace. Page writes are revision-synced, so the UI refreshes live when the agent creates or edits an asset.
+- **Human review for SQL.** Edit proposals are stored as pending and rendered as red/green blocks inside the SQL editor. Accept or reject each changed line or structural block; accepted lines are written back, rejected lines restored. The agent never gets a direct data-write tool.
+- **Same model, permissions and session log.** AI buttons send a normal message through DSH. There are no hidden model calls, no plugin-stored model key and no separate tool registry outside the `data_studio_*` namespace.
+
+| From the UI | Inline marker | Agent tool | Context it unlocks |
+| --- | --- | --- | --- |
+| SQL selection | `sqlref_…` | `data_studio_sql_reference` | Selected SQL and line range, full current query and original snapshot, schema, recent runs and pending proposals. |
+| Query result | `resref_…` | `data_studio_result_reference` | Snapshot metadata, column statistics, bounded row pages, executed SQL, history, schema and proposals. |
+| Data cell | `cellref_…` | `data_studio_cell_reference` | Full row, key/identity strategy, write readiness, source schema, related queries and guidance. |
+| Any element | `elref_…` | `data_studio_element_reference` | Captured element context, freshest matching asset, active workspace context, compact asset inventory and guidance. |
+
+<details>
+<summary><b>All 15 plugin-local tools</b></summary>
+
+- **Workspace & data:** `data_studio_status`, `data_studio_sources`, `data_studio_query`, `data_studio_assets`, `data_studio_open`
+- **Knowledge:** `data_studio_knowledge_list`, `data_studio_knowledge_search`, `data_studio_knowledge_get`, `data_studio_knowledge_add`, `data_studio_knowledge_delete`
+- **References & review:** `data_studio_sql_reference`, `data_studio_sql_propose_edit`, `data_studio_result_reference`, `data_studio_cell_reference`, `data_studio_element_reference`
+
+All tools are registered in the plugin's own lifecycle and are removed when the plugin is disabled or unloaded. `data_studio_*_reference` tools only read context; `data_studio_sql_propose_edit` only creates a pending proposal.
+
+</details>
+
+---
+
+<a id="security"></a>
+## Security & privacy by design
+
+Guardrails are enforced in the Host, not left to prompt wording.
+
+| Boundary | What is enforced |
+| --- | --- |
+| **Read-only by default** | A SQL guard works on tokenised SQL (comments and strings aware), rejects multiple statements and writing/admin PRAGMAs, and blocks locking reads. SQLite reads use read-only connections and authorizers; PostgreSQL and MySQL read-only sessions are set read-only in read-only mode. Writes need a source explicitly saved as **Can modify data**; only SQLite and live databases qualify. The editor then allows one guarded `INSERT` / `UPDATE` / `DELETE` / `REPLACE` per request; DDL, ATTACH/DETACH, transactions, admin PRAGMAs and stored-procedure/admin keywords stay blocked. Flat files, Parquet and Access remain read-only snapshots. |
+| **Workspace & secrets** | Local sources must resolve inside the conversation workspace; symlink escapes are refused. Uploads go under `.kungfu-studio/uploads/` and generated exports under `.kungfu-studio/exports/`. Database passwords stay in Host memory only — never in `studio.json`, RPC results, tool results or logs; re-enter after a Host restart. The plugin stores no model API key. |
+| **AI & review boundary** | All AI drafting runs as normal DSH chat under your existing model, tools and permission policy. There are no hidden model calls. Agents cannot execute writes directly. SQL edits stay pending until you accept changed units in the editor. |
+| **Isolation & persistence** | Demo state and demo knowledge live in per-session memory and are rejected by the real save path. Each real workspace has its own `.kungfu-studio/knowledge.sqlite`. Workspace saves are serialised, atomic, backed up and revision-checked; corrupt state is preserved. Knowledge files must resolve inside the workspace. |
+| **RPC & web ingestion** | Only DSH's owner-only connection RPC is used; no separate localhost HTTP API is exposed. Web knowledge import is Host-only, allows public `http(s)` pages, checks DNS and every redirect against loopback/private/link-local/reserved ranges, enforces limits (15 s timeout, 3 redirects, 5 MB response) and never executes page scripts. PDF, DOCX and HTML parsers load only when needed. |
+
+The plugin adds no telemetry. This is a security posture, not a compliance certification; validate it against your own data-governance requirements. See [Known limits](#limits) for what has and has not been live-tested.
+
+---
+
+<a id="architecture"></a>
+## Architecture
+
+<p align="center">
+  <img src="docs/assets/readme/architecture.en.png" alt="Architecture: DSH chat and agent call 15 plugin-local tools; the React UI and Host StudioService share one workspace; the Host performs workspace-scoped I/O against files, databases, knowledge and the existing DSH session." width="100%" />
+</p>
+
+A **pure Node engine inside the DSH Host**. The React UI and the 15 agent tools meet at the same `StudioService`. There is no Python sidecar, no second model client and no separate local HTTP server: owner-only RPC rides DSH's connection, while `ctx.tools` / `ctx.effect` own the plugin's tool lifecycle. The UI bundle is built from `src/client/` to `client.js` and loaded as a DSH client module.
+
+<details>
+<summary><b>Project map</b></summary>
+
+```text
+dsh-data-studio/
+├── index.js                   # Host entry: owner-only RPC + agent tool registration
+├── src/
+│   ├── client/                # React UI, eight workspaces, CodeMirror SQL, i18n, styles
+│   ├── host/                  # StudioService, tools, source router, knowledge, automation, snapshots
+│   └── shared/                # SQL guard/diff/completion, charts, analytics, layout, schedules
+├── vendor/                    # KWF SVG chart engine
+├── assets/demo/               # Bilingual insurance demo databases, knowledge and state
+├── scripts/build-client.mjs   # esbuild bundle -> client.js
+├── test/                      # 159 Node tests
+├── docs/                      # README media, DETAIL.md, legacy feature reference
+└── .github/workflows/ci.yml   # Node 24: npm ci + npm run check
+```
+
+</details>
+
+For the deep technical notes in Chinese — including verification records and implementation details — see [`docs/DETAIL.md`](docs/DETAIL.md). For the complete feature reference from the first release, see [`docs/REFERENCE.en.md`](docs/REFERENCE.en.md).
+
+---
+
+<a id="quality"></a>
+## Quality you can verify
+
+[![CI](https://github.com/dengzhiheng666/dsh-data-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/dengzhiheng666/dsh-data-studio/actions/workflows/ci.yml)
+
+```powershell
+npm ci
+npm run check   # rebuild client.js + run the suite (159 tests)
+```
+
+The suite exercises the SQL guard and write-intent boundary, secret handling, workspace isolation, snapshot creation, importers, connector error paths, knowledge retrieval and citations, SQL diff/review, chart options, filtering/formatting, completion, layout helpers, and guided-tour geometry, step coverage and storage fallbacks. CI uses Node 24 and runs `npm ci` plus `npm run check`.
+
+For the 0.1.x line, the test suite passes **159 / 159**. External database servers were not available for live integration tests; see the next section.
+
+---
+
+<a id="limits"></a>
 ## Known limits
 
-- External databases were validated with driver-level/fake-driver tests and closed-port error tests; **no live PostgreSQL/MySQL/SQL Server/Oracle/Trino server was available during this build**. Real credentials, DDL dialect quirks and server-side timeout/cancel behaviour still need a smoke test against your instances.
-- **Writable mode on external databases** relies on the driver plus the database account's own write privileges; this path has not been live-tested on a real server in this build. SQLite read-write mode (including persistence, DDL/admin blocking and write-intent checks) is covered by automated tests and end-to-end UI verification.
-- Flat files (CSV / TSV / TXT / JSON / XLSX), Parquet and Access are read-only imported snapshots and are **not written back** to the original file. Use a read-write SQLite or live database source for persistent modifications.
-- Access support covers local `.mdb` / `.accdb` files only; ODBC linked tables/DSNs, encrypted Access files and Access queries/forms/VBA are not supported.
-- SQLite/Access/Parquet materialisation and synchronous `node:sqlite` work currently runs on the Host thread. Limits (rows/columns/file sizes/guards) apply; very large imports can pause the Host while they run. Moving this to a Worker is the next performance hardening step.
-- Automation is deterministic and runs only while the DSH Host is alive. It starts checking once the workspace has been loaded in this Host process; a missed due run executes once on the next check. AI-creation steps from KFW are intentionally not run silently — ask the native chat to draft them.
-- Freeform dashboard drag/resize is represented by the existing grid model and handled through layout mode controls and settings; the first version does not implement pointer-drag resizing.
-- Chart tooltips / axis text come from the KFW SVG engine in English for some built-in labels.
-- The embedded report charts are live and stay interactive in Data Studio; Markdown/HTML report export currently covers the report text, not chart snapshots. Cross-filtering, a DAX-like semantic layer and enterprise gateway scheduling are not yet implemented, so this is not a drop-in Power BI/Tableau replacement.
-- The explorer context menu intentionally does not add SSMS's editable "Edit Top 200 Rows" grid. Writable sources still use the guarded SQL editor with one explicit `INSERT` / `UPDATE` / `DELETE` / `REPLACE` at a time; snapshot files remain read-only.
-- Knowledge retrieval is **agentic lexical retrieval** (the model plans searches/reads through function calling; local BM25-style CJK/Latin scoring), not a vector-embedding or external vector-database stack. It is deterministic and language-aware for Chinese bigrams/English tokens, but semantics outside the query wording may be missed; try alternate keywords. Scanned PDFs need OCR before ingestion, legacy `.doc` and encrypted PDFs are not supported. Citation snippets are snapshots for traceability, not a substitute for verifying the current official source.
+- **External databases were not live-tested in the 0.1.x line.** PostgreSQL, MySQL/MariaDB, SQL Server, Oracle and Trino drivers are covered by fake-driver and closed-port tests. Validate authentication, schema dialects and timeout/cancel behaviour against your own instances before relying on them. Writable mode for external databases also depends on driver behaviour and the account's own write privileges.
+- **Not every source is writable.** CSV, TSV, TXT, JSON, XLSX, Parquet and Access are read-only imported snapshots, not written back. Access supports local `.mdb` / `.accdb` files only; ODBC linked tables, encrypted files and Access forms/queries/VBA are out of scope.
+- **Host-thread materialisation.** SQLite/Access/Parquet materialisation and synchronous `node:sqlite` calls run on the Host thread. Large imports can pause the Host; moving this work to a Worker is a planned hardening step.
+- **Automations run while the DSH Host is alive.** A workspace must have been loaded in the current Host process for its scheduler to see it. A missed due run is caught up once at the next check; AI-creation steps are intentionally not run silently by automations.
+- **Dashboard layout uses controls, not freeform pointer dragging.** Layout mode provides move, resize, duplicate and delete controls plus auto-arrange and per-widget settings. Cross-filtering, a DAX-like semantic layer and gateway scheduling are not implemented; this is not a drop-in Power BI or Tableau replacement.
+- **Report exports include text, not chart snapshots.** Report charts are live and interactive in Data Studio, while Markdown/HTML export covers report text and citations. Some built-in labels from the chart engine remain English.
+- **Knowledge retrieval is agentic lexical retrieval, not embeddings.** Search uses local BM25-style scoring with CJK bigrams and Latin tokens, plus multi-step agent tool calls. Keyword mismatch can miss relevant material. Scanned PDFs need OCR before ingestion; legacy `.doc`, encrypted PDFs and JavaScript-rendered or authenticated pages are not supported. Citation notes are snapshots for traceability — verify current official source documents when it matters.
 
-## Provenance and license
+---
 
-This plugin is a derivative work of Kung Fu Whale (`kungfu-whale` 0.7.0, Apache-2.0, © 2026 Zhiheng Deng). The KFW license and NOTICE are included. The DSH integration, pure-Node port, security hardening and native UI are additions. Licensed under Apache-2.0.
+<a id="faq"></a>
+## FAQ
 
-See [docs/DETAIL.md](docs/DETAIL.md) for the Chinese architecture, feature, security and verification notes.
+<details>
+<summary><b>Do I need another DeepSeek API key or model account?</b></summary>
+
+No. Data Studio uses your existing DSH session, model and permission policy for AI features. The plugin stores no model API key. Browsing the built-in demo needs no AI call at all.
+</details>
+
+<details>
+<summary><b>Can the agent change my data?</b></summary>
+
+The agent has no direct data-write tool. It can read context, query data, draft or update assets according to your instructions, and propose SQL edits. A proposed SQL edit stays pending until you accept changed lines or blocks in the SQL editor. Row-changing DML is available only when you explicitly switch a SQLite or live database source to **Can modify data**.
+</details>
+
+<details>
+<summary><b>Where are my files stored?</b></summary>
+
+Real workspaces keep `studio.json`, uploads, knowledge.sqlite and generated exports under `.kungfu-studio/` inside the active conversation workspace. Demo data lives in Host memory only and is never written to real workspace files. Personal read-only snapshots created from filtered tables go under `.kungfu-studio/personal-data/` in real workspaces.
+</details>
+
+<details>
+<summary><b>Does it overwrite my existing Kung Fu Whale Data Studio workspace?</b></summary>
+
+No. It opens the same `.kungfu-studio/studio.json` in place and preserves unknown fields. The plugin is a derivative work of Kung Fu Whale 0.7.0; its license and NOTICE are included.
+</details>
+
+<details>
+<summary><b>Why can't I enable writes on a CSV or Parquet file?</b></summary>
+
+Flat files, Parquet and Access are materialised analysis snapshots and remain read-only. To persist changes, use a SQLite database or a live database source, explicitly set it to **Can modify data**, and use the guarded SQL editor. External database accounts must also have the required write privileges.
+</details>
+
+---
+
+<a id="contributing"></a>
+## Contributing & license
+
+1. Fork the repository and create a topic branch (`feat/…`, `fix/…`, `docs/…`).
+2. Keep secrets, personal data and real customer data out of issues, logs and screenshots.
+3. Run `npm run check` and add tests for behaviour changes.
+4. Open a pull request with the motivation, user-visible change and verification you ran.
+
+Licensed under the **Apache License 2.0**. dsh-data-studio is a derivative work of **Kung Fu Whale 0.7.0** (Apache-2.0, © 2026 Zhiheng Deng); see [LICENSE](LICENSE) and [NOTICE](NOTICE). DeepSeek Harness and its marks belong to their respective owners.
+
+<p align="center"><sub>Built for DeepSeek Harness · Local-first · <a href="CHANGELOG.md">Changelog</a> · <a href="README.zh-CN.md">简体中文</a></sub></p>

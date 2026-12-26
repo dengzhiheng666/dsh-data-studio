@@ -112,13 +112,17 @@ const OPS = [
 export default function DataView() {
   const studio = useStudio()
   const [dockCollapsed, toggleDock] = useSideDock('data')
-  const { doc, update, invoke, flushSave, tr, t, pushToast, demo, askAI, isZh } = studio
+  const { doc, update, invoke, flushSave, tr, t, pushToast, demo, askAI, isZh, dataSubtab, setDataSubtab } = studio
   const sources = doc.sources || []
   const activeSourceId = doc.settings?.activeSourceId
   const activeSource = sources.find((s) => s.id === activeSourceId) || sources[0] || null
   const [showSource, setShowSource] = useState(false)
   const [editSource, setEditSource] = useState(null)
-  const [subtab, setSubtab] = useState('browse')
+  const [localSubtab, setLocalSubtab] = useState('browse')
+  // The tour prepares Data → Browse and Data → Relationships from outside this
+  // view. Outside that flow the page keeps the same subtab across tab switches.
+  const subtab = dataSubtab ?? localSubtab
+  const setSubtab = setDataSubtab || setLocalSubtab
   const [tableKeyState, setTableKeyState] = useState('')
   const [tableTab, setTableTab] = useState('data')
   const [filters, setFilters] = useState([])
@@ -639,7 +643,7 @@ export default function DataView() {
         </div>
 
         {subtab === 'relations' ? (
-          <div className="kds-relations-panel">
+          <div className="kds-relations-panel" data-tour="relationships">
             {catalogError ? <ErrorNote action={<Button size="sm" onClick={loadCatalog}>{tr('retry')}</Button>}>{catalogError}</ErrorNote> : null}
             {catalogLoading && !catalog ? <div className="kds-center-inline"><Spinner /><span>{tr('loadingCatalog')}</span></div> : null}
             {catalog ? (
@@ -660,7 +664,7 @@ export default function DataView() {
         ) : !activeTable ? (
           <div className="kds-view-center"><Empty icon="table" title={tr('noTablesTitle')} action={<Button icon="refresh" onClick={() => refreshSchema()} disabled={refreshing}>{tr('refreshSchema')}</Button>}>{tr('noTablesBody')}</Empty></div>
         ) : (
-          <div className="kds-browse-panel">
+          <div className="kds-browse-panel" data-tour="data-browse">
             <div className="kds-browse-head">
               <div><div className="kds-browse-title"><Icon name="table" size={16} /><span>{activeTable.schema && activeTable.schema !== 'main' ? activeTable.schema + '.' : ''}{activeTable.name}</span>{activeTable.type ? <Pill tone="neutral">{activeTable.type}</Pill> : null}</div>
                 <div className="kds-browse-sub">{tr('columnsCount', { count: activeTable.columns?.length || 0 })}{activeTable.rowCount != null ? ` · ${tr('estimatedRows', { count: activeTable.rowCount })}` : ''}</div></div>

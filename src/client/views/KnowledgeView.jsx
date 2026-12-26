@@ -86,7 +86,7 @@ export default function KnowledgeView() {
 
   const docs = data?.documents || []
   return (
-    <div className="kds-view kds-knowledge-view kds-right-dock-view">
+    <div className="kds-view kds-knowledge-view kds-right-dock-view" data-tour="knowledge-view">
       <aside className={`kds-view-side kds-knowledge-side kds-right-dock ${dockCollapsed ? 'is-collapsed' : ''}`}>
         <div className="kds-side-head">
           <div className="kds-side-title">{tr('knowledgeDocuments')}</div>

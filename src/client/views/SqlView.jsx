@@ -402,7 +402,7 @@ export default function SqlView() {
   const activeName = activeQuery?.name || ''
 
   return (
-    <div className="kds-view kds-sql-view kds-right-dock-view">
+    <div className="kds-view kds-sql-view kds-right-dock-view" data-tour="sql-view">
       <aside className={`kds-view-side kds-sql-side kds-right-dock ${dockCollapsed ? 'is-collapsed' : ''}`}>
         <div className="kds-side-head">
           <div className="kds-side-title">{tr('savedQueries')}</div>

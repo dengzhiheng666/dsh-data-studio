@@ -4,6 +4,32 @@ All notable changes to Data Studio are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-26
+
+### Added
+
+- Bilingual 14-step guided tour with a spotlight overlay, keyboard and progress
+  navigation, opt-out persistence, manual replay, and automatic demo
+  enter/restore. It targets all eight workspaces, the live relationships graph
+  and the native agent entry point.
+- Storefront metadata for the community catalog: `screenshots.json` (eight
+  curated captures) and a 180×180 raster tile icon.
+
+### Changed
+
+- Reworked README in English and Simplified Chinese with artwork, architecture
+  diagrams, real UI captures, product tour videos and an accurate feature map.
+- Kept the initial long-form feature reference as `docs/REFERENCE.en.md`.
+
+### Fixed
+
+- No-op `flushSave` calls no longer issue redundant document writes, avoiding
+  revision conflicts while read-only views load or query history is recorded.
+- Guided-tour view changes wait for in-flight query history and persist after
+  the Host revision is in sync, so tour steps cannot be undone by late results.
+- Closing the tour while a step is still preparing can no longer apply a stale
+  view change after the previous workspace has been restored.
+
 ## [0.1.0] - 2026-12-26
 
 First public release. Tested with DeepSeek Harness 0.3.0-rc.5.

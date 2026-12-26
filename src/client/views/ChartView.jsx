@@ -139,7 +139,7 @@ export default function ChartView() {
 
   return (
     <>
-    <div className="kds-view kds-chart-view kds-right-dock-view">
+    <div className="kds-view kds-chart-view kds-right-dock-view" data-tour="chart-view">
       <aside className={`kds-view-side kds-chart-side kds-right-dock ${dockCollapsed ? 'is-collapsed' : ''}`}>
         <div className="kds-side-head"><div className="kds-side-title">{tr('chartSettings')}</div><DockToggle collapsed={dockCollapsed} onToggle={toggleDock} label={tr('chartSettings')} tr={tr} /></div>
         <div className="kds-chart-config-scroll">

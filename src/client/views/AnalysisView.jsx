@@ -387,7 +387,7 @@ export default function AnalysisView() {
   )
 
   return (
-    <div className="kds-view kds-analysis-view kds-right-dock-view">
+    <div className="kds-view kds-analysis-view kds-right-dock-view" data-tour="analysis-view">
       <aside className={`kds-view-side kds-analysis-side kds-right-dock ${dockCollapsed ? 'is-collapsed' : ''}`}>
         <div className="kds-side-head"><div className="kds-side-title">{tr('reportOutline')}</div><Button size="sm" kind="ghost" icon="plus" onClick={addSection}>{tr('addSection')}</Button><DockToggle collapsed={dockCollapsed} onToggle={toggleDock} label={tr('reportOutline')} tr={tr} /></div>
         <div className="kds-analysis-progress"><div className="kds-progress"><span style={{ width: `${sections.length ? (completeCount / sections.length) * 100 : 0}%` }} /></div><span>{completeCount}/{sections.length} {tr('sectionsDone')}</span></div>

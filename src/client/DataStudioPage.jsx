@@ -14,6 +14,8 @@ import DashboardView from './views/DashboardView.jsx'
 import AnalysisView from './views/AnalysisView.jsx'
 import AutomationView from './views/AutomationView.jsx'
 import KnowledgeView from './views/KnowledgeView.jsx'
+import GuidedTour from './GuidedTour.jsx'
+import { TOUR_STEPS, setTourAutoDisabled, tourAutoDisabled } from './tour-steps.js'
 
 const CHANNEL = '/dsh-data-studio'
 const TABS = [
@@ -26,6 +28,10 @@ const TABS = [
   { id: 'knowledge', icon: 'knowledge' },
   { id: 'automation', icon: 'automation' },
 ]
+
+// An empty workspace gets the tour automatically once per DSH page load,
+// unless the user opted out. Manual replay is always available from the header.
+let autoTourAttemptedThisPage = false
 
 const ACTION_AUTOMATION_PROMPTS = {
   addSource: {
@@ -105,6 +111,8 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
   const [aiSent, setAiSent] = useState(false)
   const [results, setResults] = useState(() => new Map())
   const [elementMenu, setElementMenu] = useState(null)
+  const [tourOpen, setTourOpen] = useState(false)
+  const [dataSubtab, setDataSubtab] = useState('browse')
   const [, setLocaleTick] = useState(0)
   const docRef = useRef(null)
   const revRef = useRef(0)
@@ -116,6 +124,11 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
   const aliveRef = useRef(true)
   const saveRef = useRef(null)
   const elementContextHandlerRef = useRef(null)
+  const tourOpenRef = useRef(false)
+  const tourStartingRef = useRef(false)
+  const tourRestoreRef = useRef(null)
+  const tourStartRef = useRef(null)
+  const pendingViewOpsRef = useRef(0)
 
   const lang = String(ctx.locale?.getSnapshot?.().active || 'en')
   const isZh = lang.toLowerCase().startsWith('zh')
@@ -135,26 +148,32 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
   }
 
   async function invoke(operation, args = {}, signal) {
-    if ((operation === 'query.run' || operation === 'automation.run') && dirtyRef.current) {
-      await flushSave()
+    const changesRevision = operation === 'query.run' || operation === 'automation.run' || operation === 'snapshot.save'
+    if (changesRevision) pendingViewOpsRef.current += 1
+    try {
+      if ((operation === 'query.run' || operation === 'automation.run') && dirtyRef.current) {
+        await flushSave()
+      }
+      const result = await rpcCall('invoke', { sessionId, operation, args }, signal)
+      if (result?.ok !== true) {
+        const error = new Error(result?.error?.message ?? `Data Studio ${operation} failed`)
+        error.code = result?.error?.code
+        throw error
+      }
+      const value = result.value
+      // Query history and automation runs are committed by the Host under the
+      // same document. Pull the fresh revision before allowing more edits so a
+      // quick edit after running SQL cannot race a stale baseRevision.
+      if (changesRevision && !dirtyRef.current) {
+        try {
+          const fresh = await rpcCall('bootstrap', { sessionId })
+          if (fresh?.ok === true) applySnapshot(fresh.value, { keepResults: true })
+        } catch { /* the polling loop retries a lost sync */ }
+      }
+      return value
+    } finally {
+      if (changesRevision) pendingViewOpsRef.current = Math.max(0, pendingViewOpsRef.current - 1)
     }
-    const result = await rpcCall('invoke', { sessionId, operation, args }, signal)
-    if (result?.ok !== true) {
-      const error = new Error(result?.error?.message ?? `Data Studio ${operation} failed`)
-      error.code = result?.error?.code
-      throw error
-    }
-    const value = result.value
-    // Query history and automation runs are committed by the Host under the
-    // same document. Pull the fresh revision before allowing more edits so a
-    // quick edit after running SQL cannot race a stale baseRevision.
-    if ((operation === 'query.run' || operation === 'automation.run' || operation === 'snapshot.save') && !dirtyRef.current) {
-      try {
-        const fresh = await rpcCall('bootstrap', { sessionId })
-        if (fresh?.ok === true) applySnapshot(fresh.value, { keepResults: true })
-      } catch { /* the polling loop retries a lost sync */ }
-    }
-    return value
   }
 
   function applySnapshot(snap, options = {}) {
@@ -234,6 +253,11 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
   async function flushSave() {
     if (!docRef.current) return
     if (saveTimerRef.current) { clearTimeout(saveTimerRef.current); saveTimerRef.current = null }
+    // Nothing to persist: wait for any save already in flight, but do not issue
+    // a redundant write. Read-only view loads and silent tour navigation call
+    // flushSave() before reading; skipping no-op writes also avoids revision
+    // conflicts while dashboard/analysis queries record their own run history.
+    if (!dirtyRef.current) return saveChainRef.current
     const run = async () => {
       if (!aliveRef.current || !docRef.current) return
       savingRef.current = true
@@ -246,8 +270,8 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
         revRef.current = saved.revision
         setRevision(saved.revision)
         setSavedAt(saved.savedAt ?? null)
-    setRemoteNotice(false)
-    setAiSent(false)
+        setRemoteNotice(false)
+        setAiSent(false)
         if (dirtyRef.current) {
           setSaveStatus('dirty')
           scheduleSave(120)
@@ -631,30 +655,165 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
     return items
   }
 
-  async function enterDemo() {
-    if (demoRef.current) return
+  async function enterDemo(options = {}) {
+    if (demoRef.current) return true
     try {
       await flushSave()
-      const result = await invoke('demo.enter', { lang: isZh ? 'zh' : 'en' })
+      const result = await invoke('demo.enter', { lang: isZh ? 'zh' : 'en', initialTab: options.initialTab })
       if (!result) throw new Error('Demo could not be loaded')
       applySnapshot({ ...result, state: result.state, revision: result.revision ?? 1, root: result.root || root, demo: true, lang: result.lang })
-      pushToast(isZh ? '已加载内置演示。演示中的修改不会写回真实工作区。' : 'Built-in demo loaded. Demo changes never overwrite your real workspace.', 'info', 4500)
+      if (!options.quiet) pushToast(isZh ? '已加载内置演示。演示中的修改不会写回真实工作区。' : 'Built-in demo loaded. Demo changes never overwrite your real workspace.', 'info', 4500)
+      return true
     } catch (error) {
       pushToast(String(error?.message ?? error), 'error', 5000)
+      return false
     }
   }
 
-  async function exitDemo() {
-    if (!demoRef.current) return
+  async function exitDemo(options = {}) {
+    if (!demoRef.current) return true
     try {
       const result = await invoke('demo.exit')
       if (!result || typeof result !== 'object') throw new Error('Could not exit demo')
       applySnapshot(result)
-      pushToast(isZh ? '已退出演示，回到真实工作区。' : 'Demo closed. Your real workspace is back.', 'success')
+      if (!options.quiet) pushToast(isZh ? '已退出演示，回到真实工作区。' : 'Demo closed. Your real workspace is back.', 'success')
+      return true
     } catch (error) {
       pushToast(String(error?.message ?? error), 'error', 5000)
+      return false
     }
   }
+
+  // Let in-flight queries record their history, then bring the local revision
+  // in line with the Host before a tour step persists its view change.
+  async function waitForViewIdle(maxMs = 3000) {
+    const deadline = Date.now() + maxMs
+    while (pendingViewOpsRef.current > 0 && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 40))
+    }
+    try { await Promise.race([saveChainRef.current, new Promise((resolve) => setTimeout(resolve, Math.max(0, deadline - Date.now())))]) } catch { /* save errors are surfaced elsewhere */ }
+    for (let i = 0; i < 4 && Date.now() < deadline && !dirtyRef.current; i += 1) {
+      try {
+        const res = await rpcCall('revision', { sessionId })
+        if (res?.ok !== true || !res.value) break
+        if (Number(res.value.revision) === Number(revRef.current) && res.value.demo === demoRef.current) break
+        const fresh = await rpcCall('bootstrap', { sessionId })
+        if (fresh?.ok === true && !dirtyRef.current) applySnapshot(fresh.value, { keepResults: true })
+      } catch { /* the next loop / poll retries */ }
+      await new Promise((resolve) => setTimeout(resolve, 70))
+    }
+  }
+
+  // Prepare a tour view. Tab changes are persisted after pending queries settle
+  // so late history commits cannot move the user back to a previous view.
+  async function applyTourStep(step, options = {}) {
+    if (!step) return
+    // A step may be waiting for queries when the user closes the tour. Do not
+    // let that stale preparation change the workspace after the tour is gone.
+    // The closing restore passes keep:true so it can still put the prior tab back.
+    const allowed = () => tourOpenRef.current || options.keep === true
+    if (!allowed()) return
+    const targetTab = step.tab || (docRef.current?.settings?.activeTab || 'data')
+    const currentTab = docRef.current?.settings?.activeTab || 'data'
+    if (step.tab === 'data') setDataSubtab(step.subtab || 'browse')
+    if (currentTab === targetTab) return
+    await waitForViewIdle()
+    if (!allowed() || !docRef.current) return
+    if ((docRef.current.settings?.activeTab || 'data') === targetTab) return
+    update((prev) => ({ ...prev, settings: { ...(prev.settings || {}), activeTab: targetTab } }), { silent: true })
+    const persist = async () => {
+      const saved = await invoke('doc.save', { state: docRef.current, baseRevision: revRef.current, demo: demoRef.current })
+      revRef.current = saved.revision
+      setRevision(saved.revision)
+      setSavedAt(saved.savedAt ?? null)
+    }
+    try {
+      if (!allowed()) return
+      await persist()
+    } catch (error) {
+      // A late query history commit can race this view-only save. Refresh when
+      // there are no user edits, reapply the view tab and try exactly once more.
+      if (!allowed()) return
+      if (dirtyRef.current) throw error
+      const fresh = await rpcCall('bootstrap', { sessionId })
+      if (!allowed()) return
+      if (fresh?.ok !== true) throw error
+      applySnapshot(fresh.value, { keepResults: true })
+      update((prev) => ({ ...prev, settings: { ...(prev.settings || {}), activeTab: targetTab } }), { silent: true })
+      await persist()
+    }
+    if (!dirtyRef.current) setSaveStatus(demoRef.current ? 'demo' : 'saved')
+  }
+
+  async function startTour() {
+    if (tourOpenRef.current || tourStartingRef.current || !docRef.current) return
+    tourStartingRef.current = true
+    try {
+      const previous = { tab: docRef.current.settings?.activeTab || 'data', subtab: dataSubtab, ownsDemo: false }
+      if (!demoRef.current) {
+        const loaded = await enterDemo({ quiet: true, initialTab: TOUR_STEPS[0].tab || 'dashboard' })
+        if (!loaded || !demoRef.current) {
+          pushToast(isZh ? '暂时无法开始导览，请稍后从顶部「导览」重试。' : 'Could not start the tour right now. Try again from the Tour button.', 'error', 5000)
+          return
+        }
+        previous.ownsDemo = true
+      }
+      tourRestoreRef.current = previous
+      tourOpenRef.current = true
+      setTourOpen(true)
+    } finally {
+      tourStartingRef.current = false
+    }
+  }
+
+  function endTour(result = {}) {
+    setTourAutoDisabled(result.optOut === true)
+    tourOpenRef.current = false
+    setTourOpen(false)
+    const restore = tourRestoreRef.current
+    tourRestoreRef.current = null
+    const settle = async () => {
+      if (restore?.ownsDemo) {
+        await exitDemo({ quiet: true })
+        setDataSubtab(restore.subtab || 'browse')
+      } else {
+        if (restore?.tab) {
+          await applyTourStep({ tab: restore.tab, subtab: restore.subtab || 'browse' }, { keep: true })
+        }
+        setDataSubtab(restore?.subtab || 'browse')
+      }
+      if (result.completed) {
+        pushToast(isZh ? '导览结束，已回到之前的工作区。' : 'Tour complete. Your workspace is back where you left it.', 'success', 3800)
+      }
+    }
+    settle().catch((error) => pushToast(String(error?.message ?? error), 'error', 5000))
+  }
+  tourStartRef.current = startTour
+
+  // First-run guidance: only auto-start in an empty real workspace, at most
+  // once per page load. It waits for any other DSH modal to clear first.
+  useEffect(() => {
+    if (phase !== 'ready' || autoTourAttemptedThisPage || demoRef.current || tourAutoDisabled()) return undefined
+    const current = docRef.current
+    if (!current) return undefined
+    const hasWork = ['sources', 'queries', 'pivots', 'charts', 'dashboards', 'analyses', 'automations'].some((key) => (current[key]?.length || 0) > 0)
+    if (hasWork) return undefined
+    let cancelled = false
+    let tries = 0
+    let timer = null
+    const attempt = () => {
+      if (cancelled || autoTourAttemptedThisPage || tourOpenRef.current) return
+      // Do not stack the tour over DSH's own dialogs (notices, sign-in, settings).
+      if (document.querySelector('[aria-modal="true"]')) {
+        if (++tries <= 12) timer = setTimeout(attempt, 700)
+        return
+      }
+      autoTourAttemptedThisPage = true
+      tourStartRef.current?.()
+    }
+    timer = setTimeout(attempt, 800)
+    return () => { cancelled = true; if (timer) clearTimeout(timer) }
+  }, [phase, sessionId])
 
   async function reloadDoc() {
     if (dirtyRef.current && !window.confirm(tr('remoteConflictBackupHint'))) return
@@ -680,7 +839,7 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
     if (phase !== 'ready') return
     let cancelled = false
     const tick = async () => {
-      if (cancelled || document.visibilityState === 'hidden' || savingRef.current || dirtyRef.current) return
+      if (cancelled || document.visibilityState === 'hidden' || savingRef.current || dirtyRef.current || tourOpenRef.current) return
       try {
         const res = await rpcCall('revision', { sessionId })
         if (cancelled || res?.ok !== true || !res.value) return
@@ -742,8 +901,8 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
     sessionId, ctx, t, tr, isZh, lang, doc, revision, savedAt, root, demo, warning,
     saveStatus, saveError, remoteNotice, update, flushSave, invoke, rpcCall, askAI, referenceSqlSelection, referenceQueryResult, referenceCell, referenceElement, automateWithDsh, openActionMenu,
     enterDemo, exitDemo, reloadDoc, cacheResult, invalidateResult, getCachedResult, results,
-    pushToast, toasts, dismissToast,
-  }), [sessionId, doc, revision, savedAt, root, demo, warning, saveStatus, saveError, remoteNotice, results, lang, toasts])
+    pushToast, toasts, dismissToast, dataSubtab, setDataSubtab,
+  }), [sessionId, doc, revision, savedAt, root, demo, warning, saveStatus, saveError, remoteNotice, results, lang, toasts, dataSubtab])
   elementContextHandlerRef.current = doc ? handleElementContextMenu : null
 
   if (phase === 'loading') {
@@ -781,7 +940,7 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
     <StudioContext.Provider value={contextValue}>
       <section className="kds-root" data-kds-root="true" data-kds-surface={surface} data-demo={demo ? 'true' : 'false'}>
         <style>{css}</style>
-        <header className="kds-topbar">
+        <header className="kds-topbar" data-tour="topbar">
           <div className="kds-brand">
             <span className="kds-brand-mark"><Icon name="database" size={18} /></span>
             <span className="kds-brand-name">{tr('studioTitle')}</span>
@@ -792,7 +951,7 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
             ) : null}
             <span className="kds-workspace-chip" title={root}><Icon name="folder" size={12} /><span>{basename(root)}</span></span>
           </div>
-          <nav className="kds-maintabs" role="tablist" aria-label={tr('workspaces')}>
+          <nav className="kds-maintabs" role="tablist" aria-label={tr('workspaces')} data-tour="tabs">
             {TABS.map((tab) => (
               <button key={tab.id} type="button" role="tab" aria-selected={activeTab === tab.id}
                 data-kds-kind="tab" data-kds-id={tab.id} data-kds-title={tr(`tab_${tab.id}`)}
@@ -801,7 +960,9 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
               </button>
             ))}
           </nav>
-          <div className="kds-topactions">
+          <div className="kds-topactions" data-tour="actions">
+            <Button size="sm" kind="ghost" icon="compass" onClick={() => startTour()}
+              title={isZh ? '打开产品导览' : 'Open the guided tour'}>{isZh ? '导览' : 'Tour'}</Button>
             <button type="button" className={`kds-save-status is-${saveStatus}`} onClick={() => flushSave()} title={tr('saveNowHint')}>
               <Icon name={saveIcon} size={13} /><span>{saveLabel}</span>
             </button>
@@ -828,6 +989,7 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
         </main>
         <ToastHost toasts={toasts} onDismiss={dismissToast} />
         {elementMenu ? <ContextMenu x={elementMenu.x} y={elementMenu.y} items={buildElementMenuItems(elementMenu)} label={tr('ctxElementMenu')} onClose={() => setElementMenu(null)} /> : null}
+        <GuidedTour open={tourOpen} isZh={isZh} onPrepare={(step) => applyTourStep(step)} onClose={endTour} />
       </section>
     </StudioContext.Provider>
   )

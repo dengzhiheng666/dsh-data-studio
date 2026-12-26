@@ -132,7 +132,7 @@ export default function AutomationView() {
   const logs = [...(activeAutomation.logs || [])].reverse().slice(0, 30)
 
   return (
-    <div className="kds-view kds-automation-view kds-right-dock-view">
+    <div className="kds-view kds-automation-view kds-right-dock-view" data-tour="automation-view">
       <aside className={`kds-view-side kds-auto-side kds-right-dock ${dockCollapsed ? 'is-collapsed' : ''}`}>
         <div className="kds-side-head"><div className="kds-side-title">{tr('automations')}</div><ActionMenuButton action="newAutomation" menuTitle={tr('newAutomation')} onManual={createAutomation} size="sm" kind="primary" icon="plus">{tr('new')}</ActionMenuButton><DockToggle collapsed={dockCollapsed} onToggle={toggleDock} label={tr('automations')} tr={tr} /></div>
         <div className="kds-side-list">

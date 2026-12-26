@@ -1876,7 +1876,8 @@ var PATHS = {
   more: "M5 12h.01M12 12h.01M19 12h.01",
   file: "M6 3h9l4 4v14H6zM15 3v4h4",
   key: "M15 7a4 4 0 1 1-3.5 5.9L4 20H2v-2l7.5-7.5A4 4 0 0 1 15 7Z",
-  agent: "M8 3h8v4h3v7a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6V7h3zM9 12h.01M15 12h.01M9 16c1.5 1 4.5 1 6 0"
+  agent: "M8 3h8v4h3v7a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6V7h3zM9 12h.01M15 12h.01M9 16c1.5 1 4.5 1 6 0",
+  compass: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM16.5 7.5l-2.6 6.4-6.4 2.6 2.6-6.4 6.4-2.6Z"
 };
 function Icon({ name: name2, size = 16, strokeWidth = 1.7, className = "" }) {
   const d = PATHS[name2] ?? PATHS.info;
@@ -2047,7 +2048,8 @@ function downloadBlob(filename, blob) {
 var styles_default = `/* KFW Data Studio \u2014 all styling is scoped under .kds-* and uses DSH theme tokens. */
 .kds-root,
 .kds-modal-overlay,
-.kds-toast-host {
+.kds-toast-host,
+.kds-tour-overlay {
   --kds-bg: var(--dsw-alias-bg-base);
   --kds-surface: var(--dsw-alias-bg-layer-1);
   --kds-surface-2: var(--dsw-alias-bg-layer-2);
@@ -3270,10 +3272,62 @@ select.kds-input { appearance: auto; }
 .kds-result-reference-copy p { margin: 2px 0 0; color: var(--kds-text-2); font-size: 10.5px; line-height: 1.55; }
 .kds-result-reference-card > .kds-btn { flex: none; }
 .kds-result-reference-hint { flex-basis: 100%; padding-left: 38px; color: var(--kds-text-2); font-size: 10px; line-height: 1.5; }
+
+/* ---------- Guided product tour (document-level portal) ---------- */
+.kds-tour-overlay { position: fixed; inset: 0; z-index: 10050; pointer-events: auto; color: var(--kds-text); font-family: inherit; font-size: 13px; line-height: 1.5; }
+.kds-tour-overlay *, .kds-tour-overlay *::before, .kds-tour-overlay *::after { box-sizing: border-box; }
+.kds-tour-overlay button { font: inherit; cursor: pointer; }
+.kds-tour-overlay button:disabled { cursor: default; opacity: .42; }
+.kds-tour-backdrop { position: fixed; inset: 0; z-index: 0; background: rgba(6, 10, 14, .68); }
+.kds-tour-spotlight {
+  position: fixed; z-index: 0; border-radius: 14px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(6, 10, 14, .68), 0 0 0 1px rgba(255, 255, 255, .76) inset,
+              0 0 0 4px color-mix(in srgb, var(--kds-accent) 30%, transparent);
+  transition: left .22s cubic-bezier(.2, .7, .2, 1), top .22s cubic-bezier(.2, .7, .2, 1),
+              width .22s cubic-bezier(.2, .7, .2, 1), height .22s cubic-bezier(.2, .7, .2, 1);
+}
+.kds-tour-card {
+  position: fixed; z-index: 2; width: min(400px, calc(100vw - 32px)); max-height: calc(100vh - 32px);
+  overflow: auto; margin: 0; padding: 18px 20px 16px; outline: none; border-radius: 18px;
+  color: var(--kds-text); border: 1px solid var(--kds-border-strong);
+  background: color-mix(in srgb, var(--kds-surface) 96%, transparent);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, .46), 0 2px 8px rgba(0, 0, 0, .18);
+  backdrop-filter: blur(22px) saturate(1.08); -webkit-backdrop-filter: blur(22px) saturate(1.08);
+  transition: left .24s cubic-bezier(.2, .7, .2, 1), top .24s cubic-bezier(.2, .7, .2, 1), transform .2s ease;
+}
+.kds-tour-card:focus, .kds-tour-card:focus-visible { outline: none; }
+.kds-tour-card.is-centered { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.kds-tour-card::-webkit-scrollbar { width: 6px; }
+.kds-tour-card::-webkit-scrollbar-thumb { border-radius: 6px; background: var(--kds-border-strong); }
+.kds-tour-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.kds-tour-kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--kds-text-2); font-size: 10.5px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
+.kds-tour-kicker b { color: var(--kds-accent); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.kds-tour-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--kds-border-strong); }
+.kds-tour-heading { display: flex; align-items: flex-start; gap: 11px; margin: 15px 0 8px; }
+.kds-tour-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--kds-accent-line); background: var(--kds-accent-soft); color: var(--kds-accent); }
+.kds-tour-title { margin: 2px 0 0; color: var(--kds-text); font-size: 19px; font-weight: 680; letter-spacing: -.012em; line-height: 1.35; }
+.kds-tour-body { margin: 0; color: var(--kds-text-2); font-size: 13px; line-height: 1.72; }
+.kds-tour-dots { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 16px 0 3px; }
+.kds-tour-dot { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 999px; background: var(--kds-border-strong); transition: width .2s ease, background .2s ease; }
+.kds-tour-dot:hover { background: var(--kds-text-2); }
+.kds-tour-dot.is-active { width: 22px; background: var(--kds-accent); }
+.kds-tour-optout { display: inline-flex; align-items: center; gap: 7px; margin: 10px 0 12px; color: var(--kds-text-2); font-size: 11.5px; line-height: 1.5; cursor: pointer; user-select: none; }
+.kds-tour-optout input { width: 14px; height: 14px; margin: 0; accent-color: var(--kds-accent); }
+.kds-tour-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--kds-border); }
+.kds-tour-nav { display: flex; align-items: center; gap: 7px; }
+.kds-tour-card .kds-btn[disabled] { pointer-events: none; opacity: .42; }
+@media (max-width: 680px) {
+  .kds-tour-card, .kds-tour-card.is-centered { left: 50%; right: auto; top: auto; bottom: 16px; width: calc(100vw - 32px); max-height: 62vh; border-radius: 16px; transform: translateX(-50%); }
+  .kds-tour-actions { flex-wrap: wrap; }
+  .kds-tour-nav { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kds-tour-spotlight, .kds-tour-card, .kds-tour-dot { transition: none; }
+}
 `;
 
 // src/client/DataStudioPage.jsx
-var import_react21 = require("react");
+var import_react22 = require("react");
 
 // src/client/studio-context.js
 var import_react2 = require("react");
@@ -4469,7 +4523,7 @@ function chartDataForView(chart, context = {}) {
     }
     return null;
   }
-  function clamp4(n, lo, hi) {
+  function clamp5(n, lo, hi) {
     return Math.max(lo, Math.min(hi, n));
   }
   function esc(value) {
@@ -4512,7 +4566,7 @@ function chartDataForView(chart, context = {}) {
     var ca = parseColor2(a), cb = parseColor2(b);
     if (!ca || !cb) return t2 < 0.5 ? a : b;
     var out = [0, 1, 2].map(function(i2) {
-      return Math.round(ca[i2] + (cb[i2] - ca[i2]) * clamp4(t2, 0, 1));
+      return Math.round(ca[i2] + (cb[i2] - ca[i2]) * clamp5(t2, 0, 1));
     });
     return "rgb(" + out.join(",") + ")";
   }
@@ -4775,7 +4829,7 @@ function chartDataForView(chart, context = {}) {
     return "M" + fixed(x + tl) + "," + fixed(y) + "H" + fixed(x + w - tr) + "Q" + fixed(x + w) + "," + fixed(y) + " " + fixed(x + w) + "," + fixed(y + tr) + "V" + fixed(y + h - br) + "Q" + fixed(x + w) + "," + fixed(y + h) + " " + fixed(x + w - br) + "," + fixed(y + h) + "H" + fixed(x + bl) + "Q" + fixed(x) + "," + fixed(y + h) + " " + fixed(x) + "," + fixed(y + h - bl) + "V" + fixed(y + tl) + "Q" + fixed(x) + "," + fixed(y) + " " + fixed(x + tl) + "," + fixed(y) + "Z";
   }
   function barShape(x, y, w, h, side, radius) {
-    var r = clamp4(radius, 0, Math.min(w, h) / 2);
+    var r = clamp5(radius, 0, Math.min(w, h) / 2);
     var corners = side === "top" ? [r, r, 0, 0] : side === "bottom" ? [0, 0, r, r] : side === "right" ? [0, r, r, 0] : side === "left" ? [r, 0, 0, r] : [r, r, r, r];
     return rrPath(x, y, Math.max(0.5, w), Math.max(0.5, h), corners);
   }
@@ -4870,7 +4924,7 @@ function chartDataForView(chart, context = {}) {
       }, 0);
     };
     var left, right = o.rightLabels ? longest(o.rightLabels) * 5.8 + 14 : compact2 ? 10 : 18;
-    if (o.catLeft) left = clamp4(longest(o.catLeft.map(function(c) {
+    if (o.catLeft) left = clamp5(longest(o.catLeft.map(function(c) {
       return trunc(c, 22);
     })) * 5.8 + 18, 44, W * 0.42);
     else left = Math.max(compact2 ? 32 : 42, longest(o.yLabels || []) * 5.8 + (compact2 ? 12 : 16));
@@ -4972,7 +5026,7 @@ function chartDataForView(chart, context = {}) {
   }
   function tickCount(ctx, f, vertical) {
     var span = vertical ? f.w : f.h;
-    return ctx.compact ? 3 : clamp4(Math.round(span / (vertical ? 90 : 46)), 3, 7);
+    return ctx.compact ? 3 : clamp5(Math.round(span / (vertical ? 90 : 46)), 3, 7);
   }
   function attachCross(ctx, f, o) {
     var svg2 = ctx.svg, horizontal = !!o.horizontal;
@@ -4991,7 +5045,7 @@ function chartDataForView(chart, context = {}) {
       var scale = (horizontal ? f.h : f.w) / ((horizontal ? rect.height : rect.width) || 1);
       var p = horizontal ? (e.clientY - rect.top) * scale : (e.clientX - rect.left) * scale;
       var slot = (horizontal ? f.h : f.w) / o.count;
-      return clamp4(Math.floor(p / slot), 0, o.count - 1);
+      return clamp5(Math.floor(p / slot), 0, o.count - 1);
     }
     function show(i2, e) {
       var slot = (horizontal ? f.h : f.w) / o.count;
@@ -5516,7 +5570,7 @@ function chartDataForView(chart, context = {}) {
       return;
     }
     var min = Math.min.apply(null, values), max = Math.max.apply(null, values);
-    var bins = clamp4(Math.round(Number(ctx.cfg.bins) || Math.ceil(Math.log(values.length) / Math.LN2 + 1)), 4, 24);
+    var bins = clamp5(Math.round(Number(ctx.cfg.bins) || Math.ceil(Math.log(values.length) / Math.LN2 + 1)), 4, 24);
     var nice = niceTicks(min, max, bins), edges = nice.ticks;
     if (edges.length < 2) edges = [min, max + 1];
     var counts = edges.slice(1).map(function() {
@@ -5792,10 +5846,10 @@ function chartDataForView(chart, context = {}) {
     var hitG = add2(ctx.svg, "g");
     var radarFill = numOrNull(ctx.cfg.radarFillOpacity);
     if (radarFill == null) radarFill = 0.16;
-    radarFill = clamp4(radarFill, 0.04, 0.6);
+    radarFill = clamp5(radarFill, 0.04, 0.6);
     vis.forEach(function(s) {
       var pts = cats.map(function(_, i2) {
-        var v = clamp4(s.values[i2] || 0, 0, scale.max), r = R * v / (scale.max || 1);
+        var v = clamp5(s.values[i2] || 0, 0, scale.max), r = R * v / (scale.max || 1);
         return { x: cx + r * Math.cos(ang(i2)), y: cy + r * Math.sin(ang(i2)), v: s.values[i2], i: i2 };
       });
       add2(g, "polygon", { points: pts.map(function(p) {
@@ -5833,10 +5887,10 @@ function chartDataForView(chart, context = {}) {
       return;
     }
     var top2 = ctx.top + 4, W = ctx.width, H = ctx.height - top2 - 8;
-    var legendW = (!ctx.compact || W >= 340) && ctx.cfg.showLegend !== false && W >= 300 ? clamp4(W * 0.38, 130, 230) : 0;
+    var legendW = (!ctx.compact || W >= 340) && ctx.cfg.showLegend !== false && W >= 300 ? clamp5(W * 0.38, 130, 230) : 0;
     var cx = (W - legendW) / 2, cy = top2 + H / 2;
     var R = Math.max(24, Math.min((W - legendW) / 2 - 12, H / 2 - 4));
-    var inner = donut ? R * clamp4(Number(ctx.cfg.donutInner) || 0.62, 0.35, 0.82) : 0;
+    var inner = donut ? R * clamp5(Number(ctx.cfg.donutInner) || 0.62, 0.35, 0.82) : 0;
     var colors = paletteColors(ctx.cfg.palette, items.length, ctx.light, ctx.theme);
     var g = add2(ctx.svg, "g");
     var angle = -Math.PI / 2;
@@ -5865,11 +5919,11 @@ function chartDataForView(chart, context = {}) {
       angle = end;
     });
     if (donut && R > 48 && ctx.cfg.donutCenter !== false) {
-      text2(g, cx, cy - 1, ctx.fmt.axis(total), { anchor: "middle", size: clamp4(R * 0.3, 14, 26), weight: 700, fill: ctx.theme.text0, events: false });
-      text2(g, cx, cy + clamp4(R * 0.2, 12, 18), trunc(ctx.vis[0].name, 16), { anchor: "middle", size: 10, fill: ctx.theme.text2, events: false });
+      text2(g, cx, cy - 1, ctx.fmt.axis(total), { anchor: "middle", size: clamp5(R * 0.3, 14, 26), weight: 700, fill: ctx.theme.text0, events: false });
+      text2(g, cx, cy + clamp5(R * 0.2, 12, 18), trunc(ctx.vis[0].name, 16), { anchor: "middle", size: 10, fill: ctx.theme.text2, events: false });
     }
     if (legendW) {
-      var lx = W - legendW + 4, rowH = clamp4((H - 4) / Math.max(items.length, 1), 15, 20), ly = cy - items.length * rowH / 2 + 10;
+      var lx = W - legendW + 4, rowH = clamp5((H - 4) / Math.max(items.length, 1), 15, 20), ly = cy - items.length * rowH / 2 + 10;
       items.forEach(function(it, i2) {
         add2(g, "rect", { x: lx, y: fixed(ly - 7), width: 9, height: 9, rx: 2.5, fill: colors[i2] });
         text2(g, lx + 15, ly + 1, trunc(it.label, Math.floor((legendW - 62) / 5.6)), { size: 10, fill: ctx.theme.text1 });
@@ -5961,7 +6015,7 @@ function chartDataForView(chart, context = {}) {
       return;
     }
     var top2 = ctx.top + 6, W = ctx.width, H = ctx.height - top2 - 6;
-    var sideW = ctx.compact ? 0 : clamp4(W * 0.22, 80, 150), fw = W - sideW - 16, cx = 8 + fw / 2;
+    var sideW = ctx.compact ? 0 : clamp5(W * 0.22, 80, 150), fw = W - sideW - 16, cx = 8 + fw / 2;
     var gap = 3, rowH = (H - gap * (items.length - 1)) / items.length;
     var base2 = paletteColors(ctx.cfg.palette, 1, ctx.light, ctx.theme)[0];
     var g = add2(ctx.svg, "g");
@@ -6007,7 +6061,7 @@ function chartDataForView(chart, context = {}) {
     var W = ctx.width, top2 = ctx.top + 8, H = ctx.height - top2 - 8;
     var R = Math.max(40, Math.min(W / 2 - 22, H * 0.86)), cx = W / 2, cy = top2 + R + (ctx.compact ? 2 : 6);
     if (cy + 26 > ctx.height) cy = ctx.height - 26;
-    var thick = clamp4(R * 0.2, 9, 24);
+    var thick = clamp5(R * 0.2, 9, 24);
     var arc = function(r3, a0, a1) {
       var p = function(a) {
         return fixed(cx + r3 * Math.cos(a)) + "," + fixed(cy + r3 * Math.sin(a));
@@ -6015,7 +6069,7 @@ function chartDataForView(chart, context = {}) {
       return "M" + p(a0) + "A" + fixed(r3) + "," + fixed(r3) + " 0 " + (a1 - a0 > Math.PI ? 1 : 0) + " 1 " + p(a1);
     };
     var g = add2(ctx.svg, "g");
-    var ratio = clamp4((value - min) / (max - min), 0, 1);
+    var ratio = clamp5((value - min) / (max - min), 0, 1);
     var color = paletteColors(ctx.cfg.palette, 1, ctx.light, ctx.theme)[0];
     if (ctx.cfg.cfMode === "threshold") {
       var thr = numOrNull(ctx.cfg.cfThreshold);
@@ -6025,10 +6079,10 @@ function chartDataForView(chart, context = {}) {
     add2(g, "path", { d: arc(r, Math.PI, 2 * Math.PI), fill: "none", stroke: ctx.theme.text2, "stroke-opacity": 0.2, "stroke-width": thick, "stroke-linecap": "round" });
     if (ratio > 2e-3) add2(g, "path", { d: arc(r, Math.PI, Math.PI + ratio * Math.PI), fill: "none", stroke: color, "stroke-width": thick, "stroke-linecap": "round" });
     if (target != null) {
-      var ta = Math.PI + clamp4((target - min) / (max - min), 0, 1) * Math.PI;
+      var ta = Math.PI + clamp5((target - min) / (max - min), 0, 1) * Math.PI;
       add2(g, "line", { x1: fixed(cx + (R - thick - 3) * Math.cos(ta)), y1: fixed(cy + (R - thick - 3) * Math.sin(ta)), x2: fixed(cx + (R + 5) * Math.cos(ta)), y2: fixed(cy + (R + 5) * Math.sin(ta)), stroke: ctx.theme.text0, "stroke-width": 2.4, "stroke-linecap": "round" });
     }
-    var fs = clamp4(R * 0.34, 15, 34);
+    var fs = clamp5(R * 0.34, 15, 34);
     text2(g, cx, cy - R * 0.14, ctx.fmt.axis(value), { anchor: "middle", size: fs, weight: 700, fill: ctx.theme.text0, events: false });
     text2(g, cx, cy - R * 0.14 + fs * 0.62 + 4, trunc(s.name, 26) + (target != null ? " \xB7 " + fixed(value / target * 100) + "% of target" : " \xB7 " + fixed(ratio * 100) + "% of max"), { anchor: "middle", size: ctx.compact ? 9 : 10, fill: ctx.theme.text2, events: false });
     text2(g, cx - r, cy + 14, ctx.fmt.axis(min), { anchor: "middle", size: 9, fill: ctx.theme.text2, events: false });
@@ -6053,7 +6107,7 @@ function chartDataForView(chart, context = {}) {
       return;
     }
     var top2 = ctx.top + 6, W = ctx.width;
-    var labelW = clamp4(Math.max.apply(null, cats.map(function(c) {
+    var labelW = clamp5(Math.max.apply(null, cats.map(function(c) {
       return trunc(c, 20).length;
     })) * 5.8 + 14, 40, W * 0.34);
     var headH = ctx.compact ? 18 : 30, legendH = ctx.compact ? 0 : 26;
@@ -6188,7 +6242,7 @@ function chartDataForView(chart, context = {}) {
         lpos[a].off += th;
         rpos[b].off += th;
         var d = "M" + fixed(lx + nodeW) + "," + fixed(y0) + "C" + fixed(xm) + "," + fixed(y0) + " " + fixed(xm) + "," + fixed(y1) + " " + fixed(rx) + "," + fixed(y1) + "L" + fixed(rx) + "," + fixed(y1 + th) + "C" + fixed(xm) + "," + fixed(y1 + th) + " " + fixed(xm) + "," + fixed(y0 + th) + " " + fixed(lx + nodeW) + "," + fixed(y0 + th) + "Z";
-        var link = add2(g, "path", { d, fill: colors[a], "fill-opacity": clamp4(Number(ctx.cfg.sankeyOpacity) || 0.32, 0.1, 0.8), "class": "sankey-link" });
+        var link = add2(g, "path", { d, fill: colors[a], "fill-opacity": clamp5(Number(ctx.cfg.sankeyOpacity) || 0.32, 0.1, 0.8), "class": "sankey-link" });
         tipOn(link, rows[i2] + " \u2192 " + cols[j].name, [{ label: "Flow", value: ctx.fmt.full(v), color: colors[a] }, { label: "Of source", value: fixed(v / leftVals[a] * 100) + "%" }]);
       });
     });
@@ -6382,8 +6436,8 @@ function chartDataForView(chart, context = {}) {
     if (!zoom) host.__kfZoom = null;
     var offset = 0;
     if (zoom) {
-      offset = clamp4(zoom.from, 0, cats.length - 1);
-      var end = clamp4(zoom.to, offset, cats.length - 1);
+      offset = clamp5(zoom.from, 0, cats.length - 1);
+      var end = clamp5(zoom.to, offset, cats.length - 1);
       cats = cats.slice(offset, end + 1);
       series = series.map(function(s) {
         return Object.assign({}, s, { values: s.values.slice(offset, end + 1) });
@@ -32620,7 +32674,7 @@ ${order}` : ""};`;
     ) });
   }
   const activeName = activeQuery?.name || "";
-  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "kds-view kds-sql-view kds-right-dock-view", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "kds-view kds-sql-view kds-right-dock-view", "data-tour": "sql-view", children: [
     /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("aside", { className: `kds-view-side kds-sql-side kds-right-dock ${dockCollapsed ? "is-collapsed" : ""}`, children: [
       /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "kds-side-head", children: [
         /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "kds-side-title", children: tr("savedQueries") }),
@@ -34171,13 +34225,15 @@ function filterClause(source, col, type, filter) {
 function DataView() {
   const studio = useStudio();
   const [dockCollapsed, toggleDock] = useSideDock("data");
-  const { doc: doc2, update, invoke, flushSave, tr, t: t2, pushToast, demo, askAI, isZh } = studio;
+  const { doc: doc2, update, invoke, flushSave, tr, t: t2, pushToast, demo, askAI, isZh, dataSubtab, setDataSubtab } = studio;
   const sources = doc2.sources || [];
   const activeSourceId = doc2.settings?.activeSourceId;
   const activeSource = sources.find((s) => s.id === activeSourceId) || sources[0] || null;
   const [showSource, setShowSource] = (0, import_react11.useState)(false);
   const [editSource, setEditSource] = (0, import_react11.useState)(null);
-  const [subtab, setSubtab] = (0, import_react11.useState)("browse");
+  const [localSubtab, setLocalSubtab] = (0, import_react11.useState)("browse");
+  const subtab = dataSubtab ?? localSubtab;
+  const setSubtab = setDataSubtab || setLocalSubtab;
   const [tableKeyState, setTableKeyState] = (0, import_react11.useState)("");
   const [tableTab, setTableTab] = (0, import_react11.useState)("data");
   const [filters, setFilters] = (0, import_react11.useState)([]);
@@ -34819,7 +34875,7 @@ FROM ${tableRef(source, table)};`, tr("ctxQueryNameCount", { column }), true) },
         /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "kds-toolbar-spacer" }),
         subtab === "browse" && activeTable ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "kds-table-tabs", children: ["data", "columns", "links"].map((id) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", className: tableTab === id ? "is-active" : "", onClick: () => setTableTab(id), children: tr(id === "data" ? "dataTab" : id === "columns" ? "columnsTab" : "linksTab") }, id)) }) : null
       ] }),
-      subtab === "relations" ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "kds-relations-panel", children: [
+      subtab === "relations" ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "kds-relations-panel", "data-tour": "relationships", children: [
         catalogError ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ErrorNote, { action: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { size: "sm", onClick: loadCatalog, children: tr("retry") }), children: catalogError }) : null,
         catalogLoading && !catalog ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "kds-center-inline", children: [
           /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Spinner, {}),
@@ -34849,7 +34905,7 @@ FROM ${tableRef(source, table)};`, tr("ctxQueryNameCount", { column }), true) },
           catalog.warnings?.length ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "kds-form-hint", children: catalog.warnings.join(" \xB7 ") }) : null,
           /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(RelationshipGraph, { catalog, tr, isZh, onOpenTable: openTableFromGraph })
         ] }) : !catalogLoading ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Empty, { icon: "link", title: tr("loadCatalogTitle"), action: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { icon: "refresh", onClick: loadCatalog, children: tr("loadRelationships") }), children: tr("loadCatalogBody") }) : null
-      ] }) : !activeTable ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "kds-view-center", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Empty, { icon: "table", title: tr("noTablesTitle"), action: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { icon: "refresh", onClick: () => refreshSchema(), disabled: refreshing, children: tr("refreshSchema") }), children: tr("noTablesBody") }) }) : /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "kds-browse-panel", children: [
+      ] }) : !activeTable ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "kds-view-center", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Empty, { icon: "table", title: tr("noTablesTitle"), action: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { icon: "refresh", onClick: () => refreshSchema(), disabled: refreshing, children: tr("refreshSchema") }), children: tr("noTablesBody") }) }) : /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "kds-browse-panel", "data-tour": "data-browse", children: [
         /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "kds-browse-head", children: [
           /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { children: [
             /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "kds-browse-title", children: [
@@ -35576,7 +35632,7 @@ function PivotView() {
   const heatBase = heatmapSpec(activePivot.heatmapPalette);
   const heatStrength = Math.max(8, Math.min(90, Number(activePivot.heatmapStrength ?? 55)));
   const stickyRowTotals = showRowTotals && (table?.values?.length || 0) === 1;
-  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "kds-view kds-pivot-view kds-right-dock-view", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "kds-view kds-pivot-view kds-right-dock-view", "data-tour": "pivot-view", children: [
     /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("aside", { className: `kds-view-side kds-pivot-side kds-right-dock ${dockCollapsed ? "is-collapsed" : ""}`, children: [
       /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "kds-side-head", children: [
         /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "kds-side-title", children: tr("pivotDataset") }),
@@ -35874,7 +35930,7 @@ function ChartView() {
     compact: false
   };
   return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_jsx_runtime14.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "kds-view kds-chart-view kds-right-dock-view", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "kds-view kds-chart-view kds-right-dock-view", "data-tour": "chart-view", children: [
       /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("aside", { className: `kds-view-side kds-chart-side kds-right-dock ${dockCollapsed ? "is-collapsed" : ""}`, children: [
         /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "kds-side-head", children: [
           /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "kds-side-title", children: tr("chartSettings") }),
@@ -36604,7 +36660,7 @@ function DashboardView() {
     backgroundSize: canvas.background === "dots" ? "16px 16px" : "24px 24px"
   };
   const selected = widgets.find((w) => w.id === selectedId) || null;
-  return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: `kds-view kds-dash-view kds-has-right-dock ${editMode ? "is-editing" : ""}`, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: `kds-view kds-dash-view kds-has-right-dock ${editMode ? "is-editing" : ""}`, "data-tour": "dashboard-view", children: [
     /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "kds-dash-main", children: [
       /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "kds-toolbar kds-dash-toolbar", children: [
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Select, { value: activeDashboard.id, "data-kds-kind": "dashboard", "data-kds-id": activeDashboard.id, "data-kds-title": activeDashboard.name || "Dashboard", onChange: (e) => {
@@ -36616,7 +36672,7 @@ function DashboardView() {
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { size: "sm", kind: "ghost", icon: "copy", onClick: duplicateDashboard, children: tr("duplicate") }),
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { size: "sm", kind: "ghost", icon: "trash", onClick: deleteDashboard, children: tr("delete") }),
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "kds-toolbar-spacer" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { size: "sm", kind: "ghost", icon: "sparkles", onClick: () => askDashboard(tr("dashAiPrompt")), children: tr("askAi") }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { size: "sm", kind: "ghost", icon: "sparkles", "data-tour": "ask-ai", onClick: () => askDashboard(tr("dashAiPrompt")), children: tr("askAi") }),
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { size: "sm", kind: "ghost", icon: "refresh", onClick: arrangeAll, disabled: !widgets.length, children: tr("autoArrange") }),
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { size: "sm", kind: "ghost", icon: "edit", onClick: () => {
           setEditMode((v) => !v);
@@ -37465,7 +37521,7 @@ ${zh2 ? "\u8BF7\u5199\u51FA\u8FD9\u4E00\u8282\u7684\u5B8C\u6574 Markdown \u6B63\
       /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { children: tr("reportNoCharts") })
     ] })
   ] });
-  return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "kds-view kds-analysis-view kds-right-dock-view", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "kds-view kds-analysis-view kds-right-dock-view", "data-tour": "analysis-view", children: [
     /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("aside", { className: `kds-view-side kds-analysis-side kds-right-dock ${dockCollapsed ? "is-collapsed" : ""}`, children: [
       /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "kds-side-head", children: [
         /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "kds-side-title", children: tr("reportOutline") }),
@@ -37769,7 +37825,7 @@ Automation: ${activeAutomation.name} (${activeAutomation.id})
     return [];
   };
   const logs = [...activeAutomation.logs || []].reverse().slice(0, 30);
-  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "kds-view kds-automation-view kds-right-dock-view", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "kds-view kds-automation-view kds-right-dock-view", "data-tour": "automation-view", children: [
     /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("aside", { className: `kds-view-side kds-auto-side kds-right-dock ${dockCollapsed ? "is-collapsed" : ""}`, children: [
       /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "kds-side-head", children: [
         /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "kds-side-title", children: tr("automations") }),
@@ -38139,7 +38195,7 @@ function KnowledgeView() {
     }
   }
   const docs = data?.documents || [];
-  return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "kds-view kds-knowledge-view kds-right-dock-view", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "kds-view kds-knowledge-view kds-right-dock-view", "data-tour": "knowledge-view", children: [
     /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("aside", { className: `kds-view-side kds-knowledge-side kds-right-dock ${dockCollapsed ? "is-collapsed" : ""}`, children: [
       /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "kds-side-head", children: [
         /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { className: "kds-side-title", children: tr("knowledgeDocuments") }),
@@ -38304,8 +38360,586 @@ function KnowledgeView() {
   ] });
 }
 
-// src/client/DataStudioPage.jsx
+// src/client/GuidedTour.jsx
+var import_react21 = require("react");
+var import_react_dom4 = require("react-dom");
+
+// src/client/tour-steps.js
+var TOUR_DISABLED_KEY = "dsh-data-studio:tour-auto-disabled";
+var TOUR_UI = {
+  en: {
+    kicker: "QUICK TOUR",
+    close: "Close tour",
+    back: "Back",
+    next: "Next",
+    finish: "Finish",
+    skip: "Skip tour",
+    optOut: "Don\u2019t auto-start this tour again",
+    dotsLabel: "Tour steps",
+    stepAria: "Go to step {n}: {title}",
+    progress: "{n} of {total}"
+  },
+  zh: {
+    kicker: "\u5FEB\u901F\u5BFC\u89C8",
+    close: "\u5173\u95ED\u5BFC\u89C8",
+    back: "\u4E0A\u4E00\u6B65",
+    next: "\u4E0B\u4E00\u6B65",
+    finish: "\u5B8C\u6210",
+    skip: "\u8DF3\u8FC7\u5BFC\u89C8",
+    optOut: "\u4E0B\u6B21\u4E0D\u518D\u81EA\u52A8\u663E\u793A\u6B64\u5BFC\u89C8",
+    dotsLabel: "\u5BFC\u89C8\u6B65\u9AA4",
+    stepAria: "\u524D\u5F80\u7B2C {n} \u6B65\uFF1A{title}",
+    progress: "\u7B2C {n} / {total} \u6B65"
+  }
+};
+var TOUR_STEPS = [
+  {
+    id: "welcome",
+    icon: "compass",
+    selector: null,
+    tab: "dashboard",
+    copy: {
+      en: {
+        title: "Welcome to Data Studio",
+        body: "Take a one-minute tour of your analysis workspace beside the chat. It opens the built-in insurance demo for you and leaves your real workspace untouched."
+      },
+      zh: {
+        title: "\u6B22\u8FCE\u6765\u5230\u6570\u636E\u5DE5\u4F5C\u5BA4",
+        body: "\u7528\u4E00\u5206\u949F\u719F\u6089\u5BF9\u8BDD\u65C1\u8FB9\u7684\u5206\u6790\u5DE5\u4F5C\u533A\u3002\u5BFC\u89C8\u4F1A\u4E34\u65F6\u6253\u5F00\u5185\u7F6E\u4FDD\u9669\u6F14\u793A\uFF0C\u4F60\u7684\u771F\u5B9E\u5DE5\u4F5C\u533A\u4E0D\u4F1A\u53D7\u5230\u4FEE\u6539\u3002"
+      }
+    }
+  },
+  {
+    id: "tabs",
+    icon: "dashboard",
+    selector: '[data-tour="topbar"]',
+    tab: "dashboard",
+    copy: {
+      en: {
+        title: "Eight workspaces, one panel",
+        body: "Move from data to SQL, pivots, charts, dashboards, reports, knowledge and automation. The tab strip scrolls in a narrow panel \u2014 the tour will take you through every view."
+      },
+      zh: {
+        title: "\u516B\u4E2A\u5DE5\u4F5C\u533A\uFF0C\u4E00\u4E2A\u9762\u677F",
+        body: "\u4ECE\u6570\u636E\u3001SQL\u3001\u900F\u89C6\u8868\u3001\u56FE\u8868\u3001\u4EEA\u8868\u677F\u3001\u5206\u6790\uFF0C\u5230\u77E5\u8BC6\u5E93\u548C\u81EA\u52A8\u5316\u3002\u7A84\u9762\u677F\u91CC\u7684\u6807\u7B7E\u680F\u53EF\u4EE5\u6A2A\u5411\u6EDA\u52A8\u2014\u2014\u5BFC\u89C8\u4F1A\u5E26\u4F60\u8D70\u904D\u6BCF\u4E2A\u5DE5\u4F5C\u533A\u3002"
+      }
+    }
+  },
+  {
+    id: "demo",
+    icon: "play",
+    selector: '[data-tour="actions"]',
+    tab: "dashboard",
+    copy: {
+      en: {
+        title: "Try freely in Demo mode",
+        body: "Demo changes stay in memory and never overwrite real files. The save indicator and Exit Demo live here; edits in a real workspace save automatically."
+      },
+      zh: {
+        title: "\u5728\u6F14\u793A\u91CC\u653E\u5FC3\u5C1D\u8BD5",
+        body: "\u6F14\u793A\u4E2D\u7684\u4FEE\u6539\u53EA\u4FDD\u5B58\u5728\u5185\u5B58\u4E2D\uFF0C\u4E0D\u4F1A\u8986\u76D6\u771F\u5B9E\u6587\u4EF6\u3002\u4FDD\u5B58\u72B6\u6001\u548C\u300C\u9000\u51FA\u6F14\u793A\u300D\u90FD\u5728\u8FD9\u91CC\uFF1B\u771F\u5B9E\u5DE5\u4F5C\u533A\u4E2D\u7684\u4FEE\u6539\u4F1A\u81EA\u52A8\u4FDD\u5B58\u3002"
+      }
+    }
+  },
+  {
+    id: "data",
+    icon: "table",
+    selector: '[data-tour="data-browse"]',
+    tab: "data",
+    subtab: "browse",
+    copy: {
+      en: {
+        title: "Start with the data",
+        body: "Browse sources and tables, filter columns, search, sort and page through rows. Right-click a table or cell for actions and a ready-to-use DSH reference."
+      },
+      zh: {
+        title: "\u5148\u4ECE\u6570\u636E\u5F00\u59CB",
+        body: "\u6D4F\u89C8\u6570\u636E\u6E90\u548C\u6570\u636E\u8868\uFF0C\u6309\u5217\u7B5B\u9009\u3001\u641C\u7D22\u3001\u6392\u5E8F\u4E0E\u5206\u9875\u3002\u53F3\u952E\u6570\u636E\u8868\u6216\u5355\u5143\u683C\uFF0C\u53EF\u83B7\u5F97\u64CD\u4F5C\u3001\u67E5\u8BE2\u6216\u53EF\u76F4\u63A5\u4F7F\u7528\u7684 DSH \u5F15\u7528\u3002"
+      }
+    }
+  },
+  {
+    id: "relations",
+    icon: "link",
+    selector: '[data-tour="relationships"]',
+    tab: "data",
+    subtab: "relations",
+    copy: {
+      en: {
+        title: "See how the data connects",
+        body: "The relationship graph maps foreign keys, inferred links, shared keys and junction tables. Drag tables, zoom, and click a link to inspect cardinality and confidence. The demo has 4 databases, 12 tables and 19 links."
+      },
+      zh: {
+        title: "\u770B\u6E05\u6570\u636E\u4E4B\u95F4\u7684\u5173\u8054",
+        body: "\u5173\u7CFB\u56FE\u6807\u6CE8\u5916\u952E\u3001\u63A8\u65AD\u5173\u8054\u3001\u5171\u4EAB\u952E\u548C\u8054\u7ED3\u8868\u3002\u53EF\u62D6\u52A8\u3001\u7F29\u653E\uFF0C\u70B9\u51FB\u8FDE\u7EBF\u67E5\u770B\u57FA\u6570\u4E0E\u7F6E\u4FE1\u5EA6\u3002\u6F14\u793A\u5305\u542B 4 \u4E2A\u5E93\u300112 \u5F20\u8868\u300119 \u6761\u5173\u8054\u3002"
+      }
+    }
+  },
+  {
+    id: "sql",
+    icon: "sql",
+    selector: '[data-tour="sql-view"]',
+    tab: "sql",
+    copy: {
+      en: {
+        title: "Ask in SQL, read-only by default",
+        body: "Saved queries sit on the right. The editor understands the schema and checks syntax and permissions as you type. Run a selection or statement with Ctrl/\u2318+Enter; filter, export or reference the results."
+      },
+      zh: {
+        title: "\u7528 SQL \u63D0\u95EE\uFF0C\u9ED8\u8BA4\u53EA\u8BFB",
+        body: "\u5DF2\u4FDD\u5B58\u7684\u67E5\u8BE2\u5728\u53F3\u4FA7\u3002\u7F16\u8F91\u5668\u7406\u89E3\u8868\u7ED3\u6784\uFF0C\u4F1A\u5B9E\u65F6\u68C0\u67E5\u8BED\u6CD5\u548C\u6743\u9650\uFF1BCtrl/\u2318+Enter \u8FD0\u884C\u9009\u533A\u6216\u6574\u6761\u8BED\u53E5\uFF0C\u7ED3\u679C\u53EF\u7B5B\u9009\u3001\u5BFC\u51FA\u6216\u5F15\u7528\u7ED9 Agent\u3002"
+      }
+    }
+  },
+  {
+    id: "pivot",
+    icon: "pivot",
+    selector: '[data-tour="pivot-view"]',
+    tab: "pivot",
+    copy: {
+      en: {
+        title: "Slice without formulas",
+        body: "Drag fields into Rows, Columns, Values and Filters. Toggle row and column totals or a heatmap in one click, then export what you see as CSV."
+      },
+      zh: {
+        title: "\u4E0D\u5199\u516C\u5F0F\uFF0C\u4E5F\u80FD\u81EA\u7531\u5207\u7247",
+        body: "\u628A\u5B57\u6BB5\u62D6\u5165\u884C\u3001\u5217\u3001\u503C\u548C\u7B5B\u9009\u533A\uFF1B\u4E00\u952E\u5F00\u5173\u884C\u5217\u5408\u8BA1\u6216\u70ED\u529B\u56FE\uFF0C\u518D\u5C06\u5F53\u524D\u7ED3\u679C\u5BFC\u51FA\u4E3A CSV\u3002"
+      }
+    }
+  },
+  {
+    id: "charts",
+    icon: "chart",
+    selector: '[data-tour="chart-view"]',
+    tab: "chart",
+    copy: {
+      en: {
+        title: "Twenty ways to show the story",
+        body: "Choose from 20 chart types. The inspector shows only the settings that fit the selected chart \u2014 labels, legends, axes, Top N, reference lines, trendlines and more. Export as SVG or PNG."
+      },
+      zh: {
+        title: "20 \u79CD\u56FE\u8868\uFF0C\u628A\u7ED3\u8BBA\u753B\u51FA\u6765",
+        body: "\u5728 20 \u79CD\u56FE\u8868\u4E2D\u9009\u62E9\u3002\u68C0\u67E5\u5668\u53EA\u663E\u793A\u9002\u5408\u5F53\u524D\u56FE\u8868\u7684\u8BBE\u7F6E\u2014\u2014\u6807\u7B7E\u3001\u56FE\u4F8B\u3001\u5750\u6807\u8F74\u3001Top N\u3001\u53C2\u8003\u7EBF\u3001\u8D8B\u52BF\u7EBF\u7B49\uFF1B\u53EF\u5BFC\u51FA SVG \u6216 PNG\u3002"
+      }
+    }
+  },
+  {
+    id: "dashboard",
+    icon: "dashboard",
+    selector: '[data-tour="dashboard-view"]',
+    tab: "dashboard",
+    copy: {
+      en: {
+        title: "One canvas for the whole picture",
+        body: "Place KPI cards, charts, pivots and notes on a responsive grid. Switch to Layout to move, resize or configure each widget, then return to Preview."
+      },
+      zh: {
+        title: "\u4E00\u5757\u753B\u5E03\uFF0C\u770B\u6E05\u5168\u5C40",
+        body: "\u628A KPI\u3001\u56FE\u8868\u3001\u900F\u89C6\u8868\u548C\u5907\u6CE8\u653E\u8FDB\u54CD\u5E94\u5F0F\u7F51\u683C\u3002\u5207\u5230\u300C\u5E03\u5C40\u300D\u53EF\u79FB\u52A8\u3001\u8C03\u6574\u5C3A\u5BF8\u6216\u8BBE\u7F6E\u6BCF\u4E2A\u63A7\u4EF6\uFF0C\u518D\u56DE\u5230\u300C\u9884\u89C8\u300D\u3002"
+      }
+    }
+  },
+  {
+    id: "analysis",
+    icon: "analysis",
+    selector: '[data-tour="analysis-view"]',
+    tab: "analysis",
+    copy: {
+      en: {
+        title: "Turn numbers into evidence",
+        body: "Reports keep their live charts at the top. Draft sections in Markdown or ask the native agent for help; numbered citations link each insight to saved knowledge excerpts."
+      },
+      zh: {
+        title: "\u4ECE\u6570\u5B57\u5230\u6709\u4F9D\u636E\u7684\u62A5\u544A",
+        body: "\u62A5\u544A\u9876\u90E8\u4FDD\u7559\u5B9E\u65F6\u56FE\u8868\u3002\u53EF\u7528 Markdown \u64B0\u5199\u7AE0\u8282\uFF0C\u6216\u8BA9\u539F\u751F Agent \u8D77\u8349\uFF1B\u7F16\u53F7\u5F15\u7528\u4F1A\u94FE\u63A5\u5230\u5DF2\u4FDD\u5B58\u7684\u77E5\u8BC6\u6458\u5F55\u3002"
+      }
+    }
+  },
+  {
+    id: "knowledge",
+    icon: "knowledge",
+    selector: '[data-tour="knowledge-view"]',
+    tab: "knowledge",
+    copy: {
+      en: {
+        title: "Keep the context behind the numbers",
+        body: "Build a workspace knowledge base from notes, PDF or DOCX files, or public web pages. Local hybrid retrieval finds ranked excerpts that the agent can verify and cite in reports."
+      },
+      zh: {
+        title: "\u628A\u5206\u6790\u80CC\u540E\u7684\u77E5\u8BC6\u7559\u4E0B\u6765",
+        body: "\u7528\u7B14\u8BB0\u3001PDF / DOCX \u6587\u4EF6\u6216\u516C\u5F00\u7F51\u9875\u6784\u5EFA\u5DE5\u4F5C\u533A\u77E5\u8BC6\u5E93\u3002\u672C\u5730\u6DF7\u5408\u68C0\u7D22\u8FD4\u56DE\u6392\u5E8F\u7247\u6BB5\uFF0CAgent \u53EF\u6838\u5BF9\u5E76\u5F15\u7528\u5230\u62A5\u544A\u3002"
+      }
+    }
+  },
+  {
+    id: "automation",
+    icon: "automation",
+    selector: '[data-tour="automation-view"]',
+    tab: "automation",
+    copy: {
+      en: {
+        title: "Let the routine run itself",
+        body: "Create deterministic runbooks that refresh queries, pivots and charts, export CSV, Markdown or JSON and log a notice \u2014 manually or on a schedule while DSH is open."
+      },
+      zh: {
+        title: "\u91CD\u590D\u5DE5\u4F5C\uFF0C\u6309\u8BA1\u5212\u81EA\u52A8\u5B8C\u6210",
+        body: "\u521B\u5EFA\u786E\u5B9A\u6027\u8FD0\u884C\u624B\u518C\uFF1A\u5237\u65B0\u67E5\u8BE2\u3001\u900F\u89C6\u8868\u548C\u56FE\u8868\uFF0C\u5BFC\u51FA CSV\u3001Markdown \u6216 JSON\uFF0C\u5E76\u5199\u5165\u901A\u77E5\u65E5\u5FD7\u2014\u2014\u53EF\u624B\u52A8\u6216\u5B9A\u65F6\u6267\u884C\uFF0CDSH \u6253\u5F00\u671F\u95F4\u751F\u6548\u3002"
+      }
+    }
+  },
+  {
+    id: "agent",
+    icon: "sparkles",
+    selector: '[data-tour="ask-ai"]',
+    tab: "dashboard",
+    copy: {
+      en: {
+        title: "Your agent works in the same workspace",
+        body: "Ask AI sends a normal message to your current DSH chat. The agent uses the same Data Studio tools; references from SQL, results, cells or page elements add exact context and are never sent until you submit."
+      },
+      zh: {
+        title: "\u4E0E\u539F\u751F Agent\uFF0C\u5171\u7528\u4E00\u4E2A\u5DE5\u4F5C\u533A",
+        body: "\u300C\u95EE AI\u300D\u4F1A\u628A\u666E\u901A\u6D88\u606F\u53D1\u9001\u5230\u5F53\u524D DSH \u5BF9\u8BDD\uFF0CAgent \u4F7F\u7528\u540C\u4E00\u5957 Data Studio \u5DE5\u5177\uFF1B\u6765\u81EA SQL\u3001\u7ED3\u679C\u3001\u5355\u5143\u683C\u6216\u9875\u9762\u5143\u7D20\u7684\u5F15\u7528\u4F1A\u5E26\u4E0A\u7CBE\u786E\u4E0A\u4E0B\u6587\uFF0C\u4E14\u5728\u4F60\u63D0\u4EA4\u524D\u4E0D\u4F1A\u53D1\u9001\u3002"
+      }
+    }
+  },
+  {
+    id: "finish",
+    icon: "check",
+    selector: null,
+    tab: "dashboard",
+    copy: {
+      en: {
+        title: "You\u2019re ready to explore",
+        body: "That\u2019s the tour. Stay in the demo as long as you like, or exit it to connect your own data. Replay this tour anytime from the Tour button in the header."
+      },
+      zh: {
+        title: "\u53EF\u4EE5\u5F00\u59CB\u63A2\u7D22\u4E86",
+        body: "\u8FD9\u5C31\u662F\u672C\u6B21\u5BFC\u89C8\u3002\u4F60\u53EF\u4EE5\u7EE7\u7EED\u4F53\u9A8C\u6F14\u793A\uFF0C\u6216\u9000\u51FA\u6F14\u793A\u63A5\u5165\u81EA\u5DF1\u7684\u6570\u636E\uFF1B\u4E4B\u540E\u968F\u65F6\u53EF\u70B9\u51FB\u9876\u90E8\u7684\u300C\u5BFC\u89C8\u300D\u91CD\u64AD\u3002"
+      }
+    }
+  }
+];
+function fillTourText(template, vars = {}) {
+  let text2 = String(template ?? "");
+  for (const [key, value] of Object.entries(vars)) text2 = text2.split(`{${key}}`).join(String(value));
+  return text2;
+}
+function tourAutoDisabled() {
+  try {
+    return window.localStorage.getItem(TOUR_DISABLED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function setTourAutoDisabled(value) {
+  try {
+    if (value) window.localStorage.setItem(TOUR_DISABLED_KEY, "1");
+    else window.localStorage.removeItem(TOUR_DISABLED_KEY);
+  } catch {
+  }
+}
+
+// src/client/tour-geometry.js
+function clamp4(value, min, max) {
+  return Math.min(Math.max(value, min), Math.max(min, max));
+}
+function spotlightRect(rect, viewport, pad = 8) {
+  if (!rect || !viewport) return null;
+  const { width: vw, height: vh } = viewport;
+  if (!(vw > 0) || !(vh > 0)) return null;
+  const left = clamp4(Number(rect.left) || 0, 0, vw);
+  const top2 = clamp4(Number(rect.top) || 0, 0, vh);
+  const right = clamp4((Number(rect.left) || 0) + (Number(rect.width) || 0), 0, vw);
+  const bottom = clamp4((Number(rect.top) || 0) + (Number(rect.height) || 0), 0, vh);
+  if (right - left < 4 || bottom - top2 < 4) return null;
+  const x = Math.max(0, Math.round(left - pad));
+  const y = Math.max(0, Math.round(top2 - pad));
+  return {
+    x,
+    y,
+    w: Math.max(4, Math.round(right + pad) - x),
+    h: Math.max(4, Math.round(bottom + pad) - y)
+  };
+}
+function placeTourCard(target, card, viewport, options = {}) {
+  const gap = options.gap ?? 18;
+  const margin = options.margin ?? 16;
+  const vw = viewport.width;
+  const vh = viewport.height;
+  const cw = Math.min(card.width, vw - margin * 2);
+  const ch = Math.min(card.height, vh - margin * 2);
+  if (!target || vw <= (options.narrowAt ?? 680)) return { centered: true, left: 0, top: 0 };
+  const centerX = clamp4(target.x + target.w / 2 - cw / 2, margin, vw - cw - margin);
+  const sideY = clamp4(target.y + target.h / 2 - ch / 2, margin, vh - ch - margin);
+  const candidates = [
+    { left: target.x + target.w + gap, top: sideY },
+    { left: target.x - cw - gap, top: sideY },
+    { left: centerX, top: target.y + target.h + gap },
+    { left: centerX, top: target.y - ch - gap }
+  ];
+  const fits = candidates.find((candidate) => candidate.left >= margin && candidate.top >= margin && candidate.left + cw <= vw - margin && candidate.top + ch <= vh - margin);
+  if (fits) return { centered: false, left: Math.round(fits.left), top: Math.round(fits.top) };
+  return { centered: false, left: Math.round(vw - cw - margin), top: Math.round(vh - ch - margin) };
+}
+function sameTourRect(a, b, tolerance = 1) {
+  if (!a || !b) return a === b;
+  return Math.abs(a.x - b.x) <= tolerance && Math.abs(a.y - b.y) <= tolerance && Math.abs(a.w - b.w) <= tolerance && Math.abs(a.h - b.h) <= tolerance;
+}
+
+// src/client/GuidedTour.jsx
 var import_jsx_runtime21 = require("react/jsx-runtime");
+function readViewport() {
+  return { width: window.innerWidth, height: window.innerHeight };
+}
+function targetRectFor(selector) {
+  if (!selector) return null;
+  const el = document.querySelector(selector);
+  if (!el) return null;
+  const rect = el.getBoundingClientRect();
+  if (rect.width < 4 || rect.height < 4) return null;
+  return spotlightRect(rect, readViewport(), 8);
+}
+function samePosition(a, b) {
+  return a.centered === b.centered && a.left === b.left && a.top === b.top;
+}
+function GuidedTour({ open, isZh, onPrepare, onClose }) {
+  const titleId = (0, import_react21.useId)();
+  const bodyId = (0, import_react21.useId)();
+  const lang = isZh ? "zh" : "en";
+  const copy = TOUR_UI[lang];
+  const [index, setIndex] = (0, import_react21.useState)(0);
+  const [target, setTarget] = (0, import_react21.useState)(null);
+  const [position, setPosition] = (0, import_react21.useState)({ centered: true, left: 0, top: 0 });
+  const [measuring, setMeasuring] = (0, import_react21.useState)(false);
+  const [optOut, setOptOut] = (0, import_react21.useState)(false);
+  const cardRef = (0, import_react21.useRef)(null);
+  const previousFocusRef = (0, import_react21.useRef)(null);
+  const navRef = (0, import_react21.useRef)(0);
+  const openRef = (0, import_react21.useRef)(open);
+  const prepareRef = (0, import_react21.useRef)(onPrepare);
+  const closeRef = (0, import_react21.useRef)(onClose);
+  const indexRef = (0, import_react21.useRef)(0);
+  openRef.current = open;
+  prepareRef.current = onPrepare;
+  closeRef.current = onClose;
+  indexRef.current = index;
+  const step = TOUR_STEPS[index];
+  const last2 = index === TOUR_STEPS.length - 1;
+  function closeWith(result = {}) {
+    closeRef.current?.({ ...result, optOut });
+  }
+  function goTo(next) {
+    const bounded = Math.max(0, Math.min(TOUR_STEPS.length - 1, next));
+    if (bounded !== indexRef.current) setIndex(bounded);
+  }
+  (0, import_react21.useEffect)(() => {
+    if (!open) return void 0;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    navRef.current += 1;
+    setIndex(0);
+    indexRef.current = 0;
+    setTarget(null);
+    setMeasuring(Boolean(TOUR_STEPS[0].selector));
+    setPosition({ centered: true, left: 0, top: 0 });
+    setOptOut(tourAutoDisabled());
+    const frame = requestAnimationFrame(() => {
+      try {
+        cardRef.current?.focus({ preventScroll: true });
+      } catch {
+      }
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      navRef.current += 1;
+      const previous = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (previous && document.contains(previous) && previous.getClientRects().length) {
+        try {
+          previous.focus({ preventScroll: true });
+        } catch {
+        }
+      }
+    };
+  }, [open]);
+  (0, import_react21.useEffect)(() => {
+    if (!open) return void 0;
+    const current = TOUR_STEPS[index];
+    const token = ++navRef.current;
+    let cancelled = false;
+    let frame = 0;
+    setMeasuring(Boolean(current.selector));
+    const run = async () => {
+      try {
+        await prepareRef.current?.(current, index);
+      } catch {
+      }
+      if (cancelled || token !== navRef.current || !openRef.current) return;
+      if (!current.selector) {
+        setTarget(null);
+        setMeasuring(false);
+        return;
+      }
+      const started = performance.now();
+      const scan = () => {
+        if (cancelled || token !== navRef.current || !openRef.current) return;
+        const rect = targetRectFor(current.selector);
+        if (rect) {
+          setTarget((previous) => sameTourRect(previous, rect) ? previous : rect);
+          setMeasuring(false);
+          return;
+        }
+        if (performance.now() - started > 2600) {
+          setTarget(null);
+          setMeasuring(false);
+          return;
+        }
+        frame = requestAnimationFrame(scan);
+      };
+      frame = requestAnimationFrame(scan);
+    };
+    run();
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
+  }, [open, index]);
+  (0, import_react21.useEffect)(() => {
+    if (!open || measuring || !step.selector) return void 0;
+    const refresh = () => {
+      const rect = targetRectFor(step.selector);
+      setTarget((previous) => sameTourRect(previous, rect) ? previous : rect);
+    };
+    const timers = [setTimeout(refresh, 450), setTimeout(refresh, 1100)];
+    window.addEventListener("resize", refresh);
+    return () => {
+      timers.forEach((timer) => clearTimeout(timer));
+      window.removeEventListener("resize", refresh);
+    };
+  }, [open, measuring, step.selector]);
+  (0, import_react21.useLayoutEffect)(() => {
+    if (!open) return void 0;
+    const compute = () => {
+      if (measuring && target) return;
+      const card = cardRef.current;
+      if (!card) return;
+      const next = placeTourCard(target, { width: card.offsetWidth || 400, height: card.offsetHeight || 300 }, readViewport());
+      setPosition((previous) => samePosition(previous, next) ? previous : next);
+    };
+    compute();
+    window.addEventListener("resize", compute);
+    return () => window.removeEventListener("resize", compute);
+  }, [open, index, target, measuring, optOut, lang]);
+  (0, import_react21.useEffect)(() => {
+    if (!open) return void 0;
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        closeWith({ reason: "escape" });
+        return;
+      }
+      if (event.key === "Tab") {
+        const card = cardRef.current;
+        if (!card) return;
+        const items = [...card.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')].filter((el) => el.getClientRects().length);
+        if (!items.length) return;
+        const first = items[0];
+        const lastItem = items[items.length - 1];
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === card)) {
+          event.preventDefault();
+          lastItem.focus();
+        } else if (!event.shiftKey && document.activeElement === lastItem) {
+          event.preventDefault();
+          first.focus();
+        }
+        return;
+      }
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const active = document.activeElement;
+      if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName || "")) return;
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        if (indexRef.current < TOUR_STEPS.length - 1) goTo(indexRef.current + 1);
+        else closeWith({ completed: true, reason: "finish" });
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        if (indexRef.current > 0) goTo(indexRef.current - 1);
+      }
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, [open, optOut]);
+  if (!open) return null;
+  const copyForStep = step.copy[lang];
+  const showSpotlight = Boolean(target) && !position.centered;
+  return (0, import_react_dom4.createPortal)(
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "kds-tour-overlay", "data-kds-tour": "overlay", "data-tour-step": step.id, children: [
+      showSpotlight ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
+        "div",
+        {
+          className: "kds-tour-spotlight",
+          "aria-hidden": "true",
+          style: { left: `${target.x}px`, top: `${target.y}px`, width: `${target.w}px`, height: `${target.h}px` }
+        }
+      ) : /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "kds-tour-backdrop", "aria-hidden": "true" }),
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
+        "section",
+        {
+          ref: cardRef,
+          tabIndex: -1,
+          role: "dialog",
+          "aria-modal": "true",
+          "aria-labelledby": titleId,
+          "aria-describedby": bodyId,
+          className: `kds-tour-card ${position.centered ? "is-centered" : ""}`,
+          style: position.centered ? void 0 : { left: `${position.left}px`, top: `${position.top}px` },
+          children: [
+            /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "kds-tour-head", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "kds-tour-kicker", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("b", { children: fillTourText(copy.progress, { n: index + 1, total: TOUR_STEPS.length }) }),
+                /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "kds-tour-sep", "aria-hidden": "true" }),
+                /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { children: copy.kicker })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(IconButton, { icon: "close", label: copy.close, onClick: () => closeWith({ reason: "close" }) })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "kds-tour-heading", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "kds-tour-icon", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Icon, { name: step.icon, size: 20 }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("h2", { id: titleId, className: "kds-tour-title", "aria-live": "polite", children: copyForStep.title })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { id: bodyId, className: "kds-tour-body", "aria-live": "polite", children: copyForStep.body }),
+            /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "kds-tour-dots", role: "group", "aria-label": copy.dotsLabel, children: TOUR_STEPS.map((item, i2) => /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
+              "button",
+              {
+                type: "button",
+                className: `kds-tour-dot ${i2 === index ? "is-active" : ""}`,
+                "aria-label": fillTourText(copy.stepAria, { n: i2 + 1, title: item.copy[lang].title }),
+                "aria-current": i2 === index ? "step" : void 0,
+                onClick: () => goTo(i2)
+              },
+              item.id
+            )) }),
+            /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("label", { className: "kds-tour-optout", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("input", { type: "checkbox", checked: optOut, onChange: (event) => setOptOut(event.target.checked) }),
+              /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { children: copy.optOut })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "kds-tour-actions", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Button, { size: "sm", kind: "ghost", onClick: () => closeWith({ reason: "skip" }), children: copy.skip }),
+              /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "kds-tour-nav", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Button, { size: "sm", disabled: index === 0, onClick: () => goTo(index - 1), children: copy.back }),
+                /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Button, { size: "sm", kind: "primary", onClick: () => last2 ? closeWith({ completed: true, reason: "finish" }) : goTo(index + 1), children: last2 ? copy.finish : copy.next })
+              ] })
+            ] })
+          ]
+        }
+      )
+    ] }),
+    document.body
+  );
+}
+
+// src/client/DataStudioPage.jsx
+var import_jsx_runtime22 = require("react/jsx-runtime");
 var CHANNEL = "/dsh-data-studio";
 var TABS = [
   { id: "data", icon: "table" },
@@ -38317,6 +38951,7 @@ var TABS = [
   { id: "knowledge", icon: "knowledge" },
   { id: "automation", icon: "automation" }
 ];
+var autoTourAttemptedThisPage = false;
 var ACTION_AUTOMATION_PROMPTS = {
   addSource: {
     zh: "\u8BF7\u7528 DSH \u5E2E\u6211\u6DFB\u52A0\u4E00\u4E2A\u6570\u636E\u6E90\u3002\u5148\u8BFB\u53D6\u5F53\u524D\u5DE5\u4F5C\u533A\u4E0A\u4E0B\u6587\uFF0C\u8BF4\u660E\u9700\u8981\u54EA\u4E9B\u8FDE\u63A5\u4FE1\u606F\uFF1B\u5982\u679C\u662F\u6211\u5DE5\u4F5C\u533A\u4E2D\u7684\u672C\u5730\u6587\u4EF6\uFF0C\u8BF7\u7528 data_studio_sources \u7684 scan/add_local \u5BFC\u5165\u5E76\u9A8C\u8BC1\u3002",
@@ -38376,35 +39011,42 @@ function normalizeLoadedState(state) {
 }
 function DataStudioPage({ sessionId, ctx, t: t2, globalWorkspace = null, surface = "conversation" }) {
   const { toasts, push: pushToast, dismiss: dismissToast } = useToast();
-  const [phase, setPhase] = (0, import_react21.useState)("loading");
-  const [loadError, setLoadError] = (0, import_react21.useState)("");
-  const [doc2, setDoc] = (0, import_react21.useState)(null);
-  const [revision, setRevision] = (0, import_react21.useState)(0);
-  const [savedAt, setSavedAt] = (0, import_react21.useState)(null);
-  const [root, setRoot] = (0, import_react21.useState)("");
-  const [demo, setDemo] = (0, import_react21.useState)(false);
-  const [warning, setWarning] = (0, import_react21.useState)("");
-  const [saveStatus, setSaveStatus] = (0, import_react21.useState)("saved");
-  const [saveError, setSaveError] = (0, import_react21.useState)("");
-  const [remoteNotice, setRemoteNotice] = (0, import_react21.useState)(false);
-  const [aiSent, setAiSent] = (0, import_react21.useState)(false);
-  const [results, setResults] = (0, import_react21.useState)(() => /* @__PURE__ */ new Map());
-  const [elementMenu, setElementMenu] = (0, import_react21.useState)(null);
-  const [, setLocaleTick] = (0, import_react21.useState)(0);
-  const docRef = (0, import_react21.useRef)(null);
-  const revRef = (0, import_react21.useRef)(0);
-  const demoRef = (0, import_react21.useRef)(false);
-  const dirtyRef = (0, import_react21.useRef)(false);
-  const savingRef = (0, import_react21.useRef)(false);
-  const saveTimerRef = (0, import_react21.useRef)(null);
-  const saveChainRef = (0, import_react21.useRef)(Promise.resolve());
-  const aliveRef = (0, import_react21.useRef)(true);
-  const saveRef = (0, import_react21.useRef)(null);
-  const elementContextHandlerRef = (0, import_react21.useRef)(null);
+  const [phase, setPhase] = (0, import_react22.useState)("loading");
+  const [loadError, setLoadError] = (0, import_react22.useState)("");
+  const [doc2, setDoc] = (0, import_react22.useState)(null);
+  const [revision, setRevision] = (0, import_react22.useState)(0);
+  const [savedAt, setSavedAt] = (0, import_react22.useState)(null);
+  const [root, setRoot] = (0, import_react22.useState)("");
+  const [demo, setDemo] = (0, import_react22.useState)(false);
+  const [warning, setWarning] = (0, import_react22.useState)("");
+  const [saveStatus, setSaveStatus] = (0, import_react22.useState)("saved");
+  const [saveError, setSaveError] = (0, import_react22.useState)("");
+  const [remoteNotice, setRemoteNotice] = (0, import_react22.useState)(false);
+  const [aiSent, setAiSent] = (0, import_react22.useState)(false);
+  const [results, setResults] = (0, import_react22.useState)(() => /* @__PURE__ */ new Map());
+  const [elementMenu, setElementMenu] = (0, import_react22.useState)(null);
+  const [tourOpen, setTourOpen] = (0, import_react22.useState)(false);
+  const [dataSubtab, setDataSubtab] = (0, import_react22.useState)("browse");
+  const [, setLocaleTick] = (0, import_react22.useState)(0);
+  const docRef = (0, import_react22.useRef)(null);
+  const revRef = (0, import_react22.useRef)(0);
+  const demoRef = (0, import_react22.useRef)(false);
+  const dirtyRef = (0, import_react22.useRef)(false);
+  const savingRef = (0, import_react22.useRef)(false);
+  const saveTimerRef = (0, import_react22.useRef)(null);
+  const saveChainRef = (0, import_react22.useRef)(Promise.resolve());
+  const aliveRef = (0, import_react22.useRef)(true);
+  const saveRef = (0, import_react22.useRef)(null);
+  const elementContextHandlerRef = (0, import_react22.useRef)(null);
+  const tourOpenRef = (0, import_react22.useRef)(false);
+  const tourStartingRef = (0, import_react22.useRef)(false);
+  const tourRestoreRef = (0, import_react22.useRef)(null);
+  const tourStartRef = (0, import_react22.useRef)(null);
+  const pendingViewOpsRef = (0, import_react22.useRef)(0);
   const lang = String(ctx.locale?.getSnapshot?.().active || "en");
   const isZh = lang.toLowerCase().startsWith("zh");
   const tr = (key, vars) => translate(lang, key, vars);
-  (0, import_react21.useEffect)(() => {
+  (0, import_react22.useEffect)(() => {
     aliveRef.current = true;
     if (!ctx.locale?.subscribe) return () => {
       aliveRef.current = false;
@@ -38421,24 +39063,30 @@ function DataStudioPage({ sessionId, ctx, t: t2, globalWorkspace = null, surface
     return await connection.rpc.call(CHANNEL, endpoint, payload, signal);
   }
   async function invoke(operation, args = {}, signal) {
-    if ((operation === "query.run" || operation === "automation.run") && dirtyRef.current) {
-      await flushSave();
-    }
-    const result = await rpcCall("invoke", { sessionId, operation, args }, signal);
-    if (result?.ok !== true) {
-      const error = new Error(result?.error?.message ?? `Data Studio ${operation} failed`);
-      error.code = result?.error?.code;
-      throw error;
-    }
-    const value = result.value;
-    if ((operation === "query.run" || operation === "automation.run" || operation === "snapshot.save") && !dirtyRef.current) {
-      try {
-        const fresh = await rpcCall("bootstrap", { sessionId });
-        if (fresh?.ok === true) applySnapshot(fresh.value, { keepResults: true });
-      } catch {
+    const changesRevision = operation === "query.run" || operation === "automation.run" || operation === "snapshot.save";
+    if (changesRevision) pendingViewOpsRef.current += 1;
+    try {
+      if ((operation === "query.run" || operation === "automation.run") && dirtyRef.current) {
+        await flushSave();
       }
+      const result = await rpcCall("invoke", { sessionId, operation, args }, signal);
+      if (result?.ok !== true) {
+        const error = new Error(result?.error?.message ?? `Data Studio ${operation} failed`);
+        error.code = result?.error?.code;
+        throw error;
+      }
+      const value = result.value;
+      if (changesRevision && !dirtyRef.current) {
+        try {
+          const fresh = await rpcCall("bootstrap", { sessionId });
+          if (fresh?.ok === true) applySnapshot(fresh.value, { keepResults: true });
+        } catch {
+        }
+      }
+      return value;
+    } finally {
+      if (changesRevision) pendingViewOpsRef.current = Math.max(0, pendingViewOpsRef.current - 1);
     }
-    return value;
   }
   function applySnapshot(snap, options = {}) {
     const next = normalizeLoadedState(snap.state);
@@ -38474,14 +39122,14 @@ function DataStudioPage({ sessionId, ctx, t: t2, globalWorkspace = null, surface
       setPhase("error");
     }
   }
-  (0, import_react21.useEffect)(() => {
+  (0, import_react22.useEffect)(() => {
     loadInitial();
     return () => {
       aliveRef.current = false;
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     };
   }, [sessionId]);
-  (0, import_react21.useEffect)(() => {
+  (0, import_react22.useEffect)(() => {
     const flushOnLeave = () => {
       if (!dirtyRef.current || !docRef.current) return;
       const connection = ctx.get("connection");
@@ -38517,6 +39165,7 @@ function DataStudioPage({ sessionId, ctx, t: t2, globalWorkspace = null, surface
       clearTimeout(saveTimerRef.current);
       saveTimerRef.current = null;
     }
+    if (!dirtyRef.current) return saveChainRef.current;
     const run = async () => {
       if (!aliveRef.current || !docRef.current) return;
       savingRef.current = true;
@@ -38967,29 +39616,154 @@ ${summary}` : ""}`;
     items.push({ label: tr("ctxAutomateElement"), icon: "sparkles", primary: Boolean(menu.onManual), onSelect: () => automateWithDsh(payload) });
     return items;
   }
-  async function enterDemo() {
-    if (demoRef.current) return;
+  async function enterDemo(options = {}) {
+    if (demoRef.current) return true;
     try {
       await flushSave();
-      const result = await invoke("demo.enter", { lang: isZh ? "zh" : "en" });
+      const result = await invoke("demo.enter", { lang: isZh ? "zh" : "en", initialTab: options.initialTab });
       if (!result) throw new Error("Demo could not be loaded");
       applySnapshot({ ...result, state: result.state, revision: result.revision ?? 1, root: result.root || root, demo: true, lang: result.lang });
-      pushToast(isZh ? "\u5DF2\u52A0\u8F7D\u5185\u7F6E\u6F14\u793A\u3002\u6F14\u793A\u4E2D\u7684\u4FEE\u6539\u4E0D\u4F1A\u5199\u56DE\u771F\u5B9E\u5DE5\u4F5C\u533A\u3002" : "Built-in demo loaded. Demo changes never overwrite your real workspace.", "info", 4500);
+      if (!options.quiet) pushToast(isZh ? "\u5DF2\u52A0\u8F7D\u5185\u7F6E\u6F14\u793A\u3002\u6F14\u793A\u4E2D\u7684\u4FEE\u6539\u4E0D\u4F1A\u5199\u56DE\u771F\u5B9E\u5DE5\u4F5C\u533A\u3002" : "Built-in demo loaded. Demo changes never overwrite your real workspace.", "info", 4500);
+      return true;
     } catch (error) {
       pushToast(String(error?.message ?? error), "error", 5e3);
+      return false;
     }
   }
-  async function exitDemo() {
-    if (!demoRef.current) return;
+  async function exitDemo(options = {}) {
+    if (!demoRef.current) return true;
     try {
       const result = await invoke("demo.exit");
       if (!result || typeof result !== "object") throw new Error("Could not exit demo");
       applySnapshot(result);
-      pushToast(isZh ? "\u5DF2\u9000\u51FA\u6F14\u793A\uFF0C\u56DE\u5230\u771F\u5B9E\u5DE5\u4F5C\u533A\u3002" : "Demo closed. Your real workspace is back.", "success");
+      if (!options.quiet) pushToast(isZh ? "\u5DF2\u9000\u51FA\u6F14\u793A\uFF0C\u56DE\u5230\u771F\u5B9E\u5DE5\u4F5C\u533A\u3002" : "Demo closed. Your real workspace is back.", "success");
+      return true;
     } catch (error) {
       pushToast(String(error?.message ?? error), "error", 5e3);
+      return false;
     }
   }
+  async function waitForViewIdle(maxMs = 3e3) {
+    const deadline = Date.now() + maxMs;
+    while (pendingViewOpsRef.current > 0 && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 40));
+    }
+    try {
+      await Promise.race([saveChainRef.current, new Promise((resolve) => setTimeout(resolve, Math.max(0, deadline - Date.now())))]);
+    } catch {
+    }
+    for (let i2 = 0; i2 < 4 && Date.now() < deadline && !dirtyRef.current; i2 += 1) {
+      try {
+        const res = await rpcCall("revision", { sessionId });
+        if (res?.ok !== true || !res.value) break;
+        if (Number(res.value.revision) === Number(revRef.current) && res.value.demo === demoRef.current) break;
+        const fresh = await rpcCall("bootstrap", { sessionId });
+        if (fresh?.ok === true && !dirtyRef.current) applySnapshot(fresh.value, { keepResults: true });
+      } catch {
+      }
+      await new Promise((resolve) => setTimeout(resolve, 70));
+    }
+  }
+  async function applyTourStep(step, options = {}) {
+    if (!step) return;
+    const allowed = () => tourOpenRef.current || options.keep === true;
+    if (!allowed()) return;
+    const targetTab = step.tab || (docRef.current?.settings?.activeTab || "data");
+    const currentTab = docRef.current?.settings?.activeTab || "data";
+    if (step.tab === "data") setDataSubtab(step.subtab || "browse");
+    if (currentTab === targetTab) return;
+    await waitForViewIdle();
+    if (!allowed() || !docRef.current) return;
+    if ((docRef.current.settings?.activeTab || "data") === targetTab) return;
+    update((prev) => ({ ...prev, settings: { ...prev.settings || {}, activeTab: targetTab } }), { silent: true });
+    const persist = async () => {
+      const saved = await invoke("doc.save", { state: docRef.current, baseRevision: revRef.current, demo: demoRef.current });
+      revRef.current = saved.revision;
+      setRevision(saved.revision);
+      setSavedAt(saved.savedAt ?? null);
+    };
+    try {
+      if (!allowed()) return;
+      await persist();
+    } catch (error) {
+      if (!allowed()) return;
+      if (dirtyRef.current) throw error;
+      const fresh = await rpcCall("bootstrap", { sessionId });
+      if (!allowed()) return;
+      if (fresh?.ok !== true) throw error;
+      applySnapshot(fresh.value, { keepResults: true });
+      update((prev) => ({ ...prev, settings: { ...prev.settings || {}, activeTab: targetTab } }), { silent: true });
+      await persist();
+    }
+    if (!dirtyRef.current) setSaveStatus(demoRef.current ? "demo" : "saved");
+  }
+  async function startTour() {
+    if (tourOpenRef.current || tourStartingRef.current || !docRef.current) return;
+    tourStartingRef.current = true;
+    try {
+      const previous = { tab: docRef.current.settings?.activeTab || "data", subtab: dataSubtab, ownsDemo: false };
+      if (!demoRef.current) {
+        const loaded = await enterDemo({ quiet: true, initialTab: TOUR_STEPS[0].tab || "dashboard" });
+        if (!loaded || !demoRef.current) {
+          pushToast(isZh ? "\u6682\u65F6\u65E0\u6CD5\u5F00\u59CB\u5BFC\u89C8\uFF0C\u8BF7\u7A0D\u540E\u4ECE\u9876\u90E8\u300C\u5BFC\u89C8\u300D\u91CD\u8BD5\u3002" : "Could not start the tour right now. Try again from the Tour button.", "error", 5e3);
+          return;
+        }
+        previous.ownsDemo = true;
+      }
+      tourRestoreRef.current = previous;
+      tourOpenRef.current = true;
+      setTourOpen(true);
+    } finally {
+      tourStartingRef.current = false;
+    }
+  }
+  function endTour(result = {}) {
+    setTourAutoDisabled(result.optOut === true);
+    tourOpenRef.current = false;
+    setTourOpen(false);
+    const restore = tourRestoreRef.current;
+    tourRestoreRef.current = null;
+    const settle2 = async () => {
+      if (restore?.ownsDemo) {
+        await exitDemo({ quiet: true });
+        setDataSubtab(restore.subtab || "browse");
+      } else {
+        if (restore?.tab) {
+          await applyTourStep({ tab: restore.tab, subtab: restore.subtab || "browse" }, { keep: true });
+        }
+        setDataSubtab(restore?.subtab || "browse");
+      }
+      if (result.completed) {
+        pushToast(isZh ? "\u5BFC\u89C8\u7ED3\u675F\uFF0C\u5DF2\u56DE\u5230\u4E4B\u524D\u7684\u5DE5\u4F5C\u533A\u3002" : "Tour complete. Your workspace is back where you left it.", "success", 3800);
+      }
+    };
+    settle2().catch((error) => pushToast(String(error?.message ?? error), "error", 5e3));
+  }
+  tourStartRef.current = startTour;
+  (0, import_react22.useEffect)(() => {
+    if (phase !== "ready" || autoTourAttemptedThisPage || demoRef.current || tourAutoDisabled()) return void 0;
+    const current = docRef.current;
+    if (!current) return void 0;
+    const hasWork = ["sources", "queries", "pivots", "charts", "dashboards", "analyses", "automations"].some((key) => (current[key]?.length || 0) > 0);
+    if (hasWork) return void 0;
+    let cancelled = false;
+    let tries = 0;
+    let timer = null;
+    const attempt = () => {
+      if (cancelled || autoTourAttemptedThisPage || tourOpenRef.current) return;
+      if (document.querySelector('[aria-modal="true"]')) {
+        if (++tries <= 12) timer = setTimeout(attempt, 700);
+        return;
+      }
+      autoTourAttemptedThisPage = true;
+      tourStartRef.current?.();
+    };
+    timer = setTimeout(attempt, 800);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [phase, sessionId]);
   async function reloadDoc() {
     if (dirtyRef.current && !window.confirm(tr("remoteConflictBackupHint"))) return;
     try {
@@ -39006,11 +39780,11 @@ ${summary}` : ""}`;
     downloadText("data-studio-local-recovery.json", JSON.stringify(docRef.current, null, 2), "application/json");
     pushToast(isZh ? "\u5DF2\u4E0B\u8F7D\u672C\u5730\u5907\u4EFD\u3002" : "Local backup downloaded.", "success");
   }
-  (0, import_react21.useEffect)(() => {
+  (0, import_react22.useEffect)(() => {
     if (phase !== "ready") return;
     let cancelled = false;
     const tick = async () => {
-      if (cancelled || document.visibilityState === "hidden" || savingRef.current || dirtyRef.current) return;
+      if (cancelled || document.visibilityState === "hidden" || savingRef.current || dirtyRef.current || tourOpenRef.current) return;
       try {
         const res = await rpcCall("revision", { sessionId });
         if (cancelled || res?.ok !== true || !res.value) return;
@@ -39033,7 +39807,7 @@ ${summary}` : ""}`;
       clearInterval(timer);
     };
   }, [phase, sessionId, isZh]);
-  (0, import_react21.useEffect)(() => {
+  (0, import_react22.useEffect)(() => {
     if (phase !== "ready" || !doc2) return;
     const s = doc2.settings || {};
     const timer = setTimeout(() => {
@@ -39053,7 +39827,7 @@ ${summary}` : ""}`;
     }, 180);
     return () => clearTimeout(timer);
   }, [phase, doc2?.settings?.activeTab, doc2?.settings?.activeSourceId, doc2?.settings?.activeQueryId, doc2?.settings?.activePivotId, doc2?.settings?.activeChartId, doc2?.settings?.activeDashboardId, doc2?.settings?.activeAnalysisId, doc2?.settings?.activeAutomationId, root]);
-  (0, import_react21.useEffect)(() => {
+  (0, import_react22.useEffect)(() => {
     const onKey = (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
@@ -39063,7 +39837,7 @@ ${summary}` : ""}`;
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  (0, import_react21.useEffect)(() => {
+  (0, import_react22.useEffect)(() => {
     const onContextMenu = (event) => elementContextHandlerRef.current?.(event);
     window.addEventListener("contextmenu", onContextMenu);
     return () => window.removeEventListener("contextmenu", onContextMenu);
@@ -39081,7 +39855,7 @@ ${summary}` : ""}`;
   });
   const getCachedResult = (key) => results.get(key) || null;
   const clearResults = () => setResults(/* @__PURE__ */ new Map());
-  const contextValue = (0, import_react21.useMemo)(() => ({
+  const contextValue = (0, import_react22.useMemo)(() => ({
     sessionId,
     ctx,
     t: t2,
@@ -39117,27 +39891,29 @@ ${summary}` : ""}`;
     results,
     pushToast,
     toasts,
-    dismissToast
-  }), [sessionId, doc2, revision, savedAt, root, demo, warning, saveStatus, saveError, remoteNotice, results, lang, toasts]);
+    dismissToast,
+    dataSubtab,
+    setDataSubtab
+  }), [sessionId, doc2, revision, savedAt, root, demo, warning, saveStatus, saveError, remoteNotice, results, lang, toasts, dataSubtab]);
   elementContextHandlerRef.current = doc2 ? handleElementContextMenu : null;
   if (phase === "loading") {
-    return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("section", { className: "kds-root kds-state-page", "data-kds-root": "true", "data-kds-surface": surface, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("style", { children: styles_default }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "kds-loading-card", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Spinner, {}),
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "kds-loading-title", children: tr("loadingTitle") }),
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "kds-loading-sub", children: tr("loadingSub") })
+    return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("section", { className: "kds-root kds-state-page", "data-kds-root": "true", "data-kds-surface": surface, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("style", { children: styles_default }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "kds-loading-card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Spinner, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: "kds-loading-title", children: tr("loadingTitle") }),
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: "kds-loading-sub", children: tr("loadingSub") })
       ] })
     ] });
   }
   if (phase === "error") {
-    return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("section", { className: "kds-root kds-state-page", "data-kds-root": "true", "data-kds-surface": surface, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("style", { children: styles_default }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "kds-loading-card", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "kds-load-error-icon", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Icon, { name: "warning", size: 26 }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "kds-loading-title", children: tr("loadFailedTitle") }),
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "kds-loading-sub", children: loadError || tr("loadFailedSub") }),
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Button, { kind: "primary", icon: "refresh", onClick: loadInitial, children: tr("retry") })
+    return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("section", { className: "kds-root kds-state-page", "data-kds-root": "true", "data-kds-surface": surface, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("style", { children: styles_default }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "kds-loading-card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: "kds-load-error-icon", children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: "warning", size: 26 }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: "kds-loading-title", children: tr("loadFailedTitle") }),
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: "kds-loading-sub", children: loadError || tr("loadFailedSub") }),
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Button, { kind: "primary", icon: "refresh", onClick: loadInitial, children: tr("retry") })
       ] })
     ] });
   }
@@ -39151,19 +39927,19 @@ ${summary}` : ""}`;
   const ActiveView = VIEWS[activeTab] || DataView;
   const saveLabel = saveStatus === "saving" ? tr("saving") : saveStatus === "dirty" ? tr("unsaved") : saveStatus === "error" ? tr("saveFailed") : saveStatus === "demo" ? tr("demoNotSaved") : tr("saved");
   const saveIcon = saveStatus === "saved" ? "check" : saveStatus === "error" ? "warning" : saveStatus === "saving" ? "refresh" : "save";
-  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(StudioContext.Provider, { value: contextValue, children: /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("section", { className: "kds-root", "data-kds-root": "true", "data-kds-surface": surface, "data-demo": demo ? "true" : "false", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("style", { children: styles_default }),
-    /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("header", { className: "kds-topbar", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "kds-brand", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "kds-brand-mark", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Icon, { name: "database", size: 18 }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "kds-brand-name", children: tr("studioTitle") }),
-        globalWorkspace ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Select, { className: "kds-global-workspace", value: globalWorkspace.workspaceId, onChange: (e) => globalWorkspace.onChange(e.target.value), "aria-label": tr("globalWorkspacePicker"), title: tr("globalWorkspacePicker"), children: globalWorkspace.workspaces.map((workspace) => /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("option", { value: workspace.id, children: workspace.title }, workspace.id)) }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("span", { className: "kds-workspace-chip", title: root, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Icon, { name: "folder", size: 12 }),
-          /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { children: basename(root) })
+  return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(StudioContext.Provider, { value: contextValue, children: /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("section", { className: "kds-root", "data-kds-root": "true", "data-kds-surface": surface, "data-demo": demo ? "true" : "false", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("style", { children: styles_default }),
+    /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("header", { className: "kds-topbar", "data-tour": "topbar", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "kds-brand", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: "kds-brand-mark", children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: "database", size: 18 }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: "kds-brand-name", children: tr("studioTitle") }),
+        globalWorkspace ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Select, { className: "kds-global-workspace", value: globalWorkspace.workspaceId, onChange: (e) => globalWorkspace.onChange(e.target.value), "aria-label": tr("globalWorkspacePicker"), title: tr("globalWorkspacePicker"), children: globalWorkspace.workspaces.map((workspace) => /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { value: workspace.id, children: workspace.title }, workspace.id)) }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { className: "kds-workspace-chip", title: root, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: "folder", size: 12 }),
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { children: basename(root) })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("nav", { className: "kds-maintabs", role: "tablist", "aria-label": tr("workspaces"), children: TABS.map((tab) => /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("nav", { className: "kds-maintabs", role: "tablist", "aria-label": tr("workspaces"), "data-tour": "tabs", children: TABS.map((tab) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
         "button",
         {
           type: "button",
@@ -39176,50 +39952,62 @@ ${summary}` : ""}`;
           onClick: () => setTab(tab.id),
           title: tr(`tab_${tab.id}`),
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Icon, { name: tab.icon, size: 14 }),
-            /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { children: tr(`tab_${tab.id}`) })
+            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: tab.icon, size: 14 }),
+            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { children: tr(`tab_${tab.id}`) })
           ]
         },
         tab.id
       )) }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "kds-topactions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("button", { type: "button", className: `kds-save-status is-${saveStatus}`, onClick: () => flushSave(), title: tr("saveNowHint"), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Icon, { name: saveIcon, size: 13 }),
-          /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { children: saveLabel })
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "kds-topactions", "data-tour": "actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
+          Button,
+          {
+            size: "sm",
+            kind: "ghost",
+            icon: "compass",
+            onClick: () => startTour(),
+            title: isZh ? "\u6253\u5F00\u4EA7\u54C1\u5BFC\u89C8" : "Open the guided tour",
+            children: isZh ? "\u5BFC\u89C8" : "Tour"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("button", { type: "button", className: `kds-save-status is-${saveStatus}`, onClick: () => flushSave(), title: tr("saveNowHint"), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: saveIcon, size: 13 }),
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { children: saveLabel })
         ] }),
-        demo ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Button, { size: "sm", icon: "close", onClick: exitDemo, children: tr("exitDemo") }) : /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Button, { size: "sm", kind: "ghost", icon: "play", onClick: enterDemo, children: tr("demo") })
+        demo ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Button, { size: "sm", icon: "close", onClick: exitDemo, children: tr("exitDemo") }) : /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Button, { size: "sm", kind: "ghost", icon: "play", onClick: enterDemo, children: tr("demo") })
       ] })
     ] }),
-    warning ? /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "kds-banner kds-banner-warning", role: "status", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Icon, { name: "warning", size: 14 }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { children: warning })
+    warning ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "kds-banner kds-banner-warning", role: "status", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: "warning", size: 14 }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { children: warning })
     ] }) : null,
-    demo ? /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "kds-banner kds-banner-demo", role: "status", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Icon, { name: "info", size: 14 }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { children: tr("demoBanner") })
+    demo ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "kds-banner kds-banner-demo", role: "status", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: "info", size: 14 }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { children: tr("demoBanner") })
     ] }) : null,
-    aiSent ? /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "kds-banner kds-banner-ai", role: "status", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Icon, { name: "sparkles", size: 14 }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { children: tr("aiSentBanner") }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Button, { size: "sm", kind: "ghost", onClick: () => setAiSent(false), children: tr("dismiss") })
+    aiSent ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "kds-banner kds-banner-ai", role: "status", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: "sparkles", size: 14 }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { children: tr("aiSentBanner") }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Button, { size: "sm", kind: "ghost", onClick: () => setAiSent(false), children: tr("dismiss") })
     ] }) : null,
-    remoteNotice || saveStatus === "error" ? /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "kds-banner kds-banner-error", role: "alert", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Icon, { name: "warning", size: 14 }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { children: saveStatus === "error" ? saveError || tr("saveFailedHint") : tr("remoteChanged") }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Button, { size: "sm", kind: "ghost", icon: "download", onClick: downloadLocalBackup, children: tr("localBackup") }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Button, { size: "sm", kind: "ghost", icon: "refresh", onClick: () => reloadDoc(), children: tr("reload") })
+    remoteNotice || saveStatus === "error" ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "kds-banner kds-banner-error", role: "alert", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: "warning", size: 14 }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { children: saveStatus === "error" ? saveError || tr("saveFailedHint") : tr("remoteChanged") }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Button, { size: "sm", kind: "ghost", icon: "download", onClick: downloadLocalBackup, children: tr("localBackup") }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Button, { size: "sm", kind: "ghost", icon: "refresh", onClick: () => reloadDoc(), children: tr("reload") })
     ] }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("main", { className: "kds-main", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(ActiveView, { ...viewProps }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(ToastHost, { toasts, onDismiss: dismissToast }),
-    elementMenu ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(ContextMenu, { x: elementMenu.x, y: elementMenu.y, items: buildElementMenuItems(elementMenu), label: tr("ctxElementMenu"), onClose: () => setElementMenu(null) }) : null
+    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("main", { className: "kds-main", children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(ActiveView, { ...viewProps }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(ToastHost, { toasts, onDismiss: dismissToast }),
+    elementMenu ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(ContextMenu, { x: elementMenu.x, y: elementMenu.y, items: buildElementMenuItems(elementMenu), label: tr("ctxElementMenu"), onClose: () => setElementMenu(null) }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(GuidedTour, { open: tourOpen, isZh, onPrepare: (step) => applyTourStep(step), onClose: endTour })
   ] }) });
 }
 
 // src/client/StudioEntrypoints.jsx
-var import_jsx_runtime22 = require("react/jsx-runtime");
+var import_jsx_runtime23 = require("react/jsx-runtime");
 var STUDIO_TAB_KIND = "dsh-data-studio";
 function SidebarStudioPage({ sessionId, ctx, t: t2 }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(DataStudioPage, { sessionId, ctx, t: t2, surface: "sidebar" });
+  return /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(DataStudioPage, { sessionId, ctx, t: t2, surface: "sidebar" });
 }
 function StudioHeaderButton({ ctx, t: t2 }) {
   function toggle() {
@@ -39233,17 +40021,17 @@ function StudioHeaderButton({ ctx, t: t2 }) {
     } catch {
     }
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("style", { children: styles_default }),
-    /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("button", { type: "button", className: "kds-header-trigger", title: t2("openStudio"), "aria-label": t2("openStudio"), onClick: toggle, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: "database", size: 14 }),
-      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { children: t2("openStudioShort") })
+  return /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(import_jsx_runtime23.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("style", { children: styles_default }),
+    /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("button", { type: "button", className: "kds-header-trigger", title: t2("openStudio"), "aria-label": t2("openStudio"), onClick: toggle, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(Icon, { name: "database", size: 14 }),
+      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("span", { children: t2("openStudioShort") })
     ] })
   ] });
 }
 
 // src/client/index.jsx
-var import_jsx_runtime23 = require("react/jsx-runtime");
+var import_jsx_runtime24 = require("react/jsx-runtime");
 var NS = "kungfuDataStudioUi";
 var inject = ["slots", "locale", "connection", "sidebarRight", "sidebarRightTabs", "conversation", "sessions"];
 function apply(ctx) {
@@ -39259,20 +40047,20 @@ function apply(ctx) {
       order: 30,
       title: () => t2("nav"),
       description: () => t2("guideDescription"),
-      icon: (props) => /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(Icon, { name: "database", size: props?.size ?? 16 })
+      icon: (props) => /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Icon, { name: "database", size: props?.size ?? 16 })
     }]
   }), "dsh-data-studio: right-sidebar tab type");
   ctx.slots.inject("sidebar.right.pane.tab", () => ctx.slots.register({
     name: "sidebar.right.pane.tab",
     key: STUDIO_TAB_KIND,
     locale: NS
-  }, (props) => /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(SidebarStudioPage, { ...props, ctx, t: t2 })));
+  }, (props) => /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(SidebarStudioPage, { ...props, ctx, t: t2 })));
   ctx.slots.inject("conversation.session.header.utilities", () => ctx.slots.register({
     name: "conversation.session.header.utilities",
     id: "dsh-data-studio-open",
     order: 24,
     locale: NS
-  }, () => /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(StudioHeaderButton, { ctx, t: t2 })));
+  }, () => /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(StudioHeaderButton, { ctx, t: t2 })));
   ctx.effect(() => {
     let stopped = false;
     const timer = setTimeout(() => {

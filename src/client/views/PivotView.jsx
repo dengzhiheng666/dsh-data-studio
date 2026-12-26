@@ -222,7 +222,7 @@ export default function PivotView() {
   const stickyRowTotals = showRowTotals && (table?.values?.length || 0) === 1
 
   return (
-    <div className="kds-view kds-pivot-view kds-right-dock-view">
+    <div className="kds-view kds-pivot-view kds-right-dock-view" data-tour="pivot-view">
       <aside className={`kds-view-side kds-pivot-side kds-right-dock ${dockCollapsed ? 'is-collapsed' : ''}`}>
         <div className="kds-side-head"><div className="kds-side-title">{tr('pivotDataset')}</div><DockToggle collapsed={dockCollapsed} onToggle={toggleDock} label={tr('pivotFields')} tr={tr} /></div>
         <div className="kds-pad">

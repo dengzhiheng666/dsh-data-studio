@@ -41,6 +41,7 @@ const PATHS = {
   file: 'M6 3h9l4 4v14H6zM15 3v4h4',
   key: 'M15 7a4 4 0 1 1-3.5 5.9L4 20H2v-2l7.5-7.5A4 4 0 0 1 15 7Z',
   agent: 'M8 3h8v4h3v7a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6V7h3zM9 12h.01M15 12h.01M9 16c1.5 1 4.5 1 6 0',
+  compass: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM16.5 7.5l-2.6 6.4-6.4 2.6 2.6-6.4 6.4-2.6Z',
 }
 
 export function Icon({ name, size = 16, strokeWidth = 1.7, className = '' }) {

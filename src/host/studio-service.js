@@ -291,7 +291,7 @@ export class StudioService {
 
   // ---------------------------------------------------------------- demo
 
-  async enterDemo(sessionId, lang = 'zh') {
+  async enterDemo(sessionId, lang = 'zh', initialTab = null) {
     const root = this.resolveSessionRoot(sessionId)
     const chosen = String(lang).toLowerCase().startsWith('zh') ? 'zh' : 'en'
     const dir = path.join(DEMO_ASSETS, chosen)
@@ -315,7 +315,11 @@ export class StudioService {
     }
     state.ui = { ...(state.ui || {}), demo: true, lang: chosen }
     state.__demo = true
-    state.settings = { ...(state.settings || {}), activeTab: state.settings?.activeTab || 'data' }
+    const requestedTab = String(initialTab || '').toLowerCase()
+    const activeTab = ['data', 'sql', 'pivot', 'chart', 'dashboard', 'analysis', 'knowledge', 'automation'].includes(requestedTab)
+      ? requestedTab
+      : (state.settings?.activeTab || 'data')
+    state.settings = { ...(state.settings || {}), activeTab }
     const doc = { root, state: ensureSettings(cleanStateForClient(state)), revision: 1, savedAt: null, lang: chosen }
     this.demoDocs.set(sessionId, doc)
     try {
@@ -685,7 +689,7 @@ export class StudioService {
     if (signal?.aborted) throw new StudioError('The operation was cancelled.', { kind: 'cancelled' })
     switch (operation) {
       case 'doc.save': return this.saveDocument(sessionId, safeArgs.state, safeArgs.baseRevision, safeArgs.demo === true)
-      case 'demo.enter': return this.enterDemo(sessionId, safeArgs.lang)
+      case 'demo.enter': return this.enterDemo(sessionId, safeArgs.lang, safeArgs.initialTab)
       case 'demo.exit': return this.exitDemo(sessionId)
       case 'sources.test': return this.opSourcesTest(sessionId, { ...safeArgs, __signal: signal })
       case 'sources.catalog': return this.opSourcesCatalog(sessionId, safeArgs)

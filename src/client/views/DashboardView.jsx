@@ -187,7 +187,7 @@ export default function DashboardView() {
   const selected = widgets.find((w) => w.id === selectedId) || null
 
   return (
-    <div className={`kds-view kds-dash-view kds-has-right-dock ${editMode ? 'is-editing' : ''}`}>
+    <div className={`kds-view kds-dash-view kds-has-right-dock ${editMode ? 'is-editing' : ''}`} data-tour="dashboard-view">
       <div className="kds-dash-main">
       <div className="kds-toolbar kds-dash-toolbar">
         <Select value={activeDashboard.id} data-kds-kind="dashboard" data-kds-id={activeDashboard.id} data-kds-title={activeDashboard.name || 'Dashboard'} onChange={(e) => { update((prev) => ({ ...prev, settings: { ...(prev.settings || {}), activeDashboardId: e.target.value } })); setSelectedId(null) }} aria-label={tr('savedDashboards')}>
@@ -198,7 +198,7 @@ export default function DashboardView() {
         <Button size="sm" kind="ghost" icon="copy" onClick={duplicateDashboard}>{tr('duplicate')}</Button>
         <Button size="sm" kind="ghost" icon="trash" onClick={deleteDashboard}>{tr('delete')}</Button>
         <div className="kds-toolbar-spacer" />
-        <Button size="sm" kind="ghost" icon="sparkles" onClick={() => askDashboard(tr('dashAiPrompt'))}>{tr('askAi')}</Button>
+        <Button size="sm" kind="ghost" icon="sparkles" data-tour="ask-ai" onClick={() => askDashboard(tr('dashAiPrompt'))}>{tr('askAi')}</Button>
         <Button size="sm" kind="ghost" icon="refresh" onClick={arrangeAll} disabled={!widgets.length}>{tr('autoArrange')}</Button>
         <Button size="sm" kind="ghost" icon="edit" onClick={() => { setEditMode((v) => !v); setSelectedId(null) }}>{editMode ? tr('preview') : tr('layout')}</Button>
         <ActionMenuButton action="addWidget" menuTitle={tr('addWidget')} onManual={() => setAddOpen(true)} size="sm" kind="primary" icon="plus">{tr('addWidget')}</ActionMenuButton>
