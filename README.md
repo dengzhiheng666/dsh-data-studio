@@ -1,7 +1,8 @@
 <div align="center">
 
-<img src="docs/assets/readme/hero.en.jpg" alt="dsh-data-studio — Your data, in dialogue. Native Data Studio for DeepSeek Harness." width="100%" />
-
+<a href="docs/assets/readme/hero.en.jpg" title="Open full-resolution image">
+  <img src="docs/assets/readme/hero.en.jpg" alt="dsh-data-studio — Your data, in dialogue. Native Data Studio for DeepSeek Harness." width="100%"  />
+</a>
 # dsh-data-studio
 
 **Your data, in dialogue.** A governed analytics workspace that docks beside your DeepSeek Harness conversations — with SQL, pivots, 20 chart types, dashboards, cited reports, a knowledge base and automations in one place. Your native DSH agent works in the same workspace through 15 plugin-local tools.
@@ -24,7 +25,7 @@
   <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-<sub><b>v0.1.2</b> · Guided tour + documentation release · 8 workspaces · 15 native agent tools · Built-in bilingual demo · Tested on DSH 0.3.0-rc.5 (Windows Desktop)</sub>
+<sub><b>v0.1.3</b> · Guided tour + documentation release · 8 workspaces · 15 native agent tools · Built-in bilingual demo · Tested on DSH 0.3.0-rc.5 (Windows Desktop)</sub>
 
 </div>
 
@@ -52,7 +53,9 @@
 <div align="center">
 
 <a href="docs/assets/readme/demo.en.mp4" title="Watch the full dsh-data-studio tour">
-  <img src="docs/assets/readme/demo.en.gif" alt="dsh-data-studio product tour: Dashboard, SQL, Relationships, Pivot, Charts, Analysis, Knowledge, Automation, and the native agent workflow" width="880" />
+  <a href="docs/assets/readme/demo.en.gif" title="Open full-resolution image">
+    <img src="docs/assets/readme/demo.en.gif" alt="dsh-data-studio product tour: Dashboard, SQL, Relationships, Pivot, Charts, Analysis, Knowledge, Automation, and the native agent workflow" width="880"  />
+  </a>
 </a>
 
 <sub>▶ <a href="docs/assets/readme/demo.en.mp4"><b>Watch the full tour (MP4, ~55 s)</b></a> · Real UI captures from the built-in insurance demo workspace.</sub>
@@ -72,7 +75,9 @@ The included demo ships in Chinese and English: 4 SQLite databases, 12 tables, 8
 A **14-step interactive tour** walks through all eight workspaces using the demo — switching views, spotlighting the relevant surface and restoring your previous workspace when you finish. It starts automatically in an empty workspace (after any other DSH dialog has cleared) and can be replayed anytime from **Tour** in the header. Use **Next / Back**, the progress dots or `←` / `→`; press `Esc` to close. Tick **Don’t auto-start this tour again** to stop automatic launches. Your real data is never modified during the tour.
 
 <p align="center">
-  <img src="docs/assets/readme/tour.en.jpg" alt="The 14-step guided tour spotlighting the dashboard workspace, with step navigation, progress dots and an auto-start opt-out" width="100%" />
+  <a href="docs/assets/readme/tour.en.jpg" title="Open full-resolution image">
+    <img src="docs/assets/readme/tour.en.jpg" alt="The 14-step guided tour spotlighting the dashboard workspace, with step navigation, progress dots and an auto-start opt-out" width="100%"  />
+  </a>
 </p>
 
 ---
@@ -116,53 +121,71 @@ npm run check
 <a id="gallery"></a>
 ## See it in action
 
-Real captures from the bilingual insurance demo. Every screen below is part of the same workspace.
+Real captures from the bilingual insurance demo. Every screen below is part of the same workspace. **Click any image to open it at full resolution.**
 
 <table>
   <tr>
     <td width="50%" valign="top" align="center">
-      <img src="docs/assets/readme/dashboard.en.jpg" alt="Data Studio dashboard with KPI cards, target attainment waterfall, monthly trend and premium-mix donut" width="100%" />
+      <a href="docs/assets/readme/dashboard.en.jpg" title="Open full-resolution image">
+        <img src="docs/assets/readme/dashboard.en.jpg" alt="Data Studio dashboard with KPI cards, target attainment waterfall, monthly trend and premium-mix donut" width="100%"  />
+      </a>
       <br/><sub><b>Dashboard</b> — KPI cards, waterfall, trend and mix, driven by live queries.</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <img src="docs/assets/readme/sql.en.jpg" alt="SQL editor with syntax highlighting, saved queries, read-only status and query result table" width="100%" />
+      <a href="docs/assets/readme/sql.en.jpg" title="Open full-resolution image">
+        <img src="docs/assets/readme/sql.en.jpg" alt="SQL editor with syntax highlighting, saved queries, read-only status and query result table" width="100%"  />
+      </a>
       <br/><sub><b>SQL</b> — schema-aware completion, read-only status, saved queries and result tools.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top" align="center">
-      <img src="docs/assets/readme/relations.en.jpg" alt="Interactive relationship graph across four demo SQLite databases with 12 tables and 19 links" width="100%" />
+      <a href="docs/assets/readme/relations.en.jpg" title="Open full-resolution image">
+        <img src="docs/assets/readme/relations.en.jpg" alt="Interactive relationship graph across four demo SQLite databases with 12 tables and 19 links" width="100%"  />
+      </a>
       <br/><sub><b>Relationships</b> — 4 databases, 12 tables and 19 links in an explorable map.</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <img src="docs/assets/readme/pivot.en.jpg" alt="Pivot table with fields board, heatmap colouring, row totals and column totals" width="100%" />
+      <a href="docs/assets/readme/pivot.en.jpg" title="Open full-resolution image">
+        <img src="docs/assets/readme/pivot.en.jpg" alt="Pivot table with fields board, heatmap colouring, row totals and column totals" width="100%"  />
+      </a>
       <br/><sub><b>Pivot</b> — drag-and-drop fields, heatmap, totals and number formats.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top" align="center">
-      <img src="docs/assets/readme/charts.en.jpg" alt="Donut chart for premium mix by product, with chart picker and a type-aware settings inspector" width="100%" />
+      <a href="docs/assets/readme/charts.en.jpg" title="Open full-resolution image">
+        <img src="docs/assets/readme/charts.en.jpg" alt="Donut chart for premium mix by product, with chart picker and a type-aware settings inspector" width="100%"  />
+      </a>
       <br/><sub><b>Charts</b> — 20 chart types and a type-aware inspector; export SVG or PNG.</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <img src="docs/assets/readme/analysis.en.jpg" alt="Analysis report with three live charts, editable sections and a report outline" width="100%" />
+      <a href="docs/assets/readme/analysis.en.jpg" title="Open full-resolution image">
+        <img src="docs/assets/readme/analysis.en.jpg" alt="Analysis report with three live charts, editable sections and a report outline" width="100%"  />
+      </a>
       <br/><sub><b>Analysis</b> — live report charts, editable sections and numbered citations.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top" align="center">
-      <img src="docs/assets/readme/knowledge.en.jpg" alt="Knowledge workspace with a document viewer, chunk citations and a document list" width="100%" />
+      <a href="docs/assets/readme/knowledge.en.jpg" title="Open full-resolution image">
+        <img src="docs/assets/readme/knowledge.en.jpg" alt="Knowledge workspace with a document viewer, chunk citations and a document list" width="100%"  />
+      </a>
       <br/><sub><b>Knowledge</b> — workspace-scoped documents, ranked excerpts and citation snapshots.</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <img src="docs/assets/readme/automation.en.jpg" alt="Automation runbook showing a monthly schedule and deterministic refresh, export and logging steps" width="100%" />
+      <a href="docs/assets/readme/automation.en.jpg" title="Open full-resolution image">
+        <img src="docs/assets/readme/automation.en.jpg" alt="Automation runbook showing a monthly schedule and deterministic refresh, export and logging steps" width="100%"  />
+      </a>
       <br/><sub><b>Automation</b> — manual or scheduled refresh/export/log runbooks with history.</sub>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="docs/assets/readme/data.en.jpg" alt="Data browser with a table of insurance sales rows, column metadata and source explorer" width="100%" />
+  <a href="docs/assets/readme/data.en.jpg" title="Open full-resolution image">
+    <img src="docs/assets/readme/data.en.jpg" alt="Data browser with a table of insurance sales rows, column metadata and source explorer" width="100%"  />
+  </a>
   <br/><sub><b>Data browser (Data → Browse)</b> — filter, search, sort and page through a table; save a filtered view as a read-only snapshot or turn it into SQL.</sub>
 </p>
 
@@ -242,7 +265,9 @@ The plugin adds no telemetry. This is a security posture, not a compliance certi
 ## Architecture
 
 <p align="center">
-  <img src="docs/assets/readme/architecture.en.png" alt="Architecture: DSH chat and agent call 15 plugin-local tools; the React UI and Host StudioService share one workspace; the Host performs workspace-scoped I/O against files, databases, knowledge and the existing DSH session." width="100%" />
+  <a href="docs/assets/readme/architecture.en.png" title="Open full-resolution image">
+    <img src="docs/assets/readme/architecture.en.png" alt="Architecture: DSH chat and agent call 15 plugin-local tools; the React UI and Host StudioService share one workspace; the Host performs workspace-scoped I/O against files, databases, knowledge and the existing DSH session." width="100%"  />
+  </a>
 </p>
 
 A **pure Node engine inside the DSH Host**. The React UI and the 15 agent tools meet at the same `StudioService`. There is no Python sidecar, no second model client and no separate local HTTP server: owner-only RPC rides DSH's connection, while `ctx.tools` / `ctx.effect` own the plugin's tool lifecycle. The UI bundle is built from `src/client/` to `client.js` and loaded as a DSH client module.

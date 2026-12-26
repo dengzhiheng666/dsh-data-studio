@@ -4,6 +4,15 @@ All notable changes to Data Studio are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.3] - 2026-12-26
+
+### Changed
+
+- Rebuilt both architecture diagrams with larger type on a tighter 1600px
+  canvas and simplified copy, so the diagrams stay readable at README width.
+- Every README image is now linked to its full-resolution source for one-click
+  zoom; the screenshot gallery says so explicitly.
+
 ## [0.1.2] - 2026-12-26
 
 ### Fixed

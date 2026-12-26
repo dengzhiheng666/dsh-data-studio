@@ -1,7 +1,8 @@
 <div align="center">
 
-<img src="docs/assets/readme/hero.zh.jpg" alt="dsh-data-studio — 把数据，聊成答案。DeepSeek Harness 原生数据工作室" width="100%" />
-
+<a href="docs/assets/readme/hero.zh.jpg" title="查看原图">
+  <img src="docs/assets/readme/hero.zh.jpg" alt="dsh-data-studio — 把数据，聊成答案。DeepSeek Harness 原生数据工作室" width="100%"  />
+</a>
 # dsh-data-studio
 
 **把数据，聊成答案。** 停靠在 DeepSeek Harness 对话旁边的原生分析工作区：SQL、透视表、20 种图表、仪表板、带引用的分析报告、知识库与自动化，都在同一处。原生 Agent 通过 15 个插件工具，与你共用同一个工作区。
@@ -24,7 +25,7 @@
   <a href="README.md">English</a>
 </p>
 
-<sub><b>v0.1.2</b> · 内置导览与双语文档更新 · 8 个工作区 · 15 个原生 Agent 工具 · 内置中英文保险演示 · 已在 DSH 0.3.0-rc.5（Windows Desktop）验证</sub>
+<sub><b>v0.1.3</b> · 内置导览与双语文档更新 · 8 个工作区 · 15 个原生 Agent 工具 · 内置中英文保险演示 · 已在 DSH 0.3.0-rc.5（Windows Desktop）验证</sub>
 
 </div>
 
@@ -52,7 +53,9 @@
 <div align="center">
 
 <a href="docs/assets/readme/demo.zh.mp4" title="观看 dsh-data-studio 完整产品导览">
-  <img src="docs/assets/readme/demo.zh.gif" alt="dsh-data-studio 产品导览：依次浏览仪表板、SQL、关系图、透视表、图表、分析、知识库、自动化，以及原生 Agent 协作流程" width="880" />
+  <a href="docs/assets/readme/demo.zh.gif" title="查看原图">
+    <img src="docs/assets/readme/demo.zh.gif" alt="dsh-data-studio 产品导览：依次浏览仪表板、SQL、关系图、透视表、图表、分析、知识库、自动化，以及原生 Agent 协作流程" width="880"  />
+  </a>
 </a>
 
 <sub>▶ <a href="docs/assets/readme/demo.zh.mp4"><b>观看完整高清导览（MP4，约 55 秒）</b></a> · 画面来自内置保险演示工作区的真实界面。</sub>
@@ -72,7 +75,9 @@
 **14 步交互式导览**会用内置演示带你走遍全部 8 个工作区：自动切换视图、高亮当前区域，并在结束后回到你原来的工作区。空白工作区首次打开时会自动开始（会先避开 DSH 的其他弹窗），之后随时可在顶部点 **导览** 重播。可用 **下一步 / 上一步**、进度圆点或 `←` / `→` 操作，按 `Esc` 关闭；勾选 **下次不再自动显示此导览** 可停止自动启动。导览期间不会修改你的真实数据。
 
 <p align="center">
-  <img src="docs/assets/readme/tour.zh.jpg" alt="14 步交互式导览：高亮仪表板工作区，带步骤导航、进度圆点与不再自动显示选项" width="100%" />
+  <a href="docs/assets/readme/tour.zh.jpg" title="查看原图">
+    <img src="docs/assets/readme/tour.zh.jpg" alt="14 步交互式导览：高亮仪表板工作区，带步骤导航、进度圆点与不再自动显示选项" width="100%"  />
+  </a>
 </p>
 
 ---
@@ -116,53 +121,71 @@ npm run check
 <a id="gallery"></a>
 ## 界面一览
 
-以下均来自中英文保险演示工作区的真实截图。
+以下均来自中英文保险演示工作区的真实截图。**点击任意图片可查看原图。**
 
 <table>
   <tr>
     <td width="50%" valign="top" align="center">
-      <img src="docs/assets/readme/dashboard.zh.jpg" alt="数据工作室仪表板：KPI 卡片、目标达成缺口瀑布图、月度保费趋势与产品保费结构环形图" width="100%" />
+      <a href="docs/assets/readme/dashboard.zh.jpg" title="查看原图">
+        <img src="docs/assets/readme/dashboard.zh.jpg" alt="数据工作室仪表板：KPI 卡片、目标达成缺口瀑布图、月度保费趋势与产品保费结构环形图" width="100%"  />
+      </a>
       <br/><sub><b>仪表板</b> — KPI、瀑布图、趋势与结构，由实时查询驱动。</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <img src="docs/assets/readme/sql.zh.jpg" alt="SQL 编辑器：语法高亮、已保存查询、只读状态与查询结果表" width="100%" />
+      <a href="docs/assets/readme/sql.zh.jpg" title="查看原图">
+        <img src="docs/assets/readme/sql.zh.jpg" alt="SQL 编辑器：语法高亮、已保存查询、只读状态与查询结果表" width="100%"  />
+      </a>
       <br/><sub><b>SQL</b> — 结构感知补全、只读状态、保存查询与结果工具。</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top" align="center">
-      <img src="docs/assets/readme/relations.zh.jpg" alt="跨 4 个 SQLite 演示库的交互式关系图：12 张表与 19 条关联" width="100%" />
+      <a href="docs/assets/readme/relations.zh.jpg" title="查看原图">
+        <img src="docs/assets/readme/relations.zh.jpg" alt="跨 4 个 SQLite 演示库的交互式关系图：12 张表与 19 条关联" width="100%"  />
+      </a>
       <br/><sub><b>关系图</b> — 4 个库、12 张表与 19 条关联，可交互探索。</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <img src="docs/assets/readme/pivot.zh.jpg" alt="带字段面板、热力着色、行合计与列合计的透视表" width="100%" />
+      <a href="docs/assets/readme/pivot.zh.jpg" title="查看原图">
+        <img src="docs/assets/readme/pivot.zh.jpg" alt="带字段面板、热力着色、行合计与列合计的透视表" width="100%"  />
+      </a>
       <br/><sub><b>透视表</b> — 拖拽字段、热力图、合计与数字格式。</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top" align="center">
-      <img src="docs/assets/readme/charts.zh.jpg" alt="按产品划分的保费结构环形图，带图表选择器与按类型驱动的设置检查器" width="100%" />
+      <a href="docs/assets/readme/charts.zh.jpg" title="查看原图">
+        <img src="docs/assets/readme/charts.zh.jpg" alt="按产品划分的保费结构环形图，带图表选择器与按类型驱动的设置检查器" width="100%"  />
+      </a>
       <br/><sub><b>图表</b> — 20 种图表与类型感知检查器；支持 SVG / PNG 导出。</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <img src="docs/assets/readme/analysis.zh.jpg" alt="分析报告：顶部 3 张实时图表、可编辑章节与右侧报告大纲" width="100%" />
+      <a href="docs/assets/readme/analysis.zh.jpg" title="查看原图">
+        <img src="docs/assets/readme/analysis.zh.jpg" alt="分析报告：顶部 3 张实时图表、可编辑章节与右侧报告大纲" width="100%"  />
+      </a>
       <br/><sub><b>分析</b> — 报告实时图表、可编辑章节与编号引用。</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top" align="center">
-      <img src="docs/assets/readme/knowledge.zh.jpg" alt="知识库工作区：文档查看器、片段引用与文档列表" width="100%" />
+      <a href="docs/assets/readme/knowledge.zh.jpg" title="查看原图">
+        <img src="docs/assets/readme/knowledge.zh.jpg" alt="知识库工作区：文档查看器、片段引用与文档列表" width="100%"  />
+      </a>
       <br/><sub><b>知识库</b> — 按工作区隔离的文档、排序摘录与引用快照。</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <img src="docs/assets/readme/automation.zh.jpg" alt="自动化运行手册：月度计划，以及刷新、导出与日志等确定性步骤" width="100%" />
+      <a href="docs/assets/readme/automation.zh.jpg" title="查看原图">
+        <img src="docs/assets/readme/automation.zh.jpg" alt="自动化运行手册：月度计划，以及刷新、导出与日志等确定性步骤" width="100%"  />
+      </a>
       <br/><sub><b>自动化</b> — 手动或定时刷新 / 导出 / 日志运行手册，保留运行历史。</sub>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="docs/assets/readme/data.zh.jpg" alt="数据浏览：保险销售数据表、列元数据与数据源管理器" width="100%" />
+  <a href="docs/assets/readme/data.zh.jpg" title="查看原图">
+    <img src="docs/assets/readme/data.zh.jpg" alt="数据浏览：保险销售数据表、列元数据与数据源管理器" width="100%"  />
+  </a>
   <br/><sub><b>数据浏览（数据 → 浏览）</b> — 对任意表筛选、搜索、排序与分页；可保存筛选后的只读快照，或生成对应 SQL。</sub>
 </p>
 
@@ -242,7 +265,9 @@ dsh-data-studio 为双向协作而设计，而不只是一个单向的「问 AI�
 ## 架构
 
 <p align="center">
-  <img src="docs/assets/readme/architecture.zh.png" alt="架构图：DSH 对话与 Agent 调用 15 个插件内工具；React UI 与 Host StudioService 共用同一个工作区；Host 对工作区文件、数据库、知识库与现有 DSH 会话执行受控 I/O。" width="100%" />
+  <a href="docs/assets/readme/architecture.zh.png" title="查看原图">
+    <img src="docs/assets/readme/architecture.zh.png" alt="架构图：DSH 对话与 Agent 调用 15 个插件内工具；React UI 与 Host StudioService 共用同一个工作区；Host 对工作区文件、数据库、知识库与现有 DSH 会话执行受控 I/O。" width="100%"  />
+  </a>
 </p>
 
 运行在 **DSH Host 内的纯 Node 引擎**。React UI 与 15 个 Agent 工具在同一个 `StudioService` 相遇。没有 Python sidecar、第二套模型客户端，也没有额外的本地 HTTP 服务：owner-only RPC 复用 DSH 的连接，`ctx.tools` / `ctx.effect` 管理工具生命周期。UI 由 `src/client/` 经 esbuild 构建为 `client.js`，再由 DSH 客户端模块加载。
