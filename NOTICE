@@ -1,0 +1,9 @@
+武鲸 Kung Fu Whale
+Copyright 2026 Zhiheng Deng（邓之恒）
+
+This product includes software developed by Zhiheng Deng
+(https://gitee.com/zhihengdeng/kungfu-whale).
+
+KFW Data Studio for DeepSeek Harness (DSH)
+Adapted from Kung Fu Whale's Data Studio for DeepSeek Harness.
+Changes: pure Node engine, DSH Host/Client integration, governed workspace paths, memory-only credentials, DSH chat tools and native page.

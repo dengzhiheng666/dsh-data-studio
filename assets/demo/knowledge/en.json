@@ -1,0 +1,111 @@
+{
+  "name": "Insurance Operations Knowledge · Demo",
+  "version": "1.0",
+  "description": "Simulated internal definitions and operating guides for the Data Studio insurance demo. Demo guidance only; not regulatory, legal or actuarial advice.",
+  "documents": [
+    {
+      "id": "demo-kdoc-metrics",
+      "title": "Metric definitions and calculation notes",
+      "source": "Data Studio demo knowledge / Finance & KPI handbook",
+      "tags": [
+        "KPI",
+        "loss ratio",
+        "retention",
+        "attainment",
+        "data quality"
+      ],
+      "content": "# Metric definitions and calculation notes\nThis handbook aligns how the simulated 2025 insurance demo metrics are read.\n\n## Premium and product mix\npremium_m is original insurance premium in CNY millions, split into new_premium_m and renewal_premium_m. Product lines include life, health, annuity, accident and unit-linked. Premium alone does not measure product value; also inspect loss ratio and expense efficiency.\n\n## Loss ratio and expense efficiency\nThe demo loss_ratio_pct is a simplified claims_paid / total_premium ratio, not a statutory combined ratio. When it rises, split the trend by product line, region, channel and claim cause. Compare commissions plus expenses as a share of premium.\n\n## Retention and target attainment\nretention_pct measures customer or policy retention over the observation period. attainment_pct = actual premium / annual target. Always read attainment with premium scale, target gap and loss ratio so that growth quality is not hidden.\n\nThe knowledge base is a simulated explanation aid; it does not replace official accounting, actuarial or regulatory guidance."
+    },
+    {
+      "id": "demo-kdoc-health",
+      "title": "Health insurance loss-ratio review guide",
+      "source": "Data Studio demo knowledge / Claims review",
+      "tags": [
+        "health",
+        "loss ratio",
+        "underwriting",
+        "claims",
+        "risk"
+      ],
+      "content": "# Health insurance loss-ratio review guide\nIf the health line runs above the portfolio loss ratio, investigate it first by line, region, channel and month.\n\n## Diagnose the loss drivers\nSeparate frequency from severity. Check claim counts, average claim size, waiting-period claims and recurring small claims. A one-off large claim requires a different response from a persistent deterioration.\n\n## Link underwriting and claims\nReview health disclosures, sum insured versus income and adverse selection signs. Audit high-frequency small claims and unusual hospital or department concentrations. Consider underwriting rule refinements, deductibles and claims investigation with documented compliance approval.\n\n## Track outcomes\nMonitor loss ratio, retention, claim turnaround and complaint rates together. If loss ratio is high while retention is stable, focus on pricing and claims; if both deteriorate, review suitability and sales quality."
+    },
+    {
+      "id": "demo-kdoc-annuity",
+      "title": "Annuity operating and product-mix notes",
+      "source": "Data Studio demo knowledge / Product operations",
+      "tags": [
+        "annuity",
+        "product mix",
+        "premium",
+        "value"
+      ],
+      "content": "# Annuity operating and product-mix notes\nAnnuity products usually carry long-duration obligations. Assess their premium contribution together with target attainment, retention and loss ratio.\n\n## Scale is not the whole story\nA large annuity share supports premium scale, but check channel expense, surrender and product concentration. Inspect new versus renewal premium to judge sustainability. A high annuity premium share should not automatically be treated as high quality growth.\n\n## Quarterly actions\nCompare attainment, premium growth, expense efficiency and retention in one dashboard. For under-target products, split the gap by region and channel and assign verifiable actions such as suitability training, better service reminders and portfolio matching. This demo note is not a product recommendation."
+    },
+    {
+      "id": "demo-kdoc-renewal",
+      "title": "Retention and customer-keeping SOP",
+      "source": "Data Studio demo knowledge / Customer operations",
+      "tags": [
+        "retention",
+        "customer",
+        "service",
+        "SOP",
+        "lapse"
+      ],
+      "content": "# Retention and customer-keeping SOP\nRetention is a leading indicator of customer experience and product fit. Investigate any material decline by product, region and channel.\n\n## Early warning and diagnosis\nBefore acting on a low retention figure, verify the period and sample size. Classify lapses into price sensitivity, protection mismatch, service response, payment-reminder failure and channel interruption.\n\n## Playbook\nSegment policies due in 30 to 60 days and contact high-value and long-duration customers first. Offer policy reviews and suitable product updates with compliant records. Track retention, lapse counts, complaints and response time weekly. If retention improves while complaints rise, review whether promises or sales practices are inappropriate."
+    },
+    {
+      "id": "demo-kdoc-channel",
+      "title": "Regional and channel efficiency dashboard",
+      "source": "Data Studio demo knowledge / Channel operations",
+      "tags": [
+        "region",
+        "channel",
+        "expense ratio",
+        "agency",
+        "bancassurance",
+        "digital"
+      ],
+      "content": "# Regional and channel efficiency dashboard\nPremium, loss ratio and expense ratio differ across regions and channels. A channel review should consider scale, quality and efficiency together.\n\n## Compare like with like\nAgency, brokerage, bancassurance and digital channels serve different customers and cost structures. Compare premium, loss ratio, commission-plus-expense ratio, new customers and retention. Digital channels may be cheaper but need service-quality checks; relationship channels may help retention and complex products but require cost discipline.\n\n## Action and discipline\nFor regions with high premium but weak loss or expense metrics, separate claims, cost and channel-mix actions. For under-penetrated regions, use training, product fit and customer operations with stage targets. Incentive policies need compliance and budget approval."
+    },
+    {
+      "id": "demo-kdoc-target",
+      "title": "Target gap bridge and performance gap guide",
+      "source": "Data Studio demo knowledge / Target management",
+      "tags": [
+        "attainment",
+        "gap bridge",
+        "waterfall",
+        "attribution",
+        "product line"
+      ],
+      "content": "# Target gap bridge and performance gap guide\nThe bridge splits the gap between the annual target and actual premium into product-line contributions. Read the target bar first, then each product deviation, and verify the final actual total.\n\n## How to read\nPositive bridge bars mean premium above the product target contribution; negative bars enlarge the gap. The total bar is actual premium. Combine amounts with attainment percentages and units.\n\n## Attribution and action\nFor negative contributions, split by region, channel and month to distinguish target setting, new-business shortfall, retention decline and channel capacity. Do not assume market causes without query evidence. For positive contributors, verify loss ratio and expense efficiency. Prioritise the lines with the largest gap effect, assign owners, deadlines and measurable indicators, then recalculate the bridge next cycle."
+    },
+    {
+      "id": "demo-kdoc-compliance",
+      "title": "Sales compliance and data-use reminders",
+      "source": "Data Studio demo knowledge / Compliance note (simulated)",
+      "tags": [
+        "compliance",
+        "suitability",
+        "privacy",
+        "data security",
+        "disclosure"
+      ],
+      "content": "# Sales compliance and data-use reminders\nThis is simulation content, not legal advice or an official regulatory text.\n\n## Suitability\nInsurance should match verified customer needs and risk capacity. Avoid exaggerated returns or promises of uncertain dividends. For annuity and unit-linked products, verify suitability, risk disclosure and customer confirmation records.\n\n## Privacy and traceability\nUse the minimum data needed for the authorised purpose. Mask or aggregate personal identifiers, health information and bank details. Keep metric definitions, query time, knowledge sources and citation numbers in reports for review. Report data-quality or claims anomalies through the proper process. The demo workspace uses synthetic data only."
+    },
+    {
+      "id": "demo-kdoc-action",
+      "title": "Quarterly review action handbook",
+      "source": "Data Studio demo knowledge / Operating playbook",
+      "tags": [
+        "action plan",
+        "review",
+        "owner",
+        "tracking",
+        "governance"
+      ],
+      "content": "# Quarterly review action handbook\nUseful analysis moves from findings to verifiable action. Recommendations should name an owner, due date, target measure and evidence source, and avoid claims that exceed the evidence.\n\n## Priorities and tracking\nFirst address high-risk items: abnormal loss ratio, compliance risks and critical customer attrition. Next focus on product lines and regions with the largest target gap. Then improve expense efficiency, retention operations and digital service. Maintain an action log with diagnosis, evidence, action, owner, deadline, acceptance measure and status. Review indicator changes against completed actions in the next cycle.\n\n## Cite evidence and knowledge\nReports should retain query evidence and the observation period. Internal knowledge used for interpretations should carry numbered citations and source notes at the bottom. Mark assumptions or missing evidence explicitly."
+    }
+  ]
+}

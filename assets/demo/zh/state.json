@@ -1,0 +1,709 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-25T17:04:25Z",
+  "sources": [
+    {
+      "id": "demo-src",
+      "name": "保险销售 2025（演示）",
+      "kind": "sqlite",
+      "path": "{{DEMO_DB}}/insurance_sales_2025_zh.db",
+      "dialect": "SQLite",
+      "status": "connected",
+      "tableCount": 2,
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-customer",
+      "name": "客户 360（演示）",
+      "kind": "sqlite",
+      "path": "{{DEMO_DB}}/customer_360_zh.db",
+      "dialect": "SQLite",
+      "status": "connected",
+      "tableCount": 4,
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-distribution",
+      "name": "渠道与产品主数据（演示）",
+      "kind": "sqlite",
+      "path": "{{DEMO_DB}}/distribution_master_zh.db",
+      "dialect": "SQLite",
+      "status": "connected",
+      "tableCount": 4,
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-service",
+      "name": "服务运营（演示）",
+      "kind": "sqlite",
+      "path": "{{DEMO_DB}}/service_operations_zh.db",
+      "dialect": "SQLite",
+      "status": "connected",
+      "tableCount": 2,
+      "createdAt": "2026-12-25T17:04:25Z"
+    }
+  ],
+  "queries": [
+    {
+      "id": "demo-q0",
+      "name": "01 · 销售明细",
+      "sourceId": "demo-src",
+      "sql": "SELECT * FROM insurance_sales ORDER BY month_num, product_line, region, channel",
+      "history": [],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-q1",
+      "name": "02 · 月度经营表现",
+      "sourceId": "demo-src",
+      "sql": "SELECT month,\n       ROUND(SUM(premium_m), 1) AS premium_m,\n       ROUND(SUM(claims_m), 1) AS claims_m,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(SUM(total_premium) * 100.0 / SUM(target_premium), 1) AS target_attainment_pct,\n       ROUND((SUM(total_premium) - SUM(prior_year_premium)) * 100.0 / SUM(prior_year_premium), 1) AS yoy_growth_pct,\n       SUM(policies_new + policies_renewal) AS policies\nFROM insurance_sales GROUP BY month ORDER BY month",
+      "history": [],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-q2",
+      "name": "03 · 产品盈利分析",
+      "sourceId": "demo-src",
+      "sql": "SELECT product_line,\n       ROUND(SUM(premium_m), 1) AS premium_m,\n       ROUND(SUM(claims_m), 1) AS claims_m,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(SUM(commission) * 100.0 / SUM(total_premium), 1) AS commission_ratio_pct,\n       ROUND(SUM(expenses) * 100.0 / SUM(total_premium), 1) AS expense_ratio_pct,\n       ROUND(AVG(retention_pct), 1) AS retention_pct,\n       SUM(lapsed_policies) AS lapsed_policies\nFROM insurance_sales GROUP BY product_line ORDER BY premium_m DESC",
+      "history": [],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-q3",
+      "name": "04 · 区域与渠道",
+      "sourceId": "demo-src",
+      "sql": "SELECT region, channel,\n       ROUND(SUM(premium_m), 1) AS premium_m,\n       SUM(policies_new) AS new_policies,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(AVG(retention_pct), 1) AS retention_pct\nFROM insurance_sales GROUP BY region, channel ORDER BY premium_m DESC",
+      "history": [],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-q4",
+      "name": "05 · 续保与流失观察",
+      "sourceId": "demo-src",
+      "sql": "SELECT product_line, region,\n       SUM(lapsed_policies) AS lapsed_policies,\n       ROUND(AVG(retention_pct), 1) AS retention_pct,\n       ROUND(SUM(renewal_premium_m), 1) AS renewal_premium_m,\n       ROUND(SUM(renewal_premium) * 100.0 / SUM(total_premium), 1) AS renewal_share_pct\nFROM insurance_sales GROUP BY product_line, region\nORDER BY retention_pct ASC, lapsed_policies DESC LIMIT 20",
+      "history": [],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-q5",
+      "name": "06 · 目标达成缺口",
+      "sourceId": "demo-src",
+      "sql": "SELECT s.product_line, t.owner,\n       ROUND(t.annual_target / 1000000.0, 1) AS annual_target_m,\n       ROUND(SUM(s.total_premium) / 1000000.0, 1) AS premium_m,\n       ROUND(SUM(s.total_premium) * 100.0 / t.annual_target, 1) AS attainment_pct,\n       ROUND((SUM(s.total_premium) - t.annual_target) / 1000000.0, 1) AS gap_m\nFROM insurance_sales s JOIN product_targets t ON t.product_line = s.product_line\nGROUP BY s.product_line, t.owner, t.annual_target ORDER BY attainment_pct ASC",
+      "history": [],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-q6",
+      "name": "07 · 渠道效率",
+      "sourceId": "demo-src",
+      "sql": "SELECT channel,\n       ROUND(SUM(premium_m), 1) AS premium_m,\n       SUM(new_customers) AS new_customers,\n       SUM(policies_new + policies_renewal) AS policies,\n       ROUND(SUM(commission + expenses) * 100.0 / SUM(total_premium), 1) AS cost_ratio_pct,\n       ROUND(SUM(total_premium) / SUM(policies_new + policies_renewal), 0) AS avg_premium\nFROM insurance_sales GROUP BY channel ORDER BY premium_m DESC",
+      "history": [],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-q-waterfall",
+      "name": "08 · 目标缺口桥",
+      "sourceId": "demo-src",
+      "sql": "WITH bridge AS (\n  SELECT '2025 年度目标' AS step, SUM(target_m) AS delta_m, 0 AS grp\n  FROM insurance_sales\n  UNION ALL\n  SELECT product_line AS step, SUM(premium_m) - SUM(target_m) AS delta_m, 1 AS grp\n  FROM insurance_sales GROUP BY product_line\n  UNION ALL\n  SELECT '合计 2025 实际保费' AS step, 0 AS delta_m, 2 AS grp\n)\nSELECT step, delta_m FROM bridge ORDER BY grp, CASE WHEN grp = 1 THEN delta_m END ASC",
+      "history": [],
+      "createdAt": "2026-12-26T05:00:00Z",
+      "updatedAt": "2026-12-26T05:20:00Z"
+    }
+  ],
+  "pivots": [
+    {
+      "id": "demo-pivot-product-month",
+      "name": "产品 × 月份保费",
+      "queryId": "demo-q0",
+      "rows": [
+        "product_line"
+      ],
+      "columns": [
+        "month"
+      ],
+      "values": [
+        {
+          "field": "premium_m",
+          "agg": "sum"
+        }
+      ],
+      "filters": [],
+      "numberFormat": "compact",
+      "showHeatmap": true,
+      "showRowTotals": true,
+      "showColumnTotals": true,
+      "heatmapPalette": "blue",
+      "heatmapStrength": 55,
+      "heatmapReverse": false,
+      "showTotals": true,
+      "sort": {
+        "by": "row",
+        "index": 0,
+        "dir": "asc"
+      },
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-pivot-loss",
+      "name": "区域 × 渠道赔付率",
+      "queryId": "demo-q0",
+      "rows": [
+        "region"
+      ],
+      "columns": [
+        "channel"
+      ],
+      "values": [
+        {
+          "field": "loss_ratio",
+          "agg": "avg"
+        }
+      ],
+      "filters": [],
+      "numberFormat": "percent",
+      "showHeatmap": true,
+      "showTotals": true,
+      "sort": {
+        "by": "row",
+        "index": 0,
+        "dir": "asc"
+      },
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-pivot-channel",
+      "name": "各渠道新单与续期保费",
+      "queryId": "demo-q0",
+      "rows": [
+        "channel"
+      ],
+      "values": [
+        {
+          "field": "new_premium_m",
+          "agg": "sum"
+        },
+        {
+          "field": "renewal_premium_m",
+          "agg": "sum"
+        }
+      ],
+      "filters": [],
+      "numberFormat": "compact",
+      "showHeatmap": false,
+      "showTotals": true,
+      "sort": {
+        "by": "row",
+        "index": 0,
+        "dir": "asc"
+      },
+      "createdAt": "2026-12-25T17:04:25Z"
+    }
+  ],
+  "charts": [
+    {
+      "id": "demo-chart-trend",
+      "name": "月度保费趋势",
+      "type": "line",
+      "pivotId": "",
+      "queryId": "demo-q1",
+      "measure": "",
+      "x": "month",
+      "value": "premium_m",
+      "agg": "sum",
+      "series": "",
+      "title": "月度保费趋势",
+      "showLegend": false,
+      "showLabels": false,
+      "stacked": false,
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-chart-mix",
+      "name": "产品保费结构",
+      "type": "donut",
+      "pivotId": "",
+      "queryId": "demo-q2",
+      "measure": "",
+      "x": "product_line",
+      "value": "premium_m",
+      "agg": "sum",
+      "series": "",
+      "title": "产品保费结构",
+      "showLegend": true,
+      "showLabels": true,
+      "stacked": false,
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-chart-loss",
+      "name": "各区域赔付率",
+      "type": "bar",
+      "pivotId": "",
+      "queryId": "demo-q3",
+      "measure": "",
+      "x": "region",
+      "value": "loss_ratio_pct",
+      "agg": "avg",
+      "series": "",
+      "title": "各区域赔付率",
+      "showLegend": false,
+      "showLabels": true,
+      "stacked": false,
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-chart-target",
+      "name": "各产品目标达成率",
+      "type": "bar",
+      "pivotId": "",
+      "queryId": "demo-q5",
+      "measure": "",
+      "x": "product_line",
+      "value": "attainment_pct",
+      "agg": "avg",
+      "series": "",
+      "title": "各产品目标达成率",
+      "showLegend": false,
+      "showLabels": true,
+      "stacked": false,
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-chart-channel",
+      "name": "各渠道保费",
+      "type": "area",
+      "pivotId": "",
+      "queryId": "demo-q6",
+      "measure": "",
+      "x": "channel",
+      "value": "premium_m",
+      "agg": "sum",
+      "series": "",
+      "title": "各渠道保费",
+      "showLegend": false,
+      "showLabels": false,
+      "stacked": true,
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-chart-waterfall",
+      "name": "目标达成缺口桥",
+      "type": "waterfall",
+      "pivotId": "",
+      "queryId": "demo-q-waterfall",
+      "measure": "",
+      "x": "step",
+      "value": "delta_m",
+      "agg": "sum",
+      "series": "",
+      "title": "2025 年目标达成缺口桥（¥M）",
+      "showLegend": true,
+      "showLabels": true,
+      "stacked": false,
+      "createdAt": "2026-12-26T05:00:00Z",
+      "updatedAt": "2026-12-26T05:20:00Z",
+      "waterfallBase": true
+    }
+  ],
+  "dashboards": [
+    {
+      "id": "demo-dashboard",
+      "name": "2025 年保险销售经营分析",
+      "description": "面向月度保费、盈利、续保与目标达成的经营驾驶舱。",
+      "widgets": [
+        {
+          "id": "demo-w-premium",
+          "type": "kpi",
+          "title": "累计保费（百万元）",
+          "queryId": "demo-q1",
+          "kpi": {
+            "field": "premium_m",
+            "agg": "sum",
+            "label": "累计保费（百万元）",
+            "caption": "2025 全年 · 12 个月"
+          },
+          "layout": {
+            "x": 0,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          }
+        },
+        {
+          "id": "demo-w-loss",
+          "type": "kpi",
+          "title": "赔付率",
+          "queryId": "demo-q2",
+          "kpi": {
+            "field": "loss_ratio_pct",
+            "agg": "avg",
+            "label": "赔付率",
+            "caption": "组合平均"
+          },
+          "layout": {
+            "x": 3,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          }
+        },
+        {
+          "id": "demo-w-target",
+          "type": "kpi",
+          "title": "目标达成率",
+          "queryId": "demo-q5",
+          "kpi": {
+            "field": "attainment_pct",
+            "agg": "avg",
+            "label": "目标达成率",
+            "caption": "对比年度计划"
+          },
+          "layout": {
+            "x": 6,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          }
+        },
+        {
+          "id": "demo-w-customers",
+          "type": "kpi",
+          "title": "新客户数",
+          "queryId": "demo-q6",
+          "kpi": {
+            "field": "new_customers",
+            "agg": "sum",
+            "label": "新客户数",
+            "caption": "全渠道获客"
+          },
+          "layout": {
+            "x": 9,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          }
+        },
+        {
+          "id": "demo-w-waterfall",
+          "type": "chart",
+          "title": "目标达成缺口桥",
+          "refId": "demo-chart-waterfall",
+          "layout": {
+            "x": 0,
+            "y": 2,
+            "w": 12,
+            "h": 5
+          }
+        },
+        {
+          "id": "demo-w-trend",
+          "type": "chart",
+          "title": "月度保费趋势",
+          "refId": "demo-chart-trend",
+          "layout": {
+            "x": 0,
+            "y": 7,
+            "w": 6,
+            "h": 5
+          }
+        },
+        {
+          "id": "demo-w-mix",
+          "type": "chart",
+          "title": "产品保费结构",
+          "refId": "demo-chart-mix",
+          "layout": {
+            "x": 6,
+            "y": 7,
+            "w": 6,
+            "h": 5
+          }
+        },
+        {
+          "id": "demo-w-pivot",
+          "type": "pivot",
+          "title": "产品 × 月份保费",
+          "refId": "demo-pivot-product-month",
+          "layout": {
+            "x": 0,
+            "y": 12,
+            "w": 12,
+            "h": 6
+          }
+        },
+        {
+          "id": "demo-w-note",
+          "type": "text",
+          "title": "管理摘要",
+          "text": "全年保费达到 **¥1357.9M**，同比增长 **+13.1%**，完成年度目标的 **99.2%**。赔付率为 **34.7%**，续保率为 **90.6%**。**年金险** 保费贡献最高；**健康险** 的赔付率最高。",
+          "layout": {
+            "x": 0,
+            "y": 18,
+            "w": 12,
+            "h": 2
+          }
+        },
+        {
+          "id": "demo-w-loss-chart",
+          "type": "chart",
+          "title": "各区域赔付率",
+          "refId": "demo-chart-loss",
+          "layout": {
+            "x": 0,
+            "y": 20,
+            "w": 4,
+            "h": 5
+          }
+        },
+        {
+          "id": "demo-w-target-chart",
+          "type": "chart",
+          "title": "各产品目标达成率",
+          "refId": "demo-chart-target",
+          "layout": {
+            "x": 4,
+            "y": 20,
+            "w": 4,
+            "h": 5
+          }
+        },
+        {
+          "id": "demo-w-loss-pivot",
+          "type": "pivot",
+          "title": "区域 × 渠道赔付率",
+          "refId": "demo-pivot-loss",
+          "layout": {
+            "x": 8,
+            "y": 20,
+            "w": 4,
+            "h": 5
+          }
+        }
+      ],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-26T05:00:00Z"
+    }
+  ],
+  "analyses": [
+    {
+      "id": "demo-analysis",
+      "name": "2025 年保险销售与盈利分析",
+      "goal": "解释 2025 年保费增长、产品结构、赔付与续保情况，并给出下一季度的经营重点。",
+      "subtitle": "面向月度保费、盈利、续保与目标达成的经营驾驶舱。",
+      "queryId": "demo-q0",
+      "sourceId": "demo-src",
+      "templateId": "",
+      "model": "deepseek",
+      "sections": [
+        {
+          "title": "执行摘要",
+          "prompt": "总结核心结果，以及对管理层最重要的含义。",
+          "content": "**2025 年概览：** 保费达到 **¥1357.9M**，同比增长 **+13.1%**，完成年度目标的 **99.2%**。赔付率为 **34.7%** [1]，续保率为 **90.6%** [3]。**年金险** 是最大产品线；**健康险** 需要做赔付复盘 [2]。"
+        },
+        {
+          "title": "保费与增长",
+          "prompt": "量化全年保费增长，并指出最强和最弱的月份。",
+          "content": "- 2025-01 是保费最高的月份，达到 **¥145.0M**；2025-02 最低，为 **¥77.2M**。\n- 一季度与四季度贡献了年末冲刺；二月的回落与春节假期一致。\n- 增长主要由 数字渠道 驱动，其保费占比最高 [4]。"
+        },
+        {
+          "title": "产品盈利",
+          "prompt": "按保费、赔付率和成本率对比各产品。",
+          "content": "- **年金险** 保费贡献最高；**健康险** 赔付率最高，为 **61.6%** [2]。\n- 健康险与重疾险的赔付结构较高；年金险和投连险盈利性更好，但对市场更敏感。\n- 佣金与费用率在代理人和银保渠道最高 [4]。"
+        },
+        {
+          "title": "区域与渠道表现",
+          "prompt": "对区域和渠道排序，并识别集中度。",
+          "content": "- **华东** 是最大区域；**数字渠道** 是最大渠道 [4]。\n- 区域表现与人口和代理人密度相关；西南地区渗透率较低但增长潜力较大 [4]。\n- 数字渠道的新客户获取效率最高，代理人和银保渠道贡献的保费最大。"
+        },
+        {
+          "title": "赔付与流失风险",
+          "prompt": "揭示赔付、流失和集中度风险。",
+          "content": "- 组合赔付率为 **34.7%**；风险最高的产品是 **健康险**。健康险和重疾险对赔付通胀更敏感 [2]。\n- 续保率为 **90.6%**；续保观察清单列出了低于组合平均的产品和区域 [3]。\n- 保费集中度较高：最大产品和最大区域合计占比较高。"
+        },
+        {
+          "title": "行动建议",
+          "prompt": "给出三到五条按优先级排序、可衡量影响的具体行动。",
+          "content": "1. **对 健康险 重新定价或核保** — 目标赔付率下降 2–3 个百分点；按月监控 [2]。\n2. **在财富渠道增长年金险和投连险** — 利润率最高且目标缺口最大 [5]。\n3. **在续保率最低的区域启动续保活动** — 目标提升 1–2 个百分点 [3]。\n4. **将数字渠道获客转向健康险和意外险组合** — 降低获客成本，提升新客户数。\n5. **复盘代理人和银保渠道成本率** — 在当前保费规模下，1 个百分点的佣金效率约等于 ¥13.6M [4]。"
+        }
+      ],
+      "attachments": [
+        {
+          "type": "chart",
+          "id": "demo-chart-trend"
+        },
+        {
+          "type": "chart",
+          "id": "demo-chart-waterfall"
+        },
+        {
+          "type": "chart",
+          "id": "demo-chart-mix"
+        }
+      ],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-26T05:00:00Z",
+      "citations": [
+        {
+          "id": "demo-cite-1",
+          "number": 1,
+          "chunkId": "demo-kdoc-metrics:0",
+          "documentId": "demo-kdoc-metrics",
+          "title": "指标口径与计算说明",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 经营分析手册",
+          "heading": "指标口径与计算说明",
+          "snippet": "本手册用于统一「2025 年保险销售经营分析」演示工作区中核心指标的解释口径。演示数据为模拟数据，不能用于真实经营决策。",
+          "content": "本手册用于统一「2025 年保险销售经营分析」演示工作区中核心指标的解释口径。演示数据为模拟数据，不能用于真实经营决策。",
+          "query": "指标口径",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-2",
+          "number": 2,
+          "chunkId": "demo-kdoc-health:0",
+          "documentId": "demo-kdoc-health",
+          "title": "健康险赔付风险复盘指引",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 核保理赔复盘",
+          "heading": "健康险赔付风险复盘指引",
+          "snippet": "健康险的经营质量需要同时观察赔付率、续保率和产品结构。若健康险赔付率明显高于整体组合，应将其列为优先复盘对象，而不是简单压缩销售。",
+          "content": "健康险的经营质量需要同时观察赔付率、续保率和产品结构。若健康险赔付率明显高于整体组合，应将其列为优先复盘对象，而不是简单压缩销售。",
+          "query": "健康险赔付率 复盘",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-3",
+          "number": 3,
+          "chunkId": "demo-kdoc-metrics:3",
+          "documentId": "demo-kdoc-metrics",
+          "title": "指标口径与计算说明",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 经营分析手册",
+          "heading": "续保率与目标达成率",
+          "snippet": "续保率 retention_pct 反映期初有效保单在观察期后的留存情况，演示中采用客户与渠道层面的平均续保百分比。目标达成率 attainment_pct = 实际保费 ÷ 年度目标 × 100%。观察达成率时，应同时看保费规模、目标缺口和赔付率，避免以高保费掩盖低质量增长。",
+          "content": "续保率 retention_pct 反映期初有效保单在观察期后的留存情况，演示中采用客户与渠道层面的平均续保百分比。目标达成率 attainment_pct = 实际保费 ÷ 年度目标 × 100%。观察达成率时，应同时看保费规模、目标缺口和赔付率，避免以高保费掩盖低质量增长。",
+          "query": "续保率 目标达成率",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-4",
+          "number": 4,
+          "chunkId": "demo-kdoc-channel:0",
+          "documentId": "demo-kdoc-channel",
+          "title": "区域与渠道费用效率看板",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 渠道经营手册",
+          "heading": "区域与渠道费用效率看板",
+          "snippet": "同一产品在不同区域和渠道的保费、赔付率与费用率可能明显不同。经营复盘应按「规模、质量、效率」三维度判断渠道贡献，而不是只看保费排行。",
+          "content": "同一产品在不同区域和渠道的保费、赔付率与费用率可能明显不同。经营复盘应按「规模、质量、效率」三维度判断渠道贡献，而不是只看保费排行。",
+          "query": "区域 渠道 费用效率",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-5",
+          "number": 5,
+          "chunkId": "demo-kdoc-target:0",
+          "documentId": "demo-kdoc-target",
+          "title": "目标缺口桥与经营差距解读",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 目标管理手册",
+          "heading": "目标缺口桥与经营差距解读",
+          "snippet": "目标缺口桥把年度目标与实际保费之间的差异拆分为产品线贡献。阅读方式是先看年度目标，再逐项观察各产品线相对其目标贡献的偏差，最后核对实际完成金额。",
+          "content": "目标缺口桥把年度目标与实际保费之间的差异拆分为产品线贡献。阅读方式是先看年度目标，再逐项观察各产品线相对其目标贡献的偏差，最后核对实际完成金额。",
+          "query": "目标缺口桥 产品线",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "analysesTemplates": [],
+  "automations": [
+    {
+      "id": "demo-automation",
+      "name": "月度经营分析包",
+      "description": "刷新演示查询、透视表和图表，把仪表板 JSON 与分析 Markdown 写入工作区 exports 目录，并记录一条通知日志（不会向任何人发送消息）。",
+      "trigger": {
+        "type": "monthly",
+        "day": 1,
+        "time": "08:00"
+      },
+      "steps": [
+        {
+          "type": "refresh_source",
+          "assetId": "demo-q0"
+        },
+        {
+          "type": "refresh_pivot",
+          "assetId": "demo-pivot-product-month"
+        },
+        {
+          "type": "refresh_chart",
+          "assetId": "demo-chart-trend"
+        },
+        {
+          "type": "export_dashboard",
+          "assetId": "demo-dashboard",
+          "format": "json"
+        },
+        {
+          "type": "export_analysis",
+          "assetId": "demo-analysis",
+          "format": "md"
+        },
+        {
+          "type": "notify"
+        }
+      ],
+      "enabled": false,
+      "lastRun": {
+        "at": "2025-12-01T08:00:00Z",
+        "status": "ok",
+        "message": "已刷新 1 个查询、1 个透视表和 1 个图表 · 已导出仪表板 JSON 和分析 Markdown · 已写入通知日志（未对外发送）。"
+      },
+      "nextRun": null,
+      "logs": [
+        {
+          "at": "2025-12-01T08:00:00Z",
+          "status": "ok",
+          "message": "已刷新 1 个查询、1 个透视表和 1 个图表 · 已导出仪表板 JSON 和分析 Markdown · 已写入通知日志（未对外发送）。"
+        },
+        {
+          "at": "2025-11-01T08:00:00Z",
+          "status": "ok",
+          "message": "2025 年月度结账分析包已就绪，请审阅。"
+        }
+      ],
+      "createdAt": "2026-12-25T17:04:25Z"
+    }
+  ],
+  "settings": {
+    "activeTab": "data",
+    "aiOpen": false,
+    "aiModel": "deepseek",
+    "sidebarWidth": 258,
+    "numberFormat": "auto",
+    "activeSourceId": "demo-src",
+    "activeQueryId": "demo-q1",
+    "activePivotId": "demo-pivot-product-month",
+    "activeChartId": "demo-chart-waterfall",
+    "activeDashboardId": "demo-dashboard",
+    "activeAnalysisId": "demo-analysis",
+    "activeAutomationId": "demo-automation"
+  },
+  "ui": {
+    "demo": true,
+    "lang": "zh"
+  }
+}

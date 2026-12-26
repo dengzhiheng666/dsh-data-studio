@@ -1,0 +1,5 @@
+- insert:
+    - id: dsh-data-studio
+      name: dsh-data-studio
+      config:
+        enabled: true

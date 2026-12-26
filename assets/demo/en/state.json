@@ -1,0 +1,709 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-25T17:04:25Z",
+  "sources": [
+    {
+      "id": "demo-src",
+      "name": "Insurance sales 2025 (demo)",
+      "kind": "sqlite",
+      "path": "{{DEMO_DB}}/insurance_sales_2025_en.db",
+      "dialect": "SQLite",
+      "status": "connected",
+      "tableCount": 2,
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-customer",
+      "name": "Customer 360 (demo)",
+      "kind": "sqlite",
+      "path": "{{DEMO_DB}}/customer_360_en.db",
+      "dialect": "SQLite",
+      "status": "connected",
+      "tableCount": 4,
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-distribution",
+      "name": "Distribution master (demo)",
+      "kind": "sqlite",
+      "path": "{{DEMO_DB}}/distribution_master_en.db",
+      "dialect": "SQLite",
+      "status": "connected",
+      "tableCount": 4,
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-service",
+      "name": "Service operations (demo)",
+      "kind": "sqlite",
+      "path": "{{DEMO_DB}}/service_operations_en.db",
+      "dialect": "SQLite",
+      "status": "connected",
+      "tableCount": 2,
+      "createdAt": "2026-12-25T17:04:25Z"
+    }
+  ],
+  "queries": [
+    {
+      "id": "demo-q0",
+      "name": "01 · Sales detail",
+      "sourceId": "demo-src",
+      "sql": "SELECT * FROM insurance_sales ORDER BY month_num, product_line, region, channel",
+      "history": [],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-q1",
+      "name": "02 · Monthly performance",
+      "sourceId": "demo-src",
+      "sql": "SELECT month,\n       ROUND(SUM(premium_m), 1) AS premium_m,\n       ROUND(SUM(claims_m), 1) AS claims_m,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(SUM(total_premium) * 100.0 / SUM(target_premium), 1) AS target_attainment_pct,\n       ROUND((SUM(total_premium) - SUM(prior_year_premium)) * 100.0 / SUM(prior_year_premium), 1) AS yoy_growth_pct,\n       SUM(policies_new + policies_renewal) AS policies\nFROM insurance_sales GROUP BY month ORDER BY month",
+      "history": [],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-q2",
+      "name": "03 · Product profitability",
+      "sourceId": "demo-src",
+      "sql": "SELECT product_line,\n       ROUND(SUM(premium_m), 1) AS premium_m,\n       ROUND(SUM(claims_m), 1) AS claims_m,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(SUM(commission) * 100.0 / SUM(total_premium), 1) AS commission_ratio_pct,\n       ROUND(SUM(expenses) * 100.0 / SUM(total_premium), 1) AS expense_ratio_pct,\n       ROUND(AVG(retention_pct), 1) AS retention_pct,\n       SUM(lapsed_policies) AS lapsed_policies\nFROM insurance_sales GROUP BY product_line ORDER BY premium_m DESC",
+      "history": [],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-q3",
+      "name": "04 · Region & channel",
+      "sourceId": "demo-src",
+      "sql": "SELECT region, channel,\n       ROUND(SUM(premium_m), 1) AS premium_m,\n       SUM(policies_new) AS new_policies,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(AVG(retention_pct), 1) AS retention_pct\nFROM insurance_sales GROUP BY region, channel ORDER BY premium_m DESC",
+      "history": [],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-q4",
+      "name": "05 · Retention watchlist",
+      "sourceId": "demo-src",
+      "sql": "SELECT product_line, region,\n       SUM(lapsed_policies) AS lapsed_policies,\n       ROUND(AVG(retention_pct), 1) AS retention_pct,\n       ROUND(SUM(renewal_premium_m), 1) AS renewal_premium_m,\n       ROUND(SUM(renewal_premium) * 100.0 / SUM(total_premium), 1) AS renewal_share_pct\nFROM insurance_sales GROUP BY product_line, region\nORDER BY retention_pct ASC, lapsed_policies DESC LIMIT 20",
+      "history": [],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-q5",
+      "name": "06 · Target gap",
+      "sourceId": "demo-src",
+      "sql": "SELECT s.product_line, t.owner,\n       ROUND(t.annual_target / 1000000.0, 1) AS annual_target_m,\n       ROUND(SUM(s.total_premium) / 1000000.0, 1) AS premium_m,\n       ROUND(SUM(s.total_premium) * 100.0 / t.annual_target, 1) AS attainment_pct,\n       ROUND((SUM(s.total_premium) - t.annual_target) / 1000000.0, 1) AS gap_m\nFROM insurance_sales s JOIN product_targets t ON t.product_line = s.product_line\nGROUP BY s.product_line, t.owner, t.annual_target ORDER BY attainment_pct ASC",
+      "history": [],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-q6",
+      "name": "07 · Channel efficiency",
+      "sourceId": "demo-src",
+      "sql": "SELECT channel,\n       ROUND(SUM(premium_m), 1) AS premium_m,\n       SUM(new_customers) AS new_customers,\n       SUM(policies_new + policies_renewal) AS policies,\n       ROUND(SUM(commission + expenses) * 100.0 / SUM(total_premium), 1) AS cost_ratio_pct,\n       ROUND(SUM(total_premium) / SUM(policies_new + policies_renewal), 0) AS avg_premium\nFROM insurance_sales GROUP BY channel ORDER BY premium_m DESC",
+      "history": [],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-q-waterfall",
+      "name": "08 · Target gap bridge",
+      "sourceId": "demo-src",
+      "sql": "WITH bridge AS (\n  SELECT '2025 annual target' AS step, SUM(target_m) AS delta_m, 0 AS grp\n  FROM insurance_sales\n  UNION ALL\n  SELECT product_line AS step, SUM(premium_m) - SUM(target_m) AS delta_m, 1 AS grp\n  FROM insurance_sales GROUP BY product_line\n  UNION ALL\n  SELECT 'Total 2025 actual' AS step, 0 AS delta_m, 2 AS grp\n)\nSELECT step, delta_m FROM bridge ORDER BY grp, CASE WHEN grp = 1 THEN delta_m END ASC",
+      "history": [],
+      "createdAt": "2026-12-26T05:00:00Z",
+      "updatedAt": "2026-12-26T05:20:00Z"
+    }
+  ],
+  "pivots": [
+    {
+      "id": "demo-pivot-product-month",
+      "name": "Premium by product × month",
+      "queryId": "demo-q0",
+      "rows": [
+        "product_line"
+      ],
+      "columns": [
+        "month"
+      ],
+      "values": [
+        {
+          "field": "premium_m",
+          "agg": "sum"
+        }
+      ],
+      "filters": [],
+      "numberFormat": "compact",
+      "showHeatmap": true,
+      "showRowTotals": true,
+      "showColumnTotals": true,
+      "heatmapPalette": "blue",
+      "heatmapStrength": 55,
+      "heatmapReverse": false,
+      "showTotals": true,
+      "sort": {
+        "by": "row",
+        "index": 0,
+        "dir": "asc"
+      },
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-pivot-loss",
+      "name": "Loss ratio by region × channel",
+      "queryId": "demo-q0",
+      "rows": [
+        "region"
+      ],
+      "columns": [
+        "channel"
+      ],
+      "values": [
+        {
+          "field": "loss_ratio",
+          "agg": "avg"
+        }
+      ],
+      "filters": [],
+      "numberFormat": "percent",
+      "showHeatmap": true,
+      "showTotals": true,
+      "sort": {
+        "by": "row",
+        "index": 0,
+        "dir": "asc"
+      },
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-pivot-channel",
+      "name": "New vs renewal premium by channel",
+      "queryId": "demo-q0",
+      "rows": [
+        "channel"
+      ],
+      "values": [
+        {
+          "field": "new_premium_m",
+          "agg": "sum"
+        },
+        {
+          "field": "renewal_premium_m",
+          "agg": "sum"
+        }
+      ],
+      "filters": [],
+      "numberFormat": "compact",
+      "showHeatmap": false,
+      "showTotals": true,
+      "sort": {
+        "by": "row",
+        "index": 0,
+        "dir": "asc"
+      },
+      "createdAt": "2026-12-25T17:04:25Z"
+    }
+  ],
+  "charts": [
+    {
+      "id": "demo-chart-trend",
+      "name": "Monthly premium trend",
+      "type": "line",
+      "pivotId": "",
+      "queryId": "demo-q1",
+      "measure": "",
+      "x": "month",
+      "value": "premium_m",
+      "agg": "sum",
+      "series": "",
+      "title": "Monthly premium trend",
+      "showLegend": false,
+      "showLabels": false,
+      "stacked": false,
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-chart-mix",
+      "name": "Premium mix by product",
+      "type": "donut",
+      "pivotId": "",
+      "queryId": "demo-q2",
+      "measure": "",
+      "x": "product_line",
+      "value": "premium_m",
+      "agg": "sum",
+      "series": "",
+      "title": "Premium mix by product",
+      "showLegend": true,
+      "showLabels": true,
+      "stacked": false,
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-chart-loss",
+      "name": "Loss ratio by region",
+      "type": "bar",
+      "pivotId": "",
+      "queryId": "demo-q3",
+      "measure": "",
+      "x": "region",
+      "value": "loss_ratio_pct",
+      "agg": "avg",
+      "series": "",
+      "title": "Loss ratio by region",
+      "showLegend": false,
+      "showLabels": true,
+      "stacked": false,
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-chart-target",
+      "name": "Target attainment by product",
+      "type": "bar",
+      "pivotId": "",
+      "queryId": "demo-q5",
+      "measure": "",
+      "x": "product_line",
+      "value": "attainment_pct",
+      "agg": "avg",
+      "series": "",
+      "title": "Target attainment by product",
+      "showLegend": false,
+      "showLabels": true,
+      "stacked": false,
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-chart-channel",
+      "name": "Premium by channel",
+      "type": "area",
+      "pivotId": "",
+      "queryId": "demo-q6",
+      "measure": "",
+      "x": "channel",
+      "value": "premium_m",
+      "agg": "sum",
+      "series": "",
+      "title": "Premium by channel",
+      "showLegend": false,
+      "showLabels": false,
+      "stacked": true,
+      "createdAt": "2026-12-25T17:04:25Z"
+    },
+    {
+      "id": "demo-chart-waterfall",
+      "name": "Target attainment gap bridge",
+      "type": "waterfall",
+      "pivotId": "",
+      "queryId": "demo-q-waterfall",
+      "measure": "",
+      "x": "step",
+      "value": "delta_m",
+      "agg": "sum",
+      "series": "",
+      "title": "2025 target attainment gap bridge (¥M)",
+      "showLegend": true,
+      "showLabels": true,
+      "stacked": false,
+      "createdAt": "2026-12-26T05:00:00Z",
+      "updatedAt": "2026-12-26T05:20:00Z",
+      "waterfallBase": true
+    }
+  ],
+  "dashboards": [
+    {
+      "id": "demo-dashboard",
+      "name": "2025 Insurance Sales Review",
+      "description": "Executive cockpit for monthly premium, profitability, retention and target attainment.",
+      "widgets": [
+        {
+          "id": "demo-w-premium",
+          "type": "kpi",
+          "title": "YTD premium (¥M)",
+          "queryId": "demo-q1",
+          "kpi": {
+            "field": "premium_m",
+            "agg": "sum",
+            "label": "YTD premium (¥M)",
+            "caption": "FY2025 · 12 months"
+          },
+          "layout": {
+            "x": 0,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          }
+        },
+        {
+          "id": "demo-w-loss",
+          "type": "kpi",
+          "title": "Loss ratio",
+          "queryId": "demo-q2",
+          "kpi": {
+            "field": "loss_ratio_pct",
+            "agg": "avg",
+            "label": "Loss ratio",
+            "caption": "Group average"
+          },
+          "layout": {
+            "x": 3,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          }
+        },
+        {
+          "id": "demo-w-target",
+          "type": "kpi",
+          "title": "Target attainment",
+          "queryId": "demo-q5",
+          "kpi": {
+            "field": "attainment_pct",
+            "agg": "avg",
+            "label": "Target attainment",
+            "caption": "Versus annual plan"
+          },
+          "layout": {
+            "x": 6,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          }
+        },
+        {
+          "id": "demo-w-customers",
+          "type": "kpi",
+          "title": "New customers",
+          "queryId": "demo-q6",
+          "kpi": {
+            "field": "new_customers",
+            "agg": "sum",
+            "label": "New customers",
+            "caption": "Acquisition across channels"
+          },
+          "layout": {
+            "x": 9,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          }
+        },
+        {
+          "id": "demo-w-waterfall",
+          "type": "chart",
+          "title": "Target attainment gap bridge",
+          "refId": "demo-chart-waterfall",
+          "layout": {
+            "x": 0,
+            "y": 2,
+            "w": 12,
+            "h": 5
+          }
+        },
+        {
+          "id": "demo-w-trend",
+          "type": "chart",
+          "title": "Monthly premium trend",
+          "refId": "demo-chart-trend",
+          "layout": {
+            "x": 0,
+            "y": 7,
+            "w": 6,
+            "h": 5
+          }
+        },
+        {
+          "id": "demo-w-mix",
+          "type": "chart",
+          "title": "Premium mix by product",
+          "refId": "demo-chart-mix",
+          "layout": {
+            "x": 6,
+            "y": 7,
+            "w": 6,
+            "h": 5
+          }
+        },
+        {
+          "id": "demo-w-pivot",
+          "type": "pivot",
+          "title": "Premium by product × month",
+          "refId": "demo-pivot-product-month",
+          "layout": {
+            "x": 0,
+            "y": 12,
+            "w": 12,
+            "h": 6
+          }
+        },
+        {
+          "id": "demo-w-note",
+          "type": "text",
+          "title": "Executive summary",
+          "text": "Premium reached **¥1357.9M**, +13.1% year over year, at **99.2%** of the annual target. The loss ratio is **34.7%** and retention is **90.6%**. **Annuity** leads premium; **Health** carries the highest loss ratio.",
+          "layout": {
+            "x": 0,
+            "y": 18,
+            "w": 12,
+            "h": 2
+          }
+        },
+        {
+          "id": "demo-w-loss-chart",
+          "type": "chart",
+          "title": "Loss ratio by region",
+          "refId": "demo-chart-loss",
+          "layout": {
+            "x": 0,
+            "y": 20,
+            "w": 4,
+            "h": 5
+          }
+        },
+        {
+          "id": "demo-w-target-chart",
+          "type": "chart",
+          "title": "Target attainment by product",
+          "refId": "demo-chart-target",
+          "layout": {
+            "x": 4,
+            "y": 20,
+            "w": 4,
+            "h": 5
+          }
+        },
+        {
+          "id": "demo-w-loss-pivot",
+          "type": "pivot",
+          "title": "Loss ratio by region × channel",
+          "refId": "demo-pivot-loss",
+          "layout": {
+            "x": 8,
+            "y": 20,
+            "w": 4,
+            "h": 5
+          }
+        }
+      ],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-26T05:00:00Z"
+    }
+  ],
+  "analyses": [
+    {
+      "id": "demo-analysis",
+      "name": "2025 Insurance Sales & Profitability Review",
+      "goal": "Explain 2025 premium growth, product mix, claims and retention, then recommend where to focus next quarter.",
+      "subtitle": "Executive cockpit for monthly premium, profitability, retention and target attainment.",
+      "queryId": "demo-q0",
+      "sourceId": "demo-src",
+      "templateId": "",
+      "model": "deepseek",
+      "sections": [
+        {
+          "title": "Executive summary",
+          "prompt": "Summarize the headline result and the most important implication for leadership.",
+          "content": "**2025 headline:** premium reached **¥1357.9M**, +13.1% year over year, at **99.2%** of target. The loss ratio was **34.7%** [1] and retention **90.6%** [3]. **Annuity** is the largest line; **Health** needs a claims review [2]."
+        },
+        {
+          "title": "Premium and growth",
+          "prompt": "Quantify premium growth over the year and identify the strongest and weakest months.",
+          "content": "- 2025-01 was the strongest month at **¥145.0M**; 2025-02 was the weakest at **¥77.2M**.\n- Q1 and Q4 carried the year-end push; the February dip is consistent with the Chinese New Year break.\n- Growth was driven by Digital, which contributed the largest share of premium [4]."
+        },
+        {
+          "title": "Product profitability",
+          "prompt": "Compare products by premium, loss ratio and cost ratios.",
+          "content": "- **Annuity** leads premium; **Health** has the highest loss ratio at **61.6%** [2].\n- Health and critical-illness products carry structurally higher claims; annuity and investment-linked products are more profitable but more sensitive to market conditions.\n- Commission and expense ratios are highest in agency and bancassurance [4]."
+        },
+        {
+          "title": "Regional and channel performance",
+          "prompt": "Rank regions and channels and identify concentration.",
+          "content": "- **East** is the largest region; **Digital** is the largest channel [4].\n- Regional performance follows population and agency density; the southwest is under-penetrated but growing [4].\n- Digital has the highest new-customer count per policy, while agency and bancassurance carry the largest premium."
+        },
+        {
+          "title": "Claims and lapse risk",
+          "prompt": "Surface claims, lapse and concentration risks.",
+          "content": "- The group loss ratio is **34.7%**; the highest-risk product is **Health**. Claims inflation would hit margin faster in health and critical illness [2].\n- Retention is **90.6%**; the renewal watchlist highlights products and regions below the group average [3].\n- Premium concentration is meaningful: the top product and top region together account for a large share of the book."
+        },
+        {
+          "title": "Recommendations",
+          "prompt": "Give three to five specific, prioritized actions with expected impact.",
+          "content": "1. **Reprice or re-underwrite Health** — target loss ratio −2 to −3 pts; monitor monthly [2].\n2. **Grow annuity and investment-linked** in the wealth channel — highest margin and target headroom [5].\n3. **Launch a renewal campaign** in the lowest-retention region — recover 1–2 pts of retention [3].\n4. **Shift digital acquisition** toward health and accident bundles — lower acquisition cost, higher new-customer count.\n5. **Review agency and bancassurance cost ratios** — 1 pt of commission efficiency is worth ~¥13.6M at current premium [4]."
+        }
+      ],
+      "attachments": [
+        {
+          "type": "chart",
+          "id": "demo-chart-trend"
+        },
+        {
+          "type": "chart",
+          "id": "demo-chart-waterfall"
+        },
+        {
+          "type": "chart",
+          "id": "demo-chart-mix"
+        }
+      ],
+      "createdAt": "2026-12-25T17:04:25Z",
+      "updatedAt": "2026-12-26T05:00:00Z",
+      "citations": [
+        {
+          "id": "demo-cite-1",
+          "number": 1,
+          "chunkId": "demo-kdoc-metrics:0",
+          "documentId": "demo-kdoc-metrics",
+          "title": "Metric definitions and calculation notes",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Finance & KPI handbook",
+          "heading": "Metric definitions and calculation notes",
+          "snippet": "This handbook aligns how the simulated 2025 insurance demo metrics are read.",
+          "content": "This handbook aligns how the simulated 2025 insurance demo metrics are read.",
+          "query": "metric definitions",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-2",
+          "number": 2,
+          "chunkId": "demo-kdoc-health:0",
+          "documentId": "demo-kdoc-health",
+          "title": "Health insurance loss-ratio review guide",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Claims review",
+          "heading": "Health insurance loss-ratio review guide",
+          "snippet": "If the health line runs above the portfolio loss ratio, investigate it first by line, region, channel and month.",
+          "content": "If the health line runs above the portfolio loss ratio, investigate it first by line, region, channel and month.",
+          "query": "health loss ratio review",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-3",
+          "number": 3,
+          "chunkId": "demo-kdoc-metrics:3",
+          "documentId": "demo-kdoc-metrics",
+          "title": "Metric definitions and calculation notes",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Finance & KPI handbook",
+          "heading": "Retention and target attainment",
+          "snippet": "…sures customer or policy retention over the observation period. attainment_pct = actual premium / annual target. Always read attainment with premium scale, target gap and loss ratio so that growth quality is not hidden. The knowl…",
+          "content": "retention_pct measures customer or policy retention over the observation period. attainment_pct = actual premium / annual target. Always read attainment with premium scale, target gap and loss ratio so that growth quality is not hidden.\n\nThe knowledge base is a simulated explanation aid; it does not replace official accounting, actuarial or regulatory guidance.",
+          "query": "retention target attainment",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-4",
+          "number": 4,
+          "chunkId": "demo-kdoc-channel:0",
+          "documentId": "demo-kdoc-channel",
+          "title": "Regional and channel efficiency dashboard",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Channel operations",
+          "heading": "Regional and channel efficiency dashboard",
+          "snippet": "Premium, loss ratio and expense ratio differ across regions and channels. A channel review should consider scale, quality and efficiency together.",
+          "content": "Premium, loss ratio and expense ratio differ across regions and channels. A channel review should consider scale, quality and efficiency together.",
+          "query": "regional channel efficiency",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-5",
+          "number": 5,
+          "chunkId": "demo-kdoc-target:0",
+          "documentId": "demo-kdoc-target",
+          "title": "Target gap bridge and performance gap guide",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Target management",
+          "heading": "Target gap bridge and performance gap guide",
+          "snippet": "The bridge splits the gap between the annual target and actual premium into product-line contributions. Read the target bar first, then each product deviation, and verify the final actual total.",
+          "content": "The bridge splits the gap between the annual target and actual premium into product-line contributions. Read the target bar first, then each product deviation, and verify the final actual total.",
+          "query": "target gap bridge",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "analysesTemplates": [],
+  "automations": [
+    {
+      "id": "demo-automation",
+      "name": "Monthly executive pack",
+      "description": "Refresh the demo queries, pivots and charts, export the dashboard JSON and analysis Markdown into the workspace exports folder, and write a notification log entry (nothing is sent to anyone).",
+      "trigger": {
+        "type": "monthly",
+        "day": 1,
+        "time": "08:00"
+      },
+      "steps": [
+        {
+          "type": "refresh_source",
+          "assetId": "demo-q0"
+        },
+        {
+          "type": "refresh_pivot",
+          "assetId": "demo-pivot-product-month"
+        },
+        {
+          "type": "refresh_chart",
+          "assetId": "demo-chart-trend"
+        },
+        {
+          "type": "export_dashboard",
+          "assetId": "demo-dashboard",
+          "format": "json"
+        },
+        {
+          "type": "export_analysis",
+          "assetId": "demo-analysis",
+          "format": "md"
+        },
+        {
+          "type": "notify"
+        }
+      ],
+      "enabled": false,
+      "lastRun": {
+        "at": "2025-12-01T08:00:00Z",
+        "status": "ok",
+        "message": "Refreshed 1 query, 1 pivot and 1 chart · exported dashboard JSON and analysis Markdown · wrote a log entry (not sent externally)."
+      },
+      "nextRun": null,
+      "logs": [
+        {
+          "at": "2025-12-01T08:00:00Z",
+          "status": "ok",
+          "message": "Refreshed 1 query, 1 pivot and 1 chart · exported dashboard JSON and analysis Markdown · wrote a log entry (not sent externally)."
+        },
+        {
+          "at": "2025-11-01T08:00:00Z",
+          "status": "ok",
+          "message": "2025 monthly close pack is ready for review."
+        }
+      ],
+      "createdAt": "2026-12-25T17:04:25Z"
+    }
+  ],
+  "settings": {
+    "activeTab": "data",
+    "aiOpen": false,
+    "aiModel": "deepseek",
+    "sidebarWidth": 258,
+    "numberFormat": "auto",
+    "activeSourceId": "demo-src",
+    "activeQueryId": "demo-q1",
+    "activePivotId": "demo-pivot-product-month",
+    "activeChartId": "demo-chart-waterfall",
+    "activeDashboardId": "demo-dashboard",
+    "activeAnalysisId": "demo-analysis",
+    "activeAutomationId": "demo-automation"
+  },
+  "ui": {
+    "demo": true,
+    "lang": "en"
+  }
+}

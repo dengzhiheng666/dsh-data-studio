@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Data Studio",
+    "description": "A native Data Studio inside DeepSeek Harness: governed local and external data sources, read-only SQL by default, data browsing, pivots, 20 chart types, dashboards, analyses and automations, connected to the native DSH chat and agent tools."
+  }
+}

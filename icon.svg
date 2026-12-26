@@ -1,0 +1,13 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="kdsDb" x1="7" y1="6" x2="29" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3D8F86"/>
+      <stop offset="1" stop-color="#235E69"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="18" cy="10.5" rx="10" ry="4" fill="url(#kdsDb)"/>
+  <path d="M8 10.5v6c0 2.21 4.48 4 10 4s10-1.79 10-4v-6c0 2.21-4.48 4-10 4s-10-1.79-10-4Z" fill="url(#kdsDb)"/>
+  <path d="M8 16.5v6c0 2.21 4.48 4 10 4s10-1.79 10-4v-6c0 2.21-4.48 4-10 4s-10-1.79-10-4Z" fill="url(#kdsDb)"/>
+  <rect x="21.2" y="14.6" width="2.8" height="8.4" rx="1.1" fill="#F6FBFA"/>
+  <rect x="25.4" y="11.2" width="2.8" height="11.8" rx="1.1" fill="#F6FBFA"/>
+</svg>
