@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { StudioContext } from './studio-context.js'
 
 const PATHS = {
   studio: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z',
@@ -119,7 +120,8 @@ export function Empty({ icon = 'database', title, children, action }) {
 }
 
 export function Spinner({ label }) {
-  return <span className="kds-spinner" role="status" aria-label={label || 'Loading'}><span /><span /><span /></span>
+  const studio = useContext(StudioContext)
+  return <span className="kds-spinner" role="status" aria-label={label || studio?.tr?.('loading') || 'Loading'}><span /><span /><span /></span>
 }
 
 export function Tabs({ tabs, value, onChange, className = '' }) {
@@ -138,6 +140,7 @@ export function Tabs({ tabs, value, onChange, className = '' }) {
 }
 
 export function Modal({ title, subtitle, onClose, children, footer, size = 'md' }) {
+  const studio = useContext(StudioContext)
   const titleId = useId()
   const boxRef = useRef(null)
   useEffect(() => {
@@ -171,7 +174,7 @@ export function Modal({ title, subtitle, onClose, children, footer, size = 'md' 
             <h2 id={titleId} className="kds-modal-title">{title}</h2>
             {subtitle ? <p className="kds-modal-subtitle">{subtitle}</p> : null}
           </div>
-          <IconButton icon="close" label="Close" onClick={onClose} />
+          <IconButton icon="close" label={studio?.tr?.('close') || 'Close'} onClick={onClose} />
         </div>
         <div className="kds-modal-body">{children}</div>
         {footer ? <div className="kds-modal-foot">{footer}</div> : null}
@@ -191,6 +194,7 @@ export function ConfirmModal({ title, message, confirmLabel = 'Confirm', danger,
 }
 
 export function ToastHost({ toasts, onDismiss }) {
+  const studio = useContext(StudioContext)
   if (!toasts.length) return null
   return createPortal(
     <div className="kds-toast-host" aria-live="polite">
@@ -198,7 +202,7 @@ export function ToastHost({ toasts, onDismiss }) {
         <div key={toast.id} className={`kds-toast kds-toast-${toast.kind || 'info'}`} role={toast.kind === 'error' ? 'alert' : 'status'}>
           <Icon name={toast.kind === 'error' ? 'warning' : toast.kind === 'success' ? 'check' : 'info'} size={15} />
           <span className="kds-toast-text">{toast.message}</span>
-          <button type="button" className="kds-toast-close" aria-label="Dismiss" onClick={() => onDismiss(toast.id)}><Icon name="close" size={12} /></button>
+          <button type="button" className="kds-toast-close" aria-label={studio?.tr?.('dismiss') || 'Dismiss'} onClick={() => onDismiss(toast.id)}><Icon name="close" size={12} /></button>
         </div>
       ))}
     </div>,

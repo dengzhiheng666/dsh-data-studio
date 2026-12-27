@@ -109,6 +109,8 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
   const [saveError, setSaveError] = useState('')
   const [remoteNotice, setRemoteNotice] = useState(false)
   const [aiSent, setAiSent] = useState(false)
+  const [agentPending, setAgentPending] = useState(false)
+  const [agentHintOpen, setAgentHintOpen] = useState(true)
   const [results, setResults] = useState(() => new Map())
   const [elementMenu, setElementMenu] = useState(null)
   const [tourOpen, setTourOpen] = useState(false)
@@ -313,12 +315,16 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
       ? '请处理这个 Data Studio 请求。请使用 data_studio_* 工具查看或更新当前会话的 Data Studio 工作区；完成后可用 data_studio_open 把结果展示在我的 Data Studio 页面。\n\n'
       : 'Handle this Data Studio request. Use the data_studio_* tools to inspect or update this conversation\'s Data Studio workspace; when useful, call data_studio_open to show the result in my Data Studio view.\n\n'
     try {
+      setAgentPending(true)
+      await flushSave()
       const accepted = await invoke('chat.prompt', { text: prefix + text })
       if (accepted?.accepted === false) throw new Error(isZh ? '对话没有接受这条请求，请稍后重试。' : 'The chat did not accept this request. Try again.')
       setAiSent(true)
-      pushToast(isZh ? '已发送到对话。回复会出现在对话标签中；如果助手修改了 Data Studio，这里会自动同步。' : 'Sent to chat. The reply appears in the chat tab; if the assistant changes Data Studio, this page syncs automatically.', 'success', 5200)
+      pushToast(isZh ? '已发送给 DSH Agent。回复会出现在对话标签中；助手对 Data Studio 的修改会自动同步。' : 'Sent to DSH Agent. The reply appears in the chat tab; Data Studio changes sync automatically.', 'success', 5200)
     } catch (error) {
       pushToast(String(error?.message ?? error), 'error', 5000)
+    } finally {
+      setAgentPending(false)
     }
   }
 
@@ -535,23 +541,6 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
     return await insertElementReference(payload, instruction)
   }
 
-  function openActionMenu(anchor, config) {
-    const rect = anchor && typeof anchor.getBoundingClientRect === 'function' ? anchor.getBoundingClientRect() : null
-    const current = docRef.current || {}
-    const activeTab = current.settings?.activeTab || 'data'
-    const title = config.title || tr('elementReferenceLabel')
-    const payload = {
-      kind: 'action', action: config.action || '', tab: activeTab, title,
-      summary: config.summary || tr('elementReferenceActionSummary', { tab: tr(`tab_${activeTab}`) }),
-      context: { trigger: 'action-menu', actionId: config.action || '', label: title },
-      instruction: config.prompt || automationPromptFor(config.action, title, isZh),
-    }
-    setElementMenu({
-      x: Math.round(rect ? rect.left : 24), y: Math.round(rect ? rect.bottom + 4 : 60), payload,
-      manualLabel: config.manualLabel || tr('elementMenuManual', { title }), onManual: config.onManual,
-    })
-  }
-
   function annotatedPayload(element) {
     const kind = element.getAttribute('data-kds-kind') || 'element'
     const assetId = element.getAttribute('data-kds-id') || ''
@@ -562,8 +551,39 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
     return {
       kind, tab, assetId, title, summary,
       context: { element: { kind, id: assetId, title, text }, tabId: tab },
-      instruction: automationPromptFor('', title, isZh),
+      instruction: contextInstructionFor({ kind, title }, isZh),
     }
+  }
+
+  function contextInstructionFor(payload, zh) {
+    const kind = payload?.kind || ''
+    const title = payload?.title || (zh ? '这个元素' : 'this element')
+    if (kind === 'report_section') {
+      return zh
+        ? `请阅读我引用的报告章节“${title}”，结合当前分析的数据证据与知识引用，帮我改进这一节的标题、结构与正文；保持引用真实，不编造来源，并使用 data_studio_assets 更新当前 analysis 的 sections（必要时同步 citations）。`
+        : `Read the referenced report section “${title}”. Improve its heading, structure and body using evidence from the current analysis and its knowledge citations. Do not invent sources or citations. Update the active analysis sections (and citations when needed) with data_studio_assets.`
+    }
+    if (kind === 'dashboard_widget') {
+      return zh
+        ? `请查看我引用的仪表板控件“${title}”，结合当前仪表板上下文，帮我优化它的内容、配置或布局；保留现有数据绑定与筛选配置，使用 data_studio_assets 更新当前 dashboard，并说明改动。`
+        : `Review the referenced dashboard widget “${title}”. Optimize its content, configuration or layout using the current dashboard context, preserving existing data bindings and filters. Update the dashboard with data_studio_assets and explain the changes.`
+    }
+    if (kind === 'chart' || kind === 'chart_visual') {
+      return zh
+        ? `请审阅我引用的图表“${title}”，结合当前数据给出更清晰的图表类型、字段、坐标轴或说明建议；如适合修改，请用 data_studio_assets 更新该 chart，并用 data_studio_open 展示。`
+        : `Review the referenced chart “${title}”. Suggest or apply a clearer chart type, fields, axes or annotations using the current data. If useful, update the chart with data_studio_assets and open it with data_studio_open.`
+    }
+    if (kind === 'table_cell') {
+      return zh
+        ? `请结合我引用的表格单元格“${title}”及周围行列表头，说明它的含义或异常；如需更完整的上下文，请使用 data_studio_query 或 data_studio_element_reference。`
+        : `Explain the referenced table cell “${title}” and its surrounding row/column context. If more context is needed, use data_studio_query or data_studio_element_reference.`
+    }
+    if (kind === 'citation') {
+      return zh
+        ? `请核对引用来源“${title}”与正文观点的对应关系，判断引用是否恰当、是否需要补充限定；必要时用 data_studio_knowledge_search 核对原文。`
+        : `Verify how citation “${title}” supports the report claim. Check whether it is relevant and needs qualification; use data_studio_knowledge_search to verify the source when needed.`
+    }
+    return automationPromptFor('', title, zh)
   }
 
   function buildElementContextPayload(target) {
@@ -607,15 +627,15 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
       const columnIndex = row ? [...row.children].indexOf(cell) : 0
       const tabLabel = tr(`tab_${activeTab}`)
       const title = `${tabLabel} · ${text.slice(0, 80) || tr('elementReferenceLabel')}`
-      return {
-        kind: 'table_cell', tab: activeTab, title,
-        summary: tr('elementReferenceTableSummary', { row: rowIndex + 1, col: columnIndex + 1 }),
+    return {
+      kind: 'table_cell', tab: activeTab, title,
+      summary: tr('elementReferenceTableSummary', { row: rowIndex + 1, col: columnIndex + 1 }),
         context: {
           cell: { tag: cell.tagName.toLowerCase(), text, rowIndex, columnIndex },
           table: { headers, rowTexts, className: table?.className || '' },
           container: annotated && !cell.contains(annotated) ? (() => { const payload = annotatedPayload(annotated); return { kind: payload.kind, id: payload.assetId, title: payload.title } })() : null,
         },
-        instruction: automationPromptFor('', title, isZh),
+      instruction: contextInstructionFor({ kind: 'table_cell', title }, isZh),
       }
     }
     if (annotated) return annotatedPayload(annotated)
@@ -624,7 +644,7 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
       return {
         kind: 'chart_visual', tab: activeTab, title, summary: tr('elementReferenceDetail'),
         context: { element: { kind: 'chart_visual', text: String(target.closest('canvas,svg')?.getAttribute('aria-label') || '').slice(0, 300) }, tabId: activeTab },
-        instruction: automationPromptFor('', title, isZh),
+        instruction: contextInstructionFor({ kind: 'chart_visual', title }, isZh),
       }
     }
     return null
@@ -646,12 +666,8 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
     if (!menu) return []
     const payload = menu.payload
     const items = [{ heading: payload.title || tr('elementReferenceLabel') }]
-    if (menu.onManual) {
-      items.push({ label: menu.manualLabel || tr('elementMenuManual', { title: payload.title }), icon: 'edit', onSelect: menu.onManual })
-      items.push({ separator: true })
-    }
-    items.push({ label: tr('ctxReferenceElement'), icon: 'chat', primary: !menu.onManual, onSelect: () => referenceElement(payload) })
-    items.push({ label: tr('ctxAutomateElement'), icon: 'sparkles', primary: Boolean(menu.onManual), onSelect: () => automateWithDsh(payload) })
+    items.push({ label: tr('ctxReferenceElement'), icon: 'chat', primary: true, onSelect: () => referenceElement(payload) })
+    items.push({ label: tr('ctxAutomateElement'), icon: 'sparkles', onSelect: () => automateWithDsh(payload) })
     return items
   }
 
@@ -899,7 +915,7 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
 
   const contextValue = useMemo(() => ({
     sessionId, ctx, t, tr, isZh, lang, doc, revision, savedAt, root, demo, warning,
-    saveStatus, saveError, remoteNotice, update, flushSave, invoke, rpcCall, askAI, referenceSqlSelection, referenceQueryResult, referenceCell, referenceElement, automateWithDsh, openActionMenu,
+    saveStatus, saveError, remoteNotice, agentPending, update, flushSave, invoke, rpcCall, askAI, referenceSqlSelection, referenceQueryResult, referenceCell, referenceElement, automateWithDsh,
     enterDemo, exitDemo, reloadDoc, cacheResult, invalidateResult, getCachedResult, results,
     pushToast, toasts, dismissToast, dataSubtab, setDataSubtab,
   }), [sessionId, doc, revision, savedAt, root, demo, warning, saveStatus, saveError, remoteNotice, results, lang, toasts, dataSubtab])
@@ -975,6 +991,13 @@ export default function DataStudioPage({ sessionId, ctx, t, globalWorkspace = nu
         </header>
         {warning ? <div className="kds-banner kds-banner-warning" role="status"><Icon name="warning" size={14} /><span>{warning}</span></div> : null}
         {demo ? <div className="kds-banner kds-banner-demo" role="status"><Icon name="info" size={14} /><span>{tr('demoBanner')}</span></div> : null}
+        {agentHintOpen ? (
+          <div className="kds-agent-hint" data-tour="agent-hint" role="note">
+            <Icon name="chat" size={14} />
+            <span className="kds-agent-hint-text"><strong>{tr('agentHintTitle')}</strong> {tr('agentHintBody')}</span>
+            <button type="button" className="kds-agent-hint-close" aria-label={tr('agentHintClose')} title={tr('agentHintClose')} onClick={() => setAgentHintOpen(false)}><Icon name="close" size={12} /></button>
+          </div>
+        ) : null}
         {aiSent ? <div className="kds-banner kds-banner-ai" role="status"><Icon name="sparkles" size={14} /><span>{tr('aiSentBanner')}</span><Button size="sm" kind="ghost" onClick={() => setAiSent(false)}>{tr('dismiss')}</Button></div> : null}
         {remoteNotice || saveStatus === 'error' ? (
           <div className="kds-banner kds-banner-error" role="alert">

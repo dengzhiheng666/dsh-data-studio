@@ -1,6 +1,6 @@
 # dsh-data-studio — Data Studio for DeepSeek Harness
 
-> Archived feature reference from the initial 0.1.0 README, kept for detailed behaviour notes. For the guided overview, screenshot gallery, architecture and product tour, see the repository README.
+> **Archived — describes v0.1.0.** This document is kept for historical behaviour notes only. Some workflows it describes have since been superseded: Ask AI / AI insights buttons were removed in 0.3.0 (use right-click references), analysis now opens in Preview with four themes and five export formats, dashboard widgets support direct pointer drag/resize plus keyboard move/resize, and English UI labels in this file may differ from the current build. For current behaviour, see the repository README and `docs/DETAIL.md`.
 
 **A governed Data Studio that lives inside DSH — and talks to DSH's native chat.**
 

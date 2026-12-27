@@ -136,7 +136,7 @@ test('KnowledgeStore ingests files and supports chunk lookup', async () => {
   }
 })
 
-test('demo knowledge has 8 insurance documents and relevant citations resolve', () => {
+test('demo knowledge has 8 insurance documents and the baseline report citations resolve', () => {
   for (const lang of ['zh', 'en']) {
     const store = new KnowledgeStore({ demo: true, lang })
     try {
@@ -147,15 +147,28 @@ test('demo knowledge has 8 insurance documents and relevant citations resolve', 
       const top = store.search(lang === 'zh' ? '赔付率口径' : 'loss ratio definition', { limit: 3 }).results[0]
       assert.equal(top.documentId, 'demo-kdoc-metrics')
       const state = JSON.parse(fs.readFileSync(path.join(pluginRoot, 'assets', 'demo', lang, 'state.json'), 'utf8'))
-      const citations = state.analyses[0].citations
-      assert.equal(citations.length, 5)
+      const analysis = state.analyses[0]
+      const citations = analysis.citations
+      assert.equal(analysis.reportTheme, 'ivory')
+      assert.equal(analysis.queryId, 'demo-q0')
+      assert.equal(analysis.sections.length, 6)
+      assert.equal(analysis.attachments.length, 3)
+      assert.ok(analysis.sections.every((section) => section.title?.trim() && section.content?.trim().length > 100))
+      assert.equal(citations.length, 23)
+      assert.equal(new Set(citations.map((citation) => citation.chunkId)).size, 23)
+      assert.deepEqual(citations.map((citation) => citation.number), Array.from({ length: 23 }, (_, index) => index + 1))
+      assert.deepEqual(citations.slice(0, 5).map((citation) => citation.id), ['demo-cite-1', 'demo-cite-2', 'demo-cite-3', 'demo-cite-4', 'demo-cite-5'])
+      const markers = new Set(analysis.sections.flatMap((section) => [...section.content.matchAll(/\[(\d+)\]/g)].map((match) => Number(match[1]))))
+      const knownNumbers = new Set(citations.map((citation) => citation.number))
+      for (const marker of markers) assert.ok(knownNumbers.has(marker), `unknown citation marker [${marker}]`)
       for (const citation of citations) {
+        assert.ok(markers.has(citation.number), `citation [${citation.number}] is used in the report`)
         const chunk = store.getChunk(citation.chunkId)
         assert.ok(chunk)
         assert.equal(chunk.title, citation.title)
         assert.ok(citation.snippet.length > 20)
       }
-      assert.ok(state.analyses[0].sections.some((section) => /\[1\]/.test(section.content)))
+      assert.ok(markers.size === 23)
     } finally { store.dispose() }
   }
 })

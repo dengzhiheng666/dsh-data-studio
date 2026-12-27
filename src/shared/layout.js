@@ -37,6 +37,21 @@ export const num = (value, fallback) => {
 export const roundTo = (value, step) => Math.round(value / step) * step;
 export const round2 = (value) => Math.round(value * 100) / 100;
 
+// Smallest practical footprint for each dashboard widget. The direct-manipulation
+// resize paths clamp against these values so a chart never collapses into a
+// header-only sliver and a KPI never becomes unreadable.
+export const MIN_WIDGET_SIZES = Object.freeze({
+  kpi: Object.freeze({ w: 2, h: 2 }),
+  chart: Object.freeze({ w: 3, h: 3 }),
+  pivot: Object.freeze({ w: 3, h: 2 }),
+  text: Object.freeze({ w: 2, h: 1 }),
+});
+
+export function minWidgetSize(type) {
+  const size = MIN_WIDGET_SIZES[type] || { w: 2, h: 1 };
+  return { w: size.w, h: size.h };
+}
+
 // ---------------------------------------------------------------------------
 // Canvas
 // ---------------------------------------------------------------------------
@@ -200,6 +215,56 @@ export function settle(tiles, anchorId, canvas) {
   return cfg.compact ? compact(list, cfg.cols) : pushDown(list, anchorId, cfg.cols);
 }
 
+/**
+ * Clamp a desired grid footprint for one widget type, honouring the per-type
+ * minimum size, the canvas column count and MAX_ROWS. Used by pointer and
+ * keyboard resize interactions.
+ */
+export function clampWidgetLayout(raw, type, canvas) {
+  const cfg = canvas && canvas.cols ? canvas : normalizeCanvas(canvas);
+  const src = raw && typeof raw === "object" ? raw : {};
+  const min = minWidgetSize(type);
+  const free = cfg.mode === "free";
+  const q = free ? FREE_STEP : 1;
+  const minW = free ? MIN_FREE : min.w;
+  const minH = free ? MIN_FREE : min.h;
+  let w = clamp(roundTo(num(src.w, minW), q), minW, cfg.cols);
+  let h = clamp(roundTo(num(src.h, minH), q), minH, MAX_ROWS);
+  // Anchor-preserving: keep the requested origin, then shrink only as much as
+  // needed to stay inside the canvas. This lets a bottom-edge resize at the
+  // last row clamp its height instead of teleporting the tile upwards.
+  const x = clamp(roundTo(num(src.x, 0), q), 0, Math.max(0, cfg.cols - minW));
+  const y = clamp(roundTo(num(src.y, 0), q), 0, Math.max(0, MAX_ROWS - minH));
+  w = clamp(w, minW, cfg.cols - x);
+  h = clamp(h, minH, MAX_ROWS - y);
+  return {
+    ...src,
+    x: free ? round2(x) : Math.round(x),
+    y: free ? round2(y) : Math.round(y),
+    w: free ? round2(w) : Math.round(w),
+    h: free ? round2(h) : Math.round(h),
+    type,
+  };
+}
+
+/**
+ * Move or resize one tile while keeping its anchor at the requested position.
+ * Colliding tiles are pushed downwards instead of globally compacting the
+ * dashboard, so a widget dropped in an intentional lower position stays there.
+ * The anchor is never moved by collision resolution. Inputs are not mutated.
+ */
+export function placeTile(tiles, id, target, canvas) {
+  const cfg = canvas && canvas.cols ? canvas : normalizeCanvas(canvas);
+  const list = (tiles || []).map((tile) => normalizeTile(tile, cfg, tile.type));
+  const index = list.findIndex((tile) => tile.id === id);
+  if (index < 0) return list;
+  const current = list[index];
+  const desired = clampWidgetLayout({ ...current, ...(target || {}) }, current.type, cfg);
+  list[index] = desired;
+  if (cfg.mode === "free") return list;
+  return pushDown(list, id, cfg.cols);
+}
+
 // Flow layout in visual order, preserving each tile's size.
 export function autoArrange(tiles, cols) {
   const list = (tiles || []).map(cloneTile).sort(byPosition);
@@ -301,11 +366,15 @@ export function placementStyle(tile, canvas) {
 const studioLayout = {
   CANVAS_DEFAULTS,
   COLUMN_CHOICES,
+  MIN_WIDGET_SIZES,
   MAX_ROWS,
   MIN_ROWS,
   FREE_STEP,
   MIN_FREE,
   clamp,
+  minWidgetSize,
+  clampWidgetLayout,
+  placeTile,
   normalizeCanvas,
   columnStep,
   defaultSize,

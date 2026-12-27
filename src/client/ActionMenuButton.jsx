@@ -1,21 +1,22 @@
 import { Button } from './ui.jsx'
-import { useStudio } from './studio-context.js'
 
 /**
- * A primary creation button with an explicit choice:
- * manual action (the original click behavior) or a DSH-assisted request.
- * Both left click and right click open the same menu.
+ * Primary creation / run action used across the workspaces.
+ *
+ * The button performs its advertised action on the first click. Agent help
+ * for a primary action starts from the global right-click reference menu; it
+ * must not hide behind an unlabelled left-click menu. Only the two dedicated
+ * workflows (dashboard layout optimisation and report generation) send a
+ * one-click agent request.
  */
-export default function ActionMenuButton({ action, menuTitle, prompt, onManual, children, onClick, onContextMenu, ...rest }) {
-  const studio = useStudio()
-  const title = menuTitle || rest['aria-label'] || rest.title || (typeof children === 'string' ? children : '')
-  function openMenu(event) {
-    event.preventDefault()
-    event.stopPropagation()
-    studio.openActionMenu?.(event.currentTarget, { action, title, prompt, onManual })
-  }
+export default function ActionMenuButton({ action, prompt, menuTitle, onManual, onClick, children, ...rest }) {
   return (
-    <Button {...rest} data-kds-kind="action" data-kds-action={action || 'action'} onClick={openMenu} onContextMenu={openMenu}>
+    <Button
+      {...rest}
+      data-kds-kind="action"
+      data-kds-action={action || 'action'}
+      onClick={onClick || onManual}
+    >
       {children}
     </Button>
   )

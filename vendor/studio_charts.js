@@ -893,16 +893,19 @@
     });
   }
 
-  function drawWaterfall(ctx) {
-    var base = ctx.vis[0], cats = ctx.cats.slice(), vals = base.values.slice();
-    var wl = ctx.cfg.waterfallLabels || {};
+  // Waterfall geometry is kept pure so the automatic axis and clipping rules
+  // can be tested without a DOM (see _internals.waterfallSteps / waterfallAxis).
+  function waterfallSteps(cats, vals, cfg) {
+    var c = cfg || {};
     var totalLike = /^(sub)?total\b|^net\b|^(ending|end|closing)\b|^(合计|总计)/i;
-    var appendTotal = ctx.cfg.waterfallTotal !== false && !totalLike.test(cats[cats.length - 1] || "");
+    var labels = Array.isArray(cats) ? cats : [];
+    var values = Array.isArray(vals) ? vals : [];
+    var appendTotal = c.waterfallTotal !== false && !totalLike.test(labels[labels.length - 1] || "");
     var steps = [], run = 0;
-    cats.forEach(function (cat, i) {
-      var v = vals[i];
+    labels.forEach(function (cat, i) {
+      var v = values[i];
       if (!isNum(v)) return;
-      if (i === 0 && ctx.cfg.waterfallBase) {
+      if (i === 0 && c.waterfallBase) {
         steps.push({ label: cat, start: 0, end: v, kind: "base", delta: v });
         run = v;
         return;
@@ -911,10 +914,81 @@
       else { steps.push({ label: cat, start: run, end: run + v, kind: v >= 0 ? "up" : "down", delta: v }); run += v; }
     });
     if (appendTotal) steps.push({ label: "Total", start: 0, end: run, kind: "total", delta: run });
+    return steps;
+  }
+
+  function waterfallBound(value) {
+    if (value === "" || value == null) return null;
+    var n = Number(value);
+    return isFinite(n) ? n : null;
+  }
+
+  // Pick a readable Y range for a bridge chart. The classic zero baseline makes
+  // small changes unreadable, so the automatic range zooms to the running
+  // totals while still including every bar. The formula starts near
+  // maxTotal - 1.5 * maxDelta and expands as needed to contain the lowest
+  // running total (with a small padding). Manual bounds are honoured through
+  // niceTicks; invalid or reversed ranges fall back to a usable alternative.
+  function waterfallAxis(steps, options) {
+    var opts = options || {};
+    var requestedMin = waterfallBound(opts.yMin);
+    var requestedMax = waterfallBound(opts.yMax);
+    var actualLo = Infinity, actualHi = -Infinity, maxTotal = -Infinity, maxDelta = 0, hasTotal = false;
+    (steps || []).forEach(function (s) {
+      var isTotal = s.kind === "base" || s.kind === "total";
+      var delta = Math.abs(Number(s.delta) || 0);
+      actualLo = Math.min(actualLo, s.end);
+      actualHi = Math.max(actualHi, s.end);
+      if (!isTotal) {
+        actualLo = Math.min(actualLo, s.start);
+        actualHi = Math.max(actualHi, s.start);
+        maxDelta = Math.max(maxDelta, delta);
+      } else {
+        hasTotal = true;
+        maxTotal = Math.max(maxTotal, s.end);
+      }
+    });
+    if (!isFinite(actualLo) || !isFinite(actualHi)) { actualLo = 0; actualHi = 1; }
+    if (!hasTotal) maxTotal = actualHi;
+    var dataSpan = actualHi - actualLo;
+    var pad = dataSpan > 0 ? dataSpan * 0.04 : Math.max(Math.abs(actualHi) * 0.04, 1);
+    var autoMin = Math.min(actualLo - pad, maxTotal - 1.5 * maxDelta);
+    var autoMax = actualHi + pad;
+    if (!(autoMax > autoMin)) autoMax = autoMin + 1;
+    var autoSpan = autoMax - autoMin;
+    var lower = requestedMin != null ? requestedMin : autoMin;
+    var upper = requestedMax != null ? requestedMax : autoMax;
+    if (!(upper > lower)) {
+      if (requestedMin != null && requestedMax == null) upper = lower + Math.max(autoSpan, Math.abs(lower) * 0.05, 1);
+      else if (requestedMax != null && requestedMin == null) lower = upper - Math.max(autoSpan, Math.abs(upper) * 0.05, 1);
+      else { lower = autoMin; upper = autoMax; }
+    }
+    var count = Math.max(2, Math.round(Number(opts.count) || 5));
+    var scale = niceTicks(lower, upper, count);
+    if (!(scale.max > scale.min)) scale = niceTicks(autoMin, autoMax, count);
+    return {
+      min: scale.min, max: scale.max, step: scale.step, ticks: scale.ticks,
+      autoMin: autoMin, autoMax: autoMax, autoTicks: niceTicks(autoMin, autoMax, count).ticks,
+      requestedMin: requestedMin, requestedMax: requestedMax, manual: requestedMin != null || requestedMax != null,
+    };
+  }
+
+  // Return the portion of a bar that intersects [min, max], preserving which
+  // end is the start. A fully out-of-range bar returns null.
+  function waterfallClip(start, end, min, max) {
+    var lo = Math.max(Math.min(start, end), min);
+    var hi = Math.min(Math.max(start, end), max);
+    if (!(hi > lo)) return null;
+    return start <= end ? { start: lo, end: hi } : { start: hi, end: lo };
+  }
+
+  function drawWaterfall(ctx) {
+    var base = ctx.vis[0], cats = ctx.cats.slice(), vals = base.values.slice();
+    var wl = ctx.cfg.waterfallLabels || {};
+    var steps = waterfallSteps(cats, vals, ctx.cfg);
     if (!steps.length) { emptyNote(ctx, "No numeric values to plot"); return; }
-    var lo = 0, hi = 0;
-    steps.forEach(function (s) { lo = Math.min(lo, s.start, s.end); hi = Math.max(hi, s.start, s.end); });
-    var scale = valueScale(lo, hi, ctx.compact ? 3 : 5, 0, 1);
+    var axis = waterfallAxis(steps, { yMin: ctx.cfg.waterfallYMin, yMax: ctx.cfg.waterfallYMax, count: ctx.compact ? 3 : 5 });
+    var scale = { min: axis.min, max: axis.max, ticks: axis.ticks };
     var labels = steps.map(function (s) { return s.label; });
     var f = makeFrame(ctx, { yLabels: scale.ticks.map(ctx.fmt.axis), xLabels: labels });
     scale.px = function (v) { return f.y1 - (v - scale.min) / (scale.max - scale.min || 1) * f.h; };
@@ -926,16 +1000,33 @@
     var g = add(ctx.svg, "g", { "pointer-events": "none" });
     steps.forEach(function (s, i) {
       var x = f.x0 + i * slot + (slot - bw) / 2;
-      var yTop = Math.min(scale.px(s.start), scale.px(s.end)), h = Math.max(1.5, Math.abs(scale.px(s.start) - scale.px(s.end)));
+      var segment = waterfallClip(s.start, s.end, scale.min, scale.max);
+      if (!segment && s.start === s.end && s.start >= scale.min && s.start <= scale.max) segment = { start: s.start, end: s.end };
+      if (!segment) return;
+      // Base and total bars grow from the visual baseline, which stays inside
+      // the plot even when the axis starts above zero. Change bars are clipped
+      // to the same range so nothing paints over the axes or labels.
+      var yTop = Math.min(scale.px(segment.start), scale.px(segment.end));
+      var yBot = Math.max(scale.px(segment.start), scale.px(segment.end));
+      var h = Math.max(1.5, yBot - yTop);
+      yBot = yTop + h;
       add(g, "path", { d: barShape(x, yTop, bw, h, "none", 0), fill: colors[s.kind], "fill-opacity": s.kind === "total" || s.kind === "base" ? 1 : 0.92 });
       if (i < steps.length - 1) {
-        var yc = scale.px(s.end);
+        var yc = scale.px(clamp(s.end, scale.min, scale.max));
         add(g, "line", { x1: fixed(x + bw), x2: fixed(f.x0 + (i + 1) * slot + (slot - bw) / 2), y1: fixed(yc), y2: fixed(yc), stroke: ctx.theme.text2, "stroke-opacity": 0.55, "stroke-dasharray": "2 3" });
       }
       if (ctx.cfg.showLabels !== false && (!ctx.compact || steps.length <= 8)) {
         var label = s.kind === "total" || s.kind === "base" ? ctx.fmt.axis(s.end) : (s.delta >= 0 ? "+" : "−") + ctx.fmt.axis(Math.abs(s.delta));
-        var up = s.kind === "down" ? false : true;
-        text(g, x + bw / 2, up ? yTop - 5 : yTop + h + 11, label, { anchor: "middle", size: 9, weight: 600, fill: s.kind === "total" ? ctx.theme.text0 : colors[s.kind] });
+        var aboveRoom = yTop - f.y0, belowRoom = f.y1 - yBot;
+        var placeAbove;
+        if (s.kind === "down") {
+          placeAbove = belowRoom < 12;
+          if (placeAbove && aboveRoom < 12) placeAbove = aboveRoom >= belowRoom;
+        } else {
+          placeAbove = aboveRoom >= 12;
+          if (!placeAbove && belowRoom < 12) placeAbove = aboveRoom >= belowRoom;
+        }
+        text(g, x + bw / 2, placeAbove ? yTop - 5 : yBot + 11, label, { anchor: "middle", size: 9, weight: 600, fill: s.kind === "total" ? ctx.theme.text0 : colors[s.kind] });
       }
     });
     var tipHost = add(ctx.svg, "g", { class: "chart-ui" });
@@ -1646,6 +1737,7 @@
     serialize: serialize, toPng: toPng, niceTicks: niceTicks, hideTip: hideTip,
     STUDIO_LIGHT: STUDIO_LIGHT, STUDIO_DARK: STUDIO_DARK,
     _internals: { squarify: squarify, quantile: quantile, linePath: linePath, formatter: formatter, mix: mix,
-      readTheme: readTheme, paletteColors: paletteColors, normalizeProvidedTheme: normalizeProvidedTheme },
+      readTheme: readTheme, paletteColors: paletteColors, normalizeProvidedTheme: normalizeProvidedTheme,
+      waterfallSteps: waterfallSteps, waterfallAxis: waterfallAxis, waterfallClip: waterfallClip },
   };
 })(typeof window !== "undefined" ? window : globalThis);

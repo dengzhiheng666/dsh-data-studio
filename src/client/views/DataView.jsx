@@ -112,7 +112,7 @@ const OPS = [
 export default function DataView() {
   const studio = useStudio()
   const [dockCollapsed, toggleDock] = useSideDock('data')
-  const { doc, update, invoke, flushSave, tr, t, pushToast, demo, askAI, isZh, dataSubtab, setDataSubtab } = studio
+  const { doc, update, invoke, flushSave, tr, t, pushToast, demo, isZh, dataSubtab, setDataSubtab } = studio
   const sources = doc.sources || []
   const activeSourceId = doc.settings?.activeSourceId
   const activeSource = sources.find((s) => s.id === activeSourceId) || sources[0] || null
@@ -477,10 +477,6 @@ export default function DataView() {
     }
   }
 
-  async function askAboutTable(instruction) {
-    await askAI(`${instruction}\n\n数据源：${activeSource?.name || ''}（${activeSource?.id || ''}）\n表：${activeTable?.name || ''}\n当前显示：${rows.length} 行，筛选：${JSON.stringify(filters)}`)
-  }
-
   function buildExplorerMenu(menu) {
     const source = sources.find((item) => item.id === menu.sourceId)
     if (!source) return []
@@ -621,7 +617,6 @@ export default function DataView() {
           <div className="kds-side-actions">
             <Button size="sm" kind="ghost" icon={refreshing ? undefined : 'refresh'} onClick={() => refreshSchema()} disabled={refreshing || !activeSource}>{refreshing ? <Spinner /> : null}{tr('refreshSchema')}</Button>
             <Button size="sm" kind="ghost" icon="key" onClick={() => setEditSource(activeSource)} disabled={!activeSource || demo}>{tr('reconnect')}</Button>
-            <Button size="sm" kind="ghost" icon="sparkles" onClick={() => askAboutTable(tr('dataAskPrompt'))}>{tr('askAi')}</Button>
           </div>
           {activeSource && !['sqlite', 'file', 'parquet', 'access'].includes(activeSource.kind) ? <div className="kds-side-hint">{tr('sourceNeedsReconnect')}</div> : null}
         </div>
@@ -700,7 +695,7 @@ export default function DataView() {
                   </div>
                 ) : null}
 
-                {browseError ? <ErrorNote action={<Button size="sm" kind="ghost" icon="sparkles" onClick={() => askAboutTable(`${tr('dataQueryErrorPrompt')}\n\n${browseError}`)}>{tr('askAi')}</Button>}>{browseError}</ErrorNote> : null}
+                {browseError ? <ErrorNote>{browseError}</ErrorNote> : null}
                 <div className="kds-table-scroll kds-browse-table-scroll">
                   <table className="kds-data-table">
                     <thead><tr><th className="kds-row-num">#</th>{(resultColumns.length ? resultColumns : (activeTable.columns || []).map((c) => c.name)).map((col, i) => {

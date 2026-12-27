@@ -57,7 +57,7 @@
       "id": "demo-q1",
       "name": "02 · Monthly performance",
       "sourceId": "demo-src",
-      "sql": "SELECT month,\n       ROUND(SUM(premium_m), 1) AS premium_m,\n       ROUND(SUM(claims_m), 1) AS claims_m,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(SUM(total_premium) * 100.0 / SUM(target_premium), 1) AS target_attainment_pct,\n       ROUND((SUM(total_premium) - SUM(prior_year_premium)) * 100.0 / SUM(prior_year_premium), 1) AS yoy_growth_pct,\n       SUM(policies_new + policies_renewal) AS policies\nFROM insurance_sales GROUP BY month ORDER BY month",
+      "sql": "SELECT month, product_line, region, channel,\n       ROUND(SUM(premium_m), 4) AS premium_m,\n       ROUND(SUM(claims_m), 4) AS claims_m,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(SUM(total_premium) * 100.0 / SUM(target_premium), 1) AS target_attainment_pct,\n       ROUND((SUM(total_premium) - SUM(prior_year_premium)) * 100.0 / SUM(prior_year_premium), 1) AS yoy_growth_pct,\n       SUM(policies_new + policies_renewal) AS policies\nFROM insurance_sales\nGROUP BY month, product_line, region, channel\nORDER BY month, product_line, region, channel",
       "history": [],
       "createdAt": "2026-12-25T17:04:25Z",
       "updatedAt": "2026-12-25T17:04:25Z"
@@ -66,7 +66,7 @@
       "id": "demo-q2",
       "name": "03 · Product profitability",
       "sourceId": "demo-src",
-      "sql": "SELECT product_line,\n       ROUND(SUM(premium_m), 1) AS premium_m,\n       ROUND(SUM(claims_m), 1) AS claims_m,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(SUM(commission) * 100.0 / SUM(total_premium), 1) AS commission_ratio_pct,\n       ROUND(SUM(expenses) * 100.0 / SUM(total_premium), 1) AS expense_ratio_pct,\n       ROUND(AVG(retention_pct), 1) AS retention_pct,\n       SUM(lapsed_policies) AS lapsed_policies\nFROM insurance_sales GROUP BY product_line ORDER BY premium_m DESC",
+      "sql": "SELECT product_line, region, channel,\n       ROUND(SUM(premium_m), 4) AS premium_m,\n       ROUND(SUM(claims_m), 4) AS claims_m,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(SUM(commission) * 100.0 / SUM(total_premium), 1) AS commission_ratio_pct,\n       ROUND(SUM(expenses) * 100.0 / SUM(total_premium), 1) AS expense_ratio_pct,\n       ROUND(AVG(retention_pct), 1) AS retention_pct,\n       SUM(lapsed_policies) AS lapsed_policies\nFROM insurance_sales\nGROUP BY product_line, region, channel\nORDER BY SUM(premium_m) DESC, product_line, region, channel",
       "history": [],
       "createdAt": "2026-12-25T17:04:25Z",
       "updatedAt": "2026-12-25T17:04:25Z"
@@ -75,7 +75,7 @@
       "id": "demo-q3",
       "name": "04 · Region & channel",
       "sourceId": "demo-src",
-      "sql": "SELECT region, channel,\n       ROUND(SUM(premium_m), 1) AS premium_m,\n       SUM(policies_new) AS new_policies,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(AVG(retention_pct), 1) AS retention_pct\nFROM insurance_sales GROUP BY region, channel ORDER BY premium_m DESC",
+      "sql": "SELECT region, channel, product_line,\n       ROUND(SUM(premium_m), 4) AS premium_m,\n       SUM(policies_new) AS new_policies,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(AVG(retention_pct), 1) AS retention_pct\nFROM insurance_sales\nGROUP BY region, channel, product_line\nORDER BY SUM(premium_m) DESC, region, channel, product_line",
       "history": [],
       "createdAt": "2026-12-25T17:04:25Z",
       "updatedAt": "2026-12-25T17:04:25Z"
@@ -93,7 +93,7 @@
       "id": "demo-q5",
       "name": "06 · Target gap",
       "sourceId": "demo-src",
-      "sql": "SELECT s.product_line, t.owner,\n       ROUND(t.annual_target / 1000000.0, 1) AS annual_target_m,\n       ROUND(SUM(s.total_premium) / 1000000.0, 1) AS premium_m,\n       ROUND(SUM(s.total_premium) * 100.0 / t.annual_target, 1) AS attainment_pct,\n       ROUND((SUM(s.total_premium) - t.annual_target) / 1000000.0, 1) AS gap_m\nFROM insurance_sales s JOIN product_targets t ON t.product_line = s.product_line\nGROUP BY s.product_line, t.owner, t.annual_target ORDER BY attainment_pct ASC",
+      "sql": "SELECT s.product_line AS product_line, s.region AS region, s.channel AS channel, t.owner AS owner,\n       ROUND(SUM(s.target_m), 4) AS target_m,\n       ROUND(SUM(s.premium_m), 4) AS premium_m,\n       ROUND(SUM(s.target_m), 2) AS annual_target_m,\n       ROUND(SUM(s.premium_m) * 100.0 / NULLIF(SUM(s.target_m), 0), 1) AS attainment_pct,\n       ROUND(SUM(s.premium_m) - SUM(s.target_m), 2) AS gap_m\nFROM insurance_sales s\nJOIN product_targets t ON t.product_line = s.product_line\nGROUP BY s.product_line, s.region, s.channel, t.owner\nORDER BY attainment_pct ASC, s.product_line, s.region, s.channel",
       "history": [],
       "createdAt": "2026-12-25T17:04:25Z",
       "updatedAt": "2026-12-25T17:04:25Z"
@@ -102,7 +102,7 @@
       "id": "demo-q6",
       "name": "07 · Channel efficiency",
       "sourceId": "demo-src",
-      "sql": "SELECT channel,\n       ROUND(SUM(premium_m), 1) AS premium_m,\n       SUM(new_customers) AS new_customers,\n       SUM(policies_new + policies_renewal) AS policies,\n       ROUND(SUM(commission + expenses) * 100.0 / SUM(total_premium), 1) AS cost_ratio_pct,\n       ROUND(SUM(total_premium) / SUM(policies_new + policies_renewal), 0) AS avg_premium\nFROM insurance_sales GROUP BY channel ORDER BY premium_m DESC",
+      "sql": "SELECT channel, region, product_line,\n       ROUND(SUM(premium_m), 4) AS premium_m,\n       SUM(new_customers) AS new_customers,\n       SUM(policies_new + policies_renewal) AS policies,\n       ROUND(SUM(commission + expenses) * 100.0 / SUM(total_premium), 1) AS cost_ratio_pct,\n       ROUND(SUM(total_premium) / NULLIF(SUM(policies_new + policies_renewal), 0), 0) AS avg_premium\nFROM insurance_sales\nGROUP BY channel, region, product_line\nORDER BY SUM(premium_m) DESC, channel, region, product_line",
       "history": [],
       "createdAt": "2026-12-25T17:04:25Z",
       "updatedAt": "2026-12-25T17:04:25Z"
@@ -111,7 +111,7 @@
       "id": "demo-q-waterfall",
       "name": "08 · Target gap bridge",
       "sourceId": "demo-src",
-      "sql": "WITH bridge AS (\n  SELECT '2025 annual target' AS step, SUM(target_m) AS delta_m, 0 AS grp\n  FROM insurance_sales\n  UNION ALL\n  SELECT product_line AS step, SUM(premium_m) - SUM(target_m) AS delta_m, 1 AS grp\n  FROM insurance_sales GROUP BY product_line\n  UNION ALL\n  SELECT 'Total 2025 actual' AS step, 0 AS delta_m, 2 AS grp\n)\nSELECT step, delta_m FROM bridge ORDER BY grp, CASE WHEN grp = 1 THEN delta_m END ASC",
+      "sql": "WITH product_order AS (\n  SELECT product_line, SUM(premium_m) - SUM(target_m) AS total_delta\n  FROM insurance_sales\n  GROUP BY product_line\n),\nrows_by_step AS (\n  SELECT '2025 Annual Target' AS step, region, channel, product_line,\n         ROUND(SUM(target_m), 4) AS delta_m, 0 AS grp, 0.0 AS sort_delta\n  FROM insurance_sales\n  GROUP BY region, channel, product_line\n  UNION ALL\n  SELECT s.product_line AS step, s.region, s.channel, s.product_line,\n         ROUND(SUM(s.premium_m) - SUM(s.target_m), 4) AS delta_m, 1 AS grp, po.total_delta AS sort_delta\n  FROM insurance_sales s\n  JOIN product_order po ON po.product_line = s.product_line\n  GROUP BY s.product_line, s.region, s.channel, po.total_delta\n  UNION ALL\n  SELECT 'Total 2025 Actual Premium' AS step, region, channel, product_line,\n         ROUND(SUM(premium_m), 4) AS delta_m, 2 AS grp, 0.0 AS sort_delta\n  FROM insurance_sales\n  GROUP BY region, channel, product_line\n)\nSELECT step, delta_m, region, channel, product_line\nFROM rows_by_step\nORDER BY grp, sort_delta ASC, step, region, channel",
       "history": [],
       "createdAt": "2026-12-26T05:00:00Z",
       "updatedAt": "2026-12-26T05:20:00Z"
@@ -273,7 +273,8 @@
       "showLegend": false,
       "showLabels": true,
       "stacked": false,
-      "createdAt": "2026-12-25T17:04:25Z"
+      "createdAt": "2026-12-25T17:04:25Z",
+      "sort": "asc"
     },
     {
       "id": "demo-chart-channel",
@@ -317,6 +318,48 @@
       "id": "demo-dashboard",
       "name": "2025 Insurance Sales Review",
       "description": "Executive cockpit for monthly premium, profitability, retention and target attainment.",
+      "filters": [
+        {
+          "id": "product_line",
+          "field": "product_line",
+          "label": "Product line",
+          "allLabel": "All products",
+          "values": [
+            "Annuity",
+            "Life",
+            "Investment-linked",
+            "Health",
+            "Critical illness",
+            "Accident"
+          ]
+        },
+        {
+          "id": "region",
+          "field": "region",
+          "label": "Region",
+          "allLabel": "All regions",
+          "values": [
+            "East",
+            "South",
+            "North",
+            "Central",
+            "Southwest"
+          ]
+        },
+        {
+          "id": "channel",
+          "field": "channel",
+          "label": "Channel",
+          "allLabel": "All channels",
+          "values": [
+            "Digital",
+            "Bancassurance",
+            "Agency",
+            "Broker"
+          ]
+        }
+      ],
+      "filterState": {},
       "widgets": [
         {
           "id": "demo-w-premium",
@@ -399,7 +442,7 @@
             "x": 0,
             "y": 2,
             "w": 12,
-            "h": 5
+            "h": 6
           }
         },
         {
@@ -409,7 +452,7 @@
           "refId": "demo-chart-trend",
           "layout": {
             "x": 0,
-            "y": 7,
+            "y": 8,
             "w": 6,
             "h": 5
           }
@@ -421,7 +464,7 @@
           "refId": "demo-chart-mix",
           "layout": {
             "x": 6,
-            "y": 7,
+            "y": 8,
             "w": 6,
             "h": 5
           }
@@ -432,23 +475,24 @@
           "title": "Premium by product × month",
           "refId": "demo-pivot-product-month",
           "layout": {
-            "x": 0,
-            "y": 12,
-            "w": 12,
-            "h": 6
+            "x": 4,
+            "y": 13,
+            "w": 8,
+            "h": 3
           }
         },
         {
           "id": "demo-w-note",
           "type": "text",
-          "title": "Executive summary",
+          "title": "Executive summary (full scope)",
           "text": "Premium reached **¥1357.9M**, +13.1% year over year, at **99.2%** of the annual target. The loss ratio is **34.7%** and retention is **90.6%**. **Annuity** leads premium; **Health** carries the highest loss ratio.",
           "layout": {
             "x": 0,
-            "y": 18,
+            "y": 16,
             "w": 12,
             "h": 2
-          }
+          },
+          "subtitle": "Based on all data · not affected by filters"
         },
         {
           "id": "demo-w-loss-chart",
@@ -457,9 +501,9 @@
           "refId": "demo-chart-loss",
           "layout": {
             "x": 0,
-            "y": 20,
+            "y": 18,
             "w": 4,
-            "h": 5
+            "h": 3
           }
         },
         {
@@ -468,10 +512,10 @@
           "title": "Target attainment by product",
           "refId": "demo-chart-target",
           "layout": {
-            "x": 4,
-            "y": 20,
+            "x": 0,
+            "y": 13,
             "w": 4,
-            "h": 5
+            "h": 3
           }
         },
         {
@@ -480,15 +524,29 @@
           "title": "Loss ratio by region × channel",
           "refId": "demo-pivot-loss",
           "layout": {
-            "x": 8,
-            "y": 20,
-            "w": 4,
-            "h": 5
+            "x": 4,
+            "y": 18,
+            "w": 8,
+            "h": 3
           }
         }
       ],
       "createdAt": "2026-12-25T17:04:25Z",
-      "updatedAt": "2026-12-26T05:00:00Z"
+      "updatedAt": "2026-12-27T12:53:58.664Z",
+      "canvas": {
+        "cols": 12,
+        "rowHeight": 70,
+        "gap": 10,
+        "pad": 14,
+        "mode": "grid",
+        "compact": true,
+        "background": "grid",
+        "accent": "",
+        "radius": 10,
+        "shadow": true,
+        "showHeaders": true,
+        "fixedWidth": 0
+      }
     }
   ],
   "analyses": [
@@ -496,41 +554,41 @@
       "id": "demo-analysis",
       "name": "2025 Insurance Sales & Profitability Review",
       "goal": "Explain 2025 premium growth, product mix, claims and retention, then recommend where to focus next quarter.",
-      "subtitle": "Executive cockpit for monthly premium, profitability, retention and target attainment.",
+      "subtitle": "Management review of premium growth, product profitability, retention and target gaps | full-year 2025 simulated data",
       "queryId": "demo-q0",
       "sourceId": "demo-src",
       "templateId": "",
       "model": "deepseek",
       "sections": [
         {
-          "title": "Executive summary",
-          "prompt": "Summarize the headline result and the most important implication for leadership.",
-          "content": "**2025 headline:** premium reached **¥1357.9M**, +13.1% year over year, at **99.2%** of target. The loss ratio was **34.7%** [1] and retention **90.6%** [3]. **Annuity** is the largest line; **Health** needs a claims review [2]."
+          "title": "Executive summary: growth at target, but quality is uneven",
+          "prompt": "Summarize the headline result and definition boundaries, then surface the structural issues leadership must watch.",
+          "content": "**Scope and definitions.** This report covers 1,440 simulated sales records from 2025-01 to 2025-12 across six product lines, five regions and four channels, with no missing key fields; amounts are in CNY millions. The dataset is simulated and must not be used for real business decisions [1][8][22]. Loss ratio is a simplified claims-paid ÷ total-premium underwriting indicator, not a combined ratio [6]; target attainment = actual premium ÷ annual target, and retention is the average of row-level retention percentages [3].\n\n**Headline results.** FY2025 premium reached **¥1357.94M**, up **13.1%** year over year from ¥1200.61M; against the ¥1368.63M annual target, attainment was **99.22%** with a **-¥10.68M** gap. The group loss ratio was **34.75%**, average retention **90.59%**, and new customers **55,940**. New and renewal premium were ¥680.89M and ¥677.05M (50.1% / 49.9%), a broadly balanced book.\n\n**Three management judgments:**\n- **Growth was product-led, not single-channel.** Annuity rose 17.9% and investment-linked 20.8% year over year, together contributing **60.5%** of premium growth; all four channels grew 13.1%–13.2%.\n- **The target gap sits in investment-linked and critical illness.** Investment-linked attainment was 88.1% with a -¥29.9M gap; critical illness was 92.9% with a -¥13.6M gap. Together they missed target by **¥43.5M**, requiring a review of target assumptions, capacity and product fit.\n- **Quality weaknesses concentrate in health and accident.** Health loss ratio was **61.6%**, between 60.0% and 63.6% in every month and elevated in every channel and region, a persistent structural issue [2][9]. Accident retention was **84.2%** and health **88.3%**, both below the group average [3][18]. Together, accident and health were only **17.1%** of premium but generated **57.5%** of lapsed policies.\n\n**Priorities.** Follow the sequence high risk / high impact → target gap → efficiency: first fix health claims, then close the investment-linked and critical-illness gaps and lift retention, and finally improve channel cost efficiency [16]."
         },
         {
-          "title": "Premium and growth",
-          "prompt": "Quantify premium growth over the year and identify the strongest and weakest months.",
-          "content": "- 2025-01 was the strongest month at **¥145.0M**; 2025-02 was the weakest at **¥77.2M**.\n- Q1 and Q4 carried the year-end push; the February dip is consistent with the Chinese New Year break.\n- Growth was driven by Digital, which contributed the largest share of premium [4]."
+          "title": "Premium growth and target gap: annuity led, investment-linked gap largest",
+          "prompt": "Quantify annual growth, monthly rhythm and the target gap, identify the largest gap contributors and avoid unsupported attribution.",
+          "content": "**Annual premium and monthly rhythm.** FY2025 premium was **¥1357.94M**, up **¥157.33M (+13.1%)** from ¥1200.61M in 2024; the target was ¥1368.63M, attainment **99.22%**, gap **-¥10.68M** [3]. Monthly growth held at 12.8%–13.4% and monthly attainment at 98.9%–99.4%. January was the strongest month at **¥145.0M**; February was the weakest at **¥77.2M** (-46.8% vs January), and March rebounded to ¥119.8M. Quarterly premium was Q4 ¥371.7M > Q1 ¥342.0M > Q2 ¥323.6M > Q3 ¥320.7M. The dataset contains no holiday calendar, so February's dip cannot be attributed directly to Chinese New Year and needs business-calendar validation [15].\n\n**Growth decomposition.** Of the increase, annuity added **+¥57.3M** (36.4% contribution), investment-linked **+¥37.9M** (24.1%), life **+¥28.9M** (18.4%) and health +¥22.5M (14.3%); annuity and investment-linked together accounted for **60.5%**. By channel, Digital added ¥44.6M (28.3%), the largest increment, followed by Bancassurance 26.6%, Agency 25.1% and Broker 20.0%; all four grew 13.1%–13.2%, so growth was not driven by one channel.\n\n**Target gap bridge.** Read the bridge as annual target → product deviations → actual premium, with positive values as above-target contributions and negative values as gaps [5][14]. Actual premium was **¥10.68M** below target. By product: annuity **+¥28.1M**, life **+¥9.8M**, accident +¥0.4M; investment-linked **-¥29.9M**, critical illness **-¥13.6M**, health **-¥5.6M**.\n\n**Validate before attributing.** Investment-linked attainment was 87.9%–88.4% across all five regions and 88.0%–88.3% across all four channels, a broad shortfall. Its target implied +37.1% growth versus 2024, while actual growth was +20.8%; revisit target assumptions first, then split new business, retention and capacity by region, channel and month [15]. Critical illness also missed broadly (regional attainment 92.8%–93.1%, channel 92.7%–93.2%) with +5.2% growth versus a target-implied +13.2%. Knowledge guidance requires data-based attribution and forbids assuming market causes without evidence [15]; the dataset also contains no market or competitor fields."
         },
         {
-          "title": "Product profitability",
-          "prompt": "Compare products by premium, loss ratio and cost ratios.",
-          "content": "- **Annuity** leads premium; **Health** has the highest loss ratio at **61.6%** [2].\n- Health and critical-illness products carry structurally higher claims; annuity and investment-linked products are more profitable but more sensitive to market conditions.\n- Commission and expense ratios are highest in agency and bancassurance [4]."
+          "title": "Product mix and underwriting quality: scale, claims and cost",
+          "prompt": "Assess each product line on premium scale, growth, target attainment, loss ratio, cost ratio and retention.",
+          "content": "Assess product mix by scale, growth, target attainment, claims and cost; premium share alone does not measure value [7]. Loss ratio is claims paid ÷ total premium and cost ratio is (commission + expenses) ÷ total premium, using demo definitions [6].\n\n| Product line | Premium (¥M) | Share | YoY | Target attainment | Loss ratio | Cost ratio | Retention |\n|---|---:|---:|---:|---:|---:|---:|---:|\n| Annuity | 376.8 | 27.8% | +17.9% | 108.0% | 24.5% | 20.0% | 96.3% |\n| Life | 350.3 | 25.8% | +9.0% | 102.9% | 42.3% | 20.1% | 93.3% |\n| Investment-linked | 220.5 | 16.2% | +20.8% | 88.1% | 17.2% | 20.0% | 90.0% |\n| Health | 182.9 | 13.5% | +14.0% | 97.0% | 61.6% | 20.1% | 88.3% |\n| Critical illness | 179.0 | 13.2% | +5.2% | 92.9% | 37.8% | 20.0% | 91.4% |\n| Accident | 48.4 | 3.6% | +4.0% | 100.9% | 27.1% | 20.1% | 84.2% |\n\n- **Annuity is the strongest all-round line on scale, attainment and quality.** It led with ¥376.8M (27.8%) premium, +17.9% growth, 108.0% attainment and +¥28.1M above target; its 24.5% loss ratio was second-lowest and its 96.3% retention the highest, with renewal premium at 58.0%. Yet a single line near 28% and the top three lines at 69.8% warrant checks on cost, surrender/retention and concentration risk [20].\n- **Investment-linked grew fastest with the lowest loss ratio, but had the largest target gap.** Growth was +20.8%, loss ratio 17.2% and cost ratio 20.0%—relatively healthy underwriting indicators—yet attainment was 88.1% with a -¥29.9M gap [5]. The gap was broad across regions and channels; revisit target assumptions and capacity rather than simply blaming markets [15].\n- **Health is the primary claims risk.** Its 61.6% loss ratio was 26.9 pts above the group and 19.3 pts above the next-highest line, Life at 42.3%; its 20.1% cost ratio was in line with peers, so the issue is claims rather than expenses [2][6].\n- **Life has the second-highest claims ratio; critical illness is growing slowly.** Life's 42.3% loss ratio was second highest, but 102.9% attainment and 93.3% retention were stable. Critical illness grew only +5.2%, attained 92.9% and missed by -¥13.6M; review targets and capacity by region and channel. Its 37.8% loss ratio was only about 3 pts above the group, not the highest claims tier.\n- **Accident is small but has the weakest retention.** Premium was ¥48.4M (3.6%), attainment 100.9% and loss ratio a manageable 27.1%, but retention of 84.2% was the lowest with 1,766 lapsed policies; acquisition quality and retention operations need attention.\n\nFrom the underwriting-monitoring perspective, investment-linked (17.2%) and annuity (24.5%) had the lowest loss ratios with cost ratios around 20%, a relatively better starting position; however, this view excludes investment income and capital costs and does not equal net profit [6]."
         },
         {
-          "title": "Regional and channel performance",
-          "prompt": "Rank regions and channels and identify concentration.",
-          "content": "- **East** is the largest region; **Digital** is the largest channel [4].\n- Regional performance follows population and agency density; the southwest is under-penetrated but growing [4].\n- Digital has the highest new-customer count per policy, while agency and bancassurance carry the largest premium."
+          "title": "Regional and channel efficiency: regions even, channel costs diverge",
+          "prompt": "Compare regions and channels on scale, quality and efficiency, and identify actionable efficiency differences.",
+          "content": "Evaluate channels and regions on scale, quality and efficiency rather than premium rank alone [4]; cost efficiency is measured as (commission + expenses) ÷ total premium [6].\n\n**Regions: broadly even.** East was the largest region at ¥389.7M (28.7%), followed by South ¥310.1M (22.8%), North ¥257.1M (18.9%), Central ¥220.2M (16.2%) and Southwest ¥180.8M (13.3%). Across the five regions, growth was 12.9%–13.4%, attainment 99.0%–99.4%, loss ratio 34.4%–34.9%, cost ratio 20.0%–20.1% and retention 90.4%–90.7%—differences are small. Southwest is the smallest region, but the dataset has no population, agency density or penetration fields, so it cannot support a claim of “higher growth potential”; a high-potential / low-share assessment needs coverage, capacity and customer-operation data [13][8].\n\n| Channel | Premium (¥M) | Share | YoY | Loss ratio | Cost ratio | Retention | New customers |\n|---|---:|---:|---:|---:|---:|---:|---:|\n| Digital | 386.4 | 28.5% | +13.1% | 34.9% | 16.2% | 90.2% | 23,667 |\n| Bancassurance | 358.7 | 26.4% | +13.2% | 34.5% | 18.3% | 91.4% | 10,280 |\n| Agency | 341.1 | 25.1% | +13.1% | 34.7% | 25.1% | 90.3% | 13,353 |\n| Broker | 271.8 | 20.0% | +13.1% | 34.9% | 21.4% | 90.4% | 8,640 |\n\n- **Digital: leading acquisition and cost ratio, lower value per new customer.** Premium of ¥386.4M and 23,667 new customers both ranked first, and its 16.2% cost ratio was lowest; however, premium per new customer was about ¥0.016M (≈¥16k), less than half Bancassurance's ¥0.035M (≈¥35k). Of its new customers, 61.4% came from Accident (9,088; 84.0% retention) and Health (5,448; 61.7% loss ratio), so “efficient acquisition” is mainly volume and cost ratio; new-customer quality and retention must be managed together [12].\n- **Bancassurance: second on scale, robust quality.** Premium was ¥358.7M, +13.2% growth the highest of the four, loss ratio 34.5% the lowest, retention 91.4% the highest and cost ratio 18.3% the second-lowest—a relatively balanced scale-quality channel.\n- **Agency: third on scale but highest cost ratio.** Premium was ¥341.1M and cost ratio 25.1%, with a 16.2% commission ratio far above Digital's 7.3%; Broker cost ratio was 21.4% and Bancassurance 18.3%. Expense ratios were about 9% across all four channels, so cost-ratio differences came mainly from commissions; prioritize a commission-structure review for Agency and Broker [6][12]."
         },
         {
-          "title": "Claims and lapse risk",
-          "prompt": "Surface claims, lapse and concentration risks.",
-          "content": "- The group loss ratio is **34.7%**; the highest-risk product is **Health**. Claims inflation would hit margin faster in health and critical illness [2].\n- Retention is **90.6%**; the renewal watchlist highlights products and regions below the group average [3].\n- Premium concentration is meaningful: the top product and top region together account for a large share of the book."
+          "title": "Claims and retention risk: health and accident are the priorities",
+          "prompt": "Identify persistent claims risk, weak-retention combinations and concentration, with evidence and monitoring metrics.",
+          "content": "**Loss ratio: group 34.75%, health is a risk layer on its own.** Under the simplified claims-paid ÷ total-premium basis, group loss ratio was 34.75%, not a combined ratio [6]. Health's 61.6% was 26.9 pts above group and 19.3 pts above the next-highest line, Life (42.3%); its monthly range was 60.0%–63.6%, channel range 61.4%–61.9% and regional range 61.3%–61.8%. This is a persistent, all-period, all-channel and all-region issue, not a single-month or single-region anomaly [9]. Health retention was 88.3% (below group average) with 1,618 lapsed policies; monitor loss ratio, retention, underwriting decline rate and claims turnaround together [2][11].\n\n**Claims ranking.** Loss ratios ranked Health 61.6% > Life 42.3% > Critical illness 37.8% > Accident 27.1% > Annuity 24.5% > Investment-linked 17.2%. Health was the only line materially above the group, Life was next, and Critical illness was only modestly above.\n\n**Retention and lapses: group average 90.59%, concentrated in accident and health.** Average retention is the row-level retention percentage [3]; total lapsed policies were 5,881. Accident had the lowest retention at 84.2% (1,766 lapsed; renewal premium only 25.1% of premium), Health 88.3% (1,618 lapsed), and Investment-linked 90.0% also below group; Life 93.3%, Critical illness 91.4% and Annuity 96.3% were above. Accident and health together were only 17.1% of premium but generated 57.5% of lapsed policies. By product × region, Accident ranged 83.8%–84.5% and Health 87.9%–88.5%, all five regions below the group average; the weakest combinations were Accident·Central 83.8%, Accident·North 84.0% and Health·North 87.9%. Overall regional retention was only 90.4%–90.7%, a narrow range; stratify by product × region first, verify the period and sample size, then diagnose lapse reasons rather than drawing conclusions from regional averages alone [18].\n\n**Concentration.** The largest product line, Annuity, was 27.8% of premium; the largest region, East, 28.7%; and the largest channel, Digital, 28.5%—each below 30%. However, the top three product lines were 69.8%, the top three regions 70.5% and the top two channels 54.9%, indicating meaningful concentration at the top. Annuity combines scale, low loss ratio and high retention, but channel cost, surrender/retention and concentration risk still need monitoring [20]."
         },
         {
-          "title": "Recommendations",
-          "prompt": "Give three to five specific, prioritized actions with expected impact.",
-          "content": "1. **Reprice or re-underwrite Health** — target loss ratio −2 to −3 pts; monitor monthly [2].\n2. **Grow annuity and investment-linked** in the wealth channel — highest margin and target headroom [5].\n3. **Launch a renewal campaign** in the lowest-retention region — recover 1–2 pts of retention [3].\n4. **Shift digital acquisition** toward health and accident bundles — lower acquisition cost, higher new-customer count.\n5. **Review agency and bancassurance cost ratios** — 1 pt of commission efficiency is worth ~¥13.6M at current premium [4]."
+          "title": "Next-quarter action plan: fix claims, close gaps, improve efficiency",
+          "prompt": "Give three to five prioritized, measurable, trackable and compliant actions.",
+          "content": "Action sequencing follows high risk / high impact → target gap → efficiency [16]. Each action should name an owner, due date, measurable acceptance criteria and evidence source and be recorded in the quarterly action log [17][16]. Targets below are suggested management goals or static estimates, not forecasts or commitments.\n\n1. **Health claims remediation (P0 | Product, Underwriting, Claims)** — Use health loss ratio as the core acceptance metric; propose a **2–3 pt** reduction target (a management target requiring actuarial/finance calibration; at 2025 health premium of ¥182.9M this is a static equivalent of about ¥3.7–5.5M lower claims). Split by region, channel and month, audit high-frequency small claims, repeat claims and abnormal hospital/department concentrations, and review disclosure quality, sum insured versus income and adverse-selection indicators; use a combination of underwriting rules, deductibles/waiting periods and claims investigation with documented compliance approval [10]. Establish a monthly four-link dashboard of loss ratio, retention, underwriting decline rate and claims turnaround [11].\n2. **Close the investment-linked and critical-illness target gaps (P1 | Product, Channel)** — The two gaps total **-¥43.5M**, the largest negative contribution. Investment-linked missed by -¥29.9M with attainment around 88% across all five regions and four channels; target growth implied +37.1% vs +20.8% actual, so revisit target assumptions first, then split new-business shortfall, retention decline and channel capacity by region, channel and month without assuming market causes [15]. Critical illness missed by -¥13.6M with +5.2% growth versus target-implied +13.2%; apply the same monthly and channel decomposition. For under-target products, split gaps by region and channel and assign verifiable actions such as suitability training, service reminders and portfolio matching; this demo note is not a product recommendation [23]. Scenario target: both attainment rates recover to 95%, a static calculation adding about ¥21.4M of premium and covering the current ¥10.68M gap (scenario only). Recalculate the gap bridge with the same definitions at quarter-end to test whether improvement is real [15]. Annuity exceeded target and can support growth under suitability, risk-disclosure and concentration constraints; for annuity and investment-linked products, verify suitability, risk disclosure and customer confirmation records [20][21].\n3. **Accident and health retention programme (P1 | Customer Operations, Channel)** — Prioritize weak combinations: Accident·Central 83.8%, Accident·North 84.0% and Health·North 87.9%. Verify period and sample size first, then classify lapse causes into price sensitivity, protection mismatch, service response, payment-reminder failure and channel interruption [18]. Contact policies due in 30–60 days in tiers, prioritizing high-sum-insured, long-duration and repeatedly unreachable customers, with compliant sales practices [19]. Proposed target: **+1–2 pts** portfolio retention (management target). Track retention, lapse count, complaints and service response time monthly and review records weekly to prevent retention gains from coming with rising complaints [19].\n4. **Shift Digital from acquisition volume to customer quality and retention (P2 | Digital Channel, Customer Operations)** — Digital has strong premium (¥386.4M), new customers (23,667) and cost ratio (16.2%); however, premium per new customer is about ¥16k, less than half Bancassurance's ~¥35k, and 61.4% of its new customers are in Accident and Health, where Digital accident retention is 84.0% and health loss ratio 61.7%. Keep the low-cost acquisition advantage, but extend KPIs from new-customer count to premium per new customer, 12-month retention, complaint rate and health loss ratio; guide accident and health new customers toward higher-value, higher-retention product mixes with stronger suitability and risk disclosure [12][21].\n5. **Review Agency and Broker cost efficiency (P2 | Finance, Channel)** — Agency had the highest cost ratio at 25.1% (commission ratio 16.2%, 8.9 pts above Digital's 7.3%), followed by Broker at 21.4%, Bancassurance 18.3% and Digital 16.2%; expense ratios were about 9% across all channels, so the difference was mainly commissions. At the 2025 premium base, each 1 pt reduction in the total cost ratio equals about ¥13.58M (static arithmetic, not achievable profit). Review Agency commission structure and Bancassurance incentive efficiency on scale, quality and efficiency, with cost ratio, cost per unit of premium, new-customer quality and retention as acceptance metrics; channel cost data are from the demo and any incentive changes require compliance and budget approval [4][6][12][13]. Record each action with issue, evidence, action, owner, due date, acceptance metric and status in the action log [16][17].\n\n**Review cadence.** Monthly: health four-link dashboard and retention; biweekly: investment-linked and critical-illness attainment and gap bridge; quarter-end: recalculate the gap bridge, cost ratios and retention, and compare with the action log to separate normal fluctuation from action effects [15][16][19]. This report is management analysis based on simulated data and knowledge-base frameworks and does not replace formal finance, actuarial, compliance or regulatory advice [1][8][22]."
         }
       ],
       "attachments": [
@@ -548,7 +606,7 @@
         }
       ],
       "createdAt": "2026-12-25T17:04:25Z",
-      "updatedAt": "2026-12-26T05:00:00Z",
+      "updatedAt": "2026-12-27T12:53:58.664Z",
       "citations": [
         {
           "id": "demo-cite-1",
@@ -624,8 +682,279 @@
           "query": "target gap bridge",
           "score": null,
           "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-6",
+          "number": 6,
+          "chunkId": "demo-kdoc-metrics:2",
+          "documentId": "demo-kdoc-metrics",
+          "title": "Metric definitions and calculation notes",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Finance & KPI handbook",
+          "heading": "Loss ratio and expense efficiency",
+          "snippet": "The demo loss_ratio_pct is a simplified claims_paid / total_premium ratio, not a statutory combined ratio. When it rises, split the trend by product line, region, channel and claim cause. Compare commissions plus expenses as a share of premium.",
+          "content": "The demo loss_ratio_pct is a simplified claims_paid / total_premium ratio, not a statutory combined ratio. When it rises, split the trend by product line, region, channel and claim cause. Compare commissions plus expenses as a share of premium.",
+          "query": "loss ratio expense efficiency",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-7",
+          "number": 7,
+          "chunkId": "demo-kdoc-metrics:1",
+          "documentId": "demo-kdoc-metrics",
+          "title": "Metric definitions and calculation notes",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Finance & KPI handbook",
+          "heading": "Premium and product mix",
+          "snippet": "premium_m is original insurance premium in CNY millions, split into new_premium_m and renewal_premium_m. Product lines include life, health, annuity, accident and unit-linked. Premium alone does not measure product value; also inspect loss ratio and expense efficiency.",
+          "content": "premium_m is original insurance premium in CNY millions, split into new_premium_m and renewal_premium_m. Product lines include life, health, annuity, accident and unit-linked. Premium alone does not measure product value; also inspect loss ratio and expense efficiency.",
+          "query": "premium product mix",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-8",
+          "number": 8,
+          "chunkId": "demo-kdoc-action:2",
+          "documentId": "demo-kdoc-action",
+          "title": "Quarterly review action handbook",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Operating playbook",
+          "heading": "Cite evidence and knowledge",
+          "snippet": "Reports should retain query evidence and the observation period. Internal knowledge used for interpretations should carry numbered citations and source notes at the bottom. Mark assumptions or missing evidence explicitly.",
+          "content": "Reports should retain query evidence and the observation period. Internal knowledge used for interpretations should carry numbered citations and source notes at the bottom. Mark assumptions or missing evidence explicitly.",
+          "query": "cite evidence knowledge",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-9",
+          "number": 9,
+          "chunkId": "demo-kdoc-health:1",
+          "documentId": "demo-kdoc-health",
+          "title": "Health insurance loss-ratio review guide",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Claims review",
+          "heading": "Diagnose the loss drivers",
+          "snippet": "Separate frequency from severity. Check claim counts, average claim size, waiting-period claims and recurring small claims. A one-off large claim requires a different response from a persistent deterioration.",
+          "content": "Separate frequency from severity. Check claim counts, average claim size, waiting-period claims and recurring small claims. A one-off large claim requires a different response from a persistent deterioration.",
+          "query": "health loss drivers",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-10",
+          "number": 10,
+          "chunkId": "demo-kdoc-health:2",
+          "documentId": "demo-kdoc-health",
+          "title": "Health insurance loss-ratio review guide",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Claims review",
+          "heading": "Link underwriting and claims",
+          "snippet": "Review health disclosures, sum insured versus income and adverse selection signs. Audit high-frequency small claims and unusual hospital or department concentrations. Consider underwriting rule refinements, deductibles and claims investigation with documented compliance approval.",
+          "content": "Review health disclosures, sum insured versus income and adverse selection signs. Audit high-frequency small claims and unusual hospital or department concentrations. Consider underwriting rule refinements, deductibles and claims investigation with documented compliance approval.",
+          "query": "underwriting claims",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-11",
+          "number": 11,
+          "chunkId": "demo-kdoc-health:3",
+          "documentId": "demo-kdoc-health",
+          "title": "Health insurance loss-ratio review guide",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Claims review",
+          "heading": "Track outcomes",
+          "snippet": "Monitor loss ratio, retention, claim turnaround and complaint rates together. If loss ratio is high while retention is stable, focus on pricing and claims; if both deteriorate, review suitability and sales quality.",
+          "content": "Monitor loss ratio, retention, claim turnaround and complaint rates together. If loss ratio is high while retention is stable, focus on pricing and claims; if both deteriorate, review suitability and sales quality.",
+          "query": "health outcomes",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-12",
+          "number": 12,
+          "chunkId": "demo-kdoc-channel:1",
+          "documentId": "demo-kdoc-channel",
+          "title": "Regional and channel efficiency dashboard",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Channel operations",
+          "heading": "Compare like with like",
+          "snippet": "Agency, brokerage, bancassurance and digital channels serve different customers and cost structures. Compare premium, loss ratio, commission-plus-expense ratio, new customers and retention. Digital channels may be cheaper but need service-quality checks; relationship channels may help retention and complex products but require cost discipline.",
+          "content": "Agency, brokerage, bancassurance and digital channels serve different customers and cost structures. Compare premium, loss ratio, commission-plus-expense ratio, new customers and retention. Digital channels may be cheaper but need service-quality checks; relationship channels may help retention and complex products but require cost discipline.",
+          "query": "channel comparison",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-13",
+          "number": 13,
+          "chunkId": "demo-kdoc-channel:2",
+          "documentId": "demo-kdoc-channel",
+          "title": "Regional and channel efficiency dashboard",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Channel operations",
+          "heading": "Action and discipline",
+          "snippet": "For regions with high premium but weak loss or expense metrics, separate claims, cost and channel-mix actions. For under-penetrated regions, use training, product fit and customer operations with stage targets. Incentive policies need compliance and budget approval.",
+          "content": "For regions with high premium but weak loss or expense metrics, separate claims, cost and channel-mix actions. For under-penetrated regions, use training, product fit and customer operations with stage targets. Incentive policies need compliance and budget approval.",
+          "query": "regional action",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-14",
+          "number": 14,
+          "chunkId": "demo-kdoc-target:1",
+          "documentId": "demo-kdoc-target",
+          "title": "Target gap bridge and performance gap guide",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Target management",
+          "heading": "How to read",
+          "snippet": "Positive bridge bars mean premium above the product target contribution; negative bars enlarge the gap. The total bar is actual premium. Combine amounts with attainment percentages and units.",
+          "content": "Positive bridge bars mean premium above the product target contribution; negative bars enlarge the gap. The total bar is actual premium. Combine amounts with attainment percentages and units.",
+          "query": "read gap bridge",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-15",
+          "number": 15,
+          "chunkId": "demo-kdoc-target:2",
+          "documentId": "demo-kdoc-target",
+          "title": "Target gap bridge and performance gap guide",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Target management",
+          "heading": "Attribution and action",
+          "snippet": "For negative contributions, split by region, channel and month to distinguish target setting, new-business shortfall, retention decline and channel capacity. Do not assume market causes without query evidence. For positive contributors, verify loss ratio and expense efficiency. Prioritise the lines with the largest gap effect, assign owners, deadlines and measurable indicators, then recalculate the bridge next cycle.",
+          "content": "For negative contributions, split by region, channel and month to distinguish target setting, new-business shortfall, retention decline and channel capacity. Do not assume market causes without query evidence. For positive contributors, verify loss ratio and expense efficiency. Prioritise the lines with the largest gap effect, assign owners, deadlines and measurable indicators, then recalculate the bridge next cycle.",
+          "query": "gap attribution",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-16",
+          "number": 16,
+          "chunkId": "demo-kdoc-action:1",
+          "documentId": "demo-kdoc-action",
+          "title": "Quarterly review action handbook",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Operating playbook",
+          "heading": "Priorities and tracking",
+          "snippet": "First address high-risk items: abnormal loss ratio, compliance risks and critical customer attrition. Next focus on product lines and regions with the largest target gap. Then improve expense efficiency, retention operations and digital service. Maintain an action log with diagnosis, evidence, action, owner, deadline, acceptance measure and status. Review indicator changes against completed actions in the next cycle.",
+          "content": "First address high-risk items: abnormal loss ratio, compliance risks and critical customer attrition. Next focus on product lines and regions with the largest target gap. Then improve expense efficiency, retention operations and digital service. Maintain an action log with diagnosis, evidence, action, owner, deadline, acceptance measure and status. Review indicator changes against completed actions in the next cycle.",
+          "query": "action priorities",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-17",
+          "number": 17,
+          "chunkId": "demo-kdoc-action:0",
+          "documentId": "demo-kdoc-action",
+          "title": "Quarterly review action handbook",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Operating playbook",
+          "heading": "Quarterly review action handbook",
+          "snippet": "Useful analysis moves from findings to verifiable action. Recommendations should name an owner, due date, target measure and evidence source, and avoid claims that exceed the evidence.",
+          "content": "Useful analysis moves from findings to verifiable action. Recommendations should name an owner, due date, target measure and evidence source, and avoid claims that exceed the evidence.",
+          "query": "review actions",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-18",
+          "number": 18,
+          "chunkId": "demo-kdoc-renewal:1",
+          "documentId": "demo-kdoc-renewal",
+          "title": "Retention and customer-keeping SOP",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Customer operations",
+          "heading": "Early warning and diagnosis",
+          "snippet": "Before acting on a low retention figure, verify the period and sample size. Classify lapses into price sensitivity, protection mismatch, service response, payment-reminder failure and channel interruption.",
+          "content": "Before acting on a low retention figure, verify the period and sample size. Classify lapses into price sensitivity, protection mismatch, service response, payment-reminder failure and channel interruption.",
+          "query": "retention early warning",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-19",
+          "number": 19,
+          "chunkId": "demo-kdoc-renewal:2",
+          "documentId": "demo-kdoc-renewal",
+          "title": "Retention and customer-keeping SOP",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Customer operations",
+          "heading": "Playbook",
+          "snippet": "Segment policies due in 30 to 60 days and contact high-value and long-duration customers first. Offer policy reviews and suitable product updates with compliant records. Track retention, lapse counts, complaints and response time weekly. If retention improves while complaints rise, review whether promises or sales practices are inappropriate.",
+          "content": "Segment policies due in 30 to 60 days and contact high-value and long-duration customers first. Offer policy reviews and suitable product updates with compliant records. Track retention, lapse counts, complaints and response time weekly. If retention improves while complaints rise, review whether promises or sales practices are inappropriate.",
+          "query": "retention playbook",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-20",
+          "number": 20,
+          "chunkId": "demo-kdoc-annuity:1",
+          "documentId": "demo-kdoc-annuity",
+          "title": "Annuity operating and product-mix notes",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Product operations",
+          "heading": "Scale is not the whole story",
+          "snippet": "A large annuity share supports premium scale, but check channel expense, surrender and product concentration. Inspect new versus renewal premium to judge sustainability. A high annuity premium share should not automatically be treated as high quality growth.",
+          "content": "A large annuity share supports premium scale, but check channel expense, surrender and product concentration. Inspect new versus renewal premium to judge sustainability. A high annuity premium share should not automatically be treated as high quality growth.",
+          "query": "annuity scale",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-21",
+          "number": 21,
+          "chunkId": "demo-kdoc-compliance:1",
+          "documentId": "demo-kdoc-compliance",
+          "title": "Sales compliance and data-use reminders",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Compliance note (simulated)",
+          "heading": "Suitability",
+          "snippet": "Insurance should match verified customer needs and risk capacity. Avoid exaggerated returns or promises of uncertain dividends. For annuity and unit-linked products, verify suitability, risk disclosure and customer confirmation records.",
+          "content": "Insurance should match verified customer needs and risk capacity. Avoid exaggerated returns or promises of uncertain dividends. For annuity and unit-linked products, verify suitability, risk disclosure and customer confirmation records.",
+          "query": "sales suitability",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-22",
+          "number": 22,
+          "chunkId": "demo-kdoc-compliance:2",
+          "documentId": "demo-kdoc-compliance",
+          "title": "Sales compliance and data-use reminders",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Compliance note (simulated)",
+          "heading": "Privacy and traceability",
+          "snippet": "Use the minimum data needed for the authorised purpose. Mask or aggregate personal identifiers, health information and bank details. Keep metric definitions, query time, knowledge sources and citation numbers in reports for review. Report data-quality or claims anomalies through the proper process. The demo workspace uses synthetic data only.",
+          "content": "Use the minimum data needed for the authorised purpose. Mask or aggregate personal identifiers, health information and bank details. Keep metric definitions, query time, knowledge sources and citation numbers in reports for review. Report data-quality or claims anomalies through the proper process. The demo workspace uses synthetic data only.",
+          "query": "traceability",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-23",
+          "number": 23,
+          "chunkId": "demo-kdoc-annuity:2",
+          "documentId": "demo-kdoc-annuity",
+          "title": "Annuity operating and product-mix notes",
+          "sourceType": "demo",
+          "source": "Data Studio demo knowledge / Product operations",
+          "heading": "Quarterly actions",
+          "snippet": "Compare attainment, premium growth, expense efficiency and retention in one dashboard. For under-target products, split the gap by region and channel and assign verifiable actions such as suitability training, better service reminders and portfolio matching. This demo note is not a product recommendation.",
+          "content": "Compare attainment, premium growth, expense efficiency and retention in one dashboard. For under-target products, split the gap by region and channel and assign verifiable actions such as suitability training, better service reminders and portfolio matching. This demo note is not a product recommendation.",
+          "query": "annuity actions",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
         }
-      ]
+      ],
+      "reportTheme": "ivory"
     }
   ],
   "analysesTemplates": [],

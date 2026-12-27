@@ -48,7 +48,11 @@ test('guided tour: steps cover all eight workspaces and have bilingual copy', ()
       assert.ok(step.copy[lang].title.length > 2, `${step.id} ${lang} title`)
       assert.ok(step.copy[lang].body.length > 20, `${step.id} ${lang} body`)
     }
-    if (step.selector) assert.match(step.selector, /^\[data-tour="[a-z-]+"\]$/)
+    if (step.selector) {
+      const selectors = step.selector.split(',').map((item) => item.trim())
+      assert.ok(selectors.length >= 1)
+      for (const selector of selectors) assert.match(selector, /^\[data-tour="[a-z-]+"\]$/)
+    }
     // Data steps may explicitly choose Browse or Relationships.
     if (step.subtab) assert.ok(['browse', 'relations'].includes(step.subtab))
   }

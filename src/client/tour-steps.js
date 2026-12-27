@@ -169,11 +169,11 @@ export const TOUR_STEPS = [
     copy: {
       en: {
         title: 'One canvas for the whole picture',
-        body: 'Place KPI cards, charts, pivots and notes on a responsive grid. Switch to Layout to move, resize or configure each widget, then return to Preview.',
+        body: 'Switch to Layout to drag any widget to a new position and pull its edges or corners to resize. Auto arrange tightens gaps, while Optimize with DSH asks the native agent to rework the hierarchy and spacing. In the demo, the product, region and channel filters above the canvas update KPIs, charts and pivots together.',
       },
       zh: {
         title: '一块画布，看清全局',
-        body: '把 KPI、图表、透视表和备注放进响应式网格。切到「布局」可移动、调整尺寸或设置每个控件，再回到「预览」。',
+        body: '切到「布局」后，可直接拖拽任意控件调整位置，拖动边缘或圆角缩放；「自动排列」收紧留白，「DSH 优化布局」让原生 Agent 重排层级与间距。演示仪表板顶部的产品线、区域、渠道筛选会联动 KPI、图表与透视表。',
       },
     },
   },
@@ -185,11 +185,11 @@ export const TOUR_STEPS = [
     copy: {
       en: {
         title: 'Turn numbers into evidence',
-        body: 'Reports keep their live charts at the top. Draft sections in Markdown or ask the native agent for help; numbered citations link each insight to saved knowledge excerpts.',
+        body: 'Reports open in a polished preview with live exhibits and numbered citations. Choose one of four report backgrounds, export HTML, PDF, Word, Markdown or JSON, or click Generate & design with DSH to let the native agent complete content and pick a layout.',
       },
       zh: {
         title: '从数字到有依据的报告',
-        body: '报告顶部保留实时图表。可用 Markdown 撰写章节，或让原生 Agent 起草；编号引用会链接到已保存的知识摘录。',
+        body: '报告默认进入带实时图表与编号引用的成品预览。可选择四套报告背景模板，导出 HTML、PDF、Word、Markdown 或 JSON；点「DSH 生成与排版」可让原生 Agent 一键补全内容并选择版式。',
       },
     },
   },
@@ -228,16 +228,16 @@ export const TOUR_STEPS = [
   {
     id: 'agent',
     icon: 'sparkles',
-    selector: '[data-tour="ask-ai"]',
+    selector: '[data-tour="agent-hint"], [data-tour="dsh-optimize"]',
     tab: 'dashboard',
     copy: {
       en: {
         title: 'Your agent works in the same workspace',
-        body: 'Ask AI sends a normal message to your current DSH chat. The agent uses the same Data Studio tools; references from SQL, results, cells or page elements add exact context and are never sent until you submit.',
+        body: 'Right-click any widget, chart, table cell, query, result or report section and choose “Quote for DSH Agent” to continue in the native chat with exact context. “Optimize with DSH” on a dashboard and “Generate & design with DSH” in Analysis are the two dedicated one-click agent workflows.',
       },
       zh: {
         title: '与原生 Agent，共用一个工作区',
-        body: '「问 AI」会把普通消息发送到当前 DSH 对话，Agent 使用同一套 Data Studio 工具；来自 SQL、结果、单元格或页面元素的引用会带上精确上下文，且在你提交前不会发送。',
+        body: '右键任意控件、图表、表格单元格、查询、结果或报告章节，选择「引用给 DSH Agent」，即可带着精确上下文在原生对话中继续提问。仪表板的「DSH 优化布局」与分析页的「DSH 生成与排版」是两处专用的一键 Agent 工作流。',
       },
     },
   },

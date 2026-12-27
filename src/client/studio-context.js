@@ -45,7 +45,7 @@ export function defaultChart() {
     cfMode: 'off', cfThreshold: '', cfHigh: '#dc6b5a', cfLow: '#4b9c8c', gaugeMin: 0, gaugeMax: 100, gaugeTarget: '', bins: 0, sankeyOpacity: 0.32,
     referenceMode: 'off', referenceValue: '', referenceLabel: '', trendline: false, bubbleSizeLegend: true,
     donutInner: 0.62, donutCenter: true, boxMean: true, boxOutliers: true, heatmapLabels: true, heatmapReverse: false, radarFillOpacity: 0.16,
-    waterfallBase: false, waterfallTotal: true, waterfallRise: '', waterfallFall: '', createdAt: nowIso(), updatedAt: nowIso(),
+    waterfallBase: false, waterfallTotal: true, waterfallRise: '', waterfallFall: '', waterfallYMin: '', waterfallYMax: '', createdAt: nowIso(), updatedAt: nowIso(),
   }
 }
 

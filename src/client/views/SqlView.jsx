@@ -11,6 +11,7 @@ import { validateSourceSql } from '../../engine/sql-guard.js'
 import ChartHost from '../ChartHost.jsx'
 import SqlEditor from '../SqlEditor.jsx'
 import ActionMenuButton from '../ActionMenuButton.jsx'
+import ContextMenu from '../ContextMenu.jsx'
 import ColumnFilterMenu, { filterSummary } from '../ColumnFilterMenu.jsx'
 import { compareResultValues, quoteResultIdentifier, resultLikeLiteral, resultMatchesFilter, resultSqlFilterClause } from '../../shared/result-filters.js'
 
@@ -31,7 +32,7 @@ function buildCsv(columns, rows) {
 export default function SqlView() {
   const studio = useStudio()
   const [dockCollapsed, toggleDock] = useSideDock('sql')
-  const { doc, update, flushSave, invoke, enterDemo, askAI, referenceSqlSelection, referenceQueryResult, pushToast, t, tr, demo, isZh, getCachedResult, cacheResult, invalidateResult, results } = studio
+  const { doc, update, flushSave, invoke, enterDemo, referenceSqlSelection, referenceQueryResult, pushToast, t, tr, demo, isZh, getCachedResult, cacheResult, invalidateResult, results } = studio
   const sources = doc.sources || []
   const queries = doc.queries || []
   const activeQueryId = doc.settings?.activeQueryId
@@ -48,6 +49,7 @@ export default function SqlView() {
   const [filterMenu, setFilterMenu] = useState(null)
   const [snapshotSaving, setSnapshotSaving] = useState(false)
   const [snapshotDialog, setSnapshotDialog] = useState(null)
+  const [resultMenu, setResultMenu] = useState(null)
   const [visual, setVisual] = useState({ type: 'bar', x: '', y: '', agg: 'sum', series: '' })
   const autoCreatedRef = useRef(false)
   const autoRunRef = useRef('')
@@ -60,6 +62,7 @@ export default function SqlView() {
     setSort({ index: -1, dir: 1 })
     setFilters([])
     setFilterMenu(null)
+    setResultMenu(null)
     setVisual({ type: 'bar', x: '', y: '', agg: 'sum', series: '' })
   }, [activeQuery?.id])
 
@@ -380,11 +383,16 @@ export default function SqlView() {
   const chartData = useMemo(() => buildAggregatedData(result || { columns: [], rows: [] }, vx, vy, visual.agg || 'sum', visual.series || ''), [result, vx, vy, visual])
   const chartConfig = useMemo(() => ({ type: visual.type, showLegend: true, showLabels: false, stacked: false, palette: '', valueFormat: 'auto' }), [visual.type])
   const stale = !!result && (String(result._ranSql ?? result.sql ?? '').trim() !== String(activeQuery?.sql ?? '').trim() || String(result._sourceId ?? result.sourceId ?? '') !== String(activeQuery?.sourceId || activeSource?.id || ''))
-  const resultReferenceUnavailable = !result ? tr('resultReferenceNeedRun')
-    : (error || result.__error) ? tr('resultReferenceError')
-      : result.mutated ? tr('resultReferenceDml')
-        : stale ? tr('resultReferenceStale') : ''
-
+  function openResultMenu(event) {
+    if (!result || result.__error || result.mutated || stale) return
+    const target = event.target
+    if (!(target instanceof Element)) return
+    if (target.closest('button,a,input,select,textarea,td,th,.kds-filter-chips')) return
+    if (!target.closest('.kds-result-table-wrap, .kds-result-stats')) return
+    event.preventDefault()
+    event.stopPropagation()
+    setResultMenu({ x: event.clientX, y: event.clientY })
+  }
   if (!sources.length) {
     return (
       <div className="kds-view kds-view-center">
@@ -462,7 +470,6 @@ export default function SqlView() {
                 {activeQuery.history.map((entry, index) => <option key={index} value={entry.sql}>{new Date(entry.at).toLocaleString()} · {entry.rows} {isZh ? '行' : 'rows'}{entry.error ? ' · error' : ''}</option>)}
               </Select>
             ) : null}
-            <Button size="sm" kind="ghost" icon="sparkles" onClick={() => askAI(isZhPrompt(tr('sqlExplainPrompt'), activeQuery))}>{tr('askAi')}</Button>
           </div>
           <SqlEditor
             key={`${activeQuery?.id || 'none'}:${activeSource?.id || 'none'}`}
@@ -483,13 +490,13 @@ export default function SqlView() {
           />
         </div>
 
-        <div className="kds-result-panel">
+        <div className="kds-result-panel" onContextMenu={openResultMenu}>
           <div className="kds-result-tabs">
             {[
-              ['results', 'results'], ['visual', 'visual'], ['insights', 'aiInsights'],
+              ['results', 'results'], ['visual', 'visual'],
             ].map(([id, key]) => (
               <button key={id} type="button" className={`kds-result-tab ${pane === id ? 'is-active' : ''}`} onClick={() => setPane(id)}>
-                {id === 'insights' ? <Icon name="sparkles" size={13} /> : null}{tr(key)}
+                {tr(key)}
               </button>
             ))}
             <div className="kds-toolbar-spacer" />
@@ -503,7 +510,7 @@ export default function SqlView() {
             ) : null}
           </div>
 
-          {error ? <div className="kds-result-pad"><ErrorNote action={<Button size="sm" kind="ghost" icon="sparkles" onClick={() => askAI(`${tr('sqlErrorPrompt')}\n\nSQL:\n${activeQuery?.sql || ''}\n\nError:\n${error}`)}>{tr('askAiFix')}</Button>}>{error}</ErrorNote></div> : null}
+          {error ? <div className="kds-result-pad"><ErrorNote>{error}</ErrorNote></div> : null}
           {stale && result ? (
             <div className="kds-stale-note" role="status">
               <Icon name="warning" size={14} /><span><strong>{tr('resultStale')}</strong> {tr('resultStaleHint')}</span>
@@ -534,7 +541,7 @@ export default function SqlView() {
                     <button type="button" className="kds-filter-clear-all" onClick={() => { setFilters([]); setFilterMenu(null) }}>{tr('clearAllFilters')}</button>
                   </div>
                 ) : null}
-                <div className="kds-result-stats">
+                <div className="kds-result-stats" title={tr('resultContextHint')}>
                   <span>{tr('rowsShown', { count: visibleRows.length })}{visibleRows.length !== rows.length ? ` · ${tr('filteredFromTotal', { total: rows.length })}` : ''}</span>
                   <span>{tr('columnsCount', { count: columns.length })}</span>
                   {result.elapsedMs != null ? <span>{tr('elapsedMs', { ms: result.elapsedMs })}</span> : null}
@@ -593,43 +600,6 @@ export default function SqlView() {
             ) : <div className="kds-result-pad"><Empty icon="chart" title={tr('visualEmptyTitle')}>{tr('visualEmptyBody')}</Empty></div>
           ) : null}
 
-          {pane === 'insights' ? (
-            <div className="kds-insights-panel">
-              <div className="kds-insights-copy">
-                <div className="kds-insights-icon"><Icon name="sparkles" size={22} /></div>
-                <h3>{tr('aiInsightsTitle')}</h3>
-                <p>{tr('aiInsightsBody')}</p>
-                {result?.__error || error ? <ErrorNote>{result?.__error || error}</ErrorNote> : null}
-                <div className="kds-quick-prompts">
-                  {[
-                    [tr('insightPromptSummary'), tr('insightPromptSummaryBody')],
-                    [tr('insightPromptChart'), tr('insightPromptChartBody')],
-                    [tr('insightPromptSql'), tr('insightPromptSqlBody')],
-                  ].map(([title, body], i) => (
-                    <button key={i} type="button" className="kds-quick-prompt" onClick={() => askAI(`${title}。\n${body}`)}>
-                      <span className="kds-quick-prompt-title">{title}</span><span>{body}</span><Icon name="chevronRight" size={14} />
-                    </button>
-                  ))}
-                </div>
-                <div className="kds-result-reference-card">
-                  <div className="kds-result-reference-copy">
-                    <span className="kds-result-reference-mark"><Icon name="chat" size={15} /></span>
-                    <div>
-                      <strong>{tr('resultReferenceTitle')}</strong>
-                      <p>{tr('resultReferenceBody')}</p>
-                    </div>
-                  </div>
-                  <Button
-                    kind="primary"
-                    icon="chat"
-                    disabled={Boolean(resultReferenceUnavailable)}
-                    onClick={() => referenceQueryResult({ result, queryId: activeQuery?.id, sourceId: activeSource?.id })}
-                  >{tr('resultReferenceAction')}</Button>
-                  <div className="kds-result-reference-hint">{resultReferenceUnavailable || tr('resultReferenceHint')}</div>
-                </div>
-              </div>
-            </div>
-          ) : null}
         </div>
       </div>
       {filterMenu && result ? (() => {
@@ -660,10 +630,21 @@ export default function SqlView() {
           <TextInput autoFocus value={snapshotDialog.name} onChange={(event) => setSnapshotDialog((prev) => ({ ...prev, name: event.target.value }))} onKeyDown={(event) => { if (event.key === 'Enter') confirmSaveResultSnapshot() }} aria-label={tr('snapshotNamePrompt')} maxLength={120} />
         </Modal>
       ) : null}
+      {resultMenu && result ? (
+        <ContextMenu
+          x={resultMenu.x}
+          y={resultMenu.y}
+          label={tr('ctxResultMenu')}
+          onClose={() => setResultMenu(null)}
+          items={[
+            { heading: `${activeQuery?.name || tr('queryName')} · ${tr('rowsShown', { count: rows.length })}` },
+            {
+              label: tr('ctxReferenceResult'), icon: 'chat', primary: true,
+              onSelect: () => referenceQueryResult({ result, queryId: activeQuery?.id, sourceId: activeSource?.id }),
+            },
+          ]}
+        />
+      ) : null}
     </div>
   )
-}
-
-function isZhPrompt(template, query) {
-  return `${template}\n\n${query?.name ? `Query: ${query.name}\n` : ''}${query?.sql ? `SQL:\n${query.sql}` : ''}`
 }

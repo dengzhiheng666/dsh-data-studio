@@ -12,7 +12,7 @@ const DAY_NAMES_ZH = ['一', '二', '三', '四', '五', '六', '日']
 export default function AutomationView() {
   const studio = useStudio()
   const [dockCollapsed, toggleDock] = useSideDock('automation')
-  const { doc, update, invoke, tr, t, pushToast, askAI, reloadDoc, demo } = studio
+  const { doc, update, invoke, tr, t, pushToast, reloadDoc, demo } = studio
   const automations = doc.automations || []
   const activeAutomation = automations.find((a) => a.id === doc.settings?.activeAutomationId) || automations[0] || null
   const sources = doc.sources || []
@@ -110,11 +110,6 @@ export default function AutomationView() {
       await reloadDoc()
     } catch (error) { setRunError(String(error?.message ?? error)); pushToast(String(error?.message ?? error), 'error', 4500) } finally { setRunning(false) }
   }
-  function askAutomation() {
-    if (!activeAutomation) return
-    askAI(`${tr('automationAiPrompt')}\n\nAutomation: ${activeAutomation.name} (${activeAutomation.id})\n可用数据源: ${sources.map((s) => `${s.name}(${s.id})`).join(', ')}\n可用查询: ${queries.map((q) => `${q.name}(${q.id})`).join(', ')}\n可用透视: ${pivots.map((p) => `${p.name}(${p.id})`).join(', ')}\n可用图表: ${charts.map((c) => `${c.name}(${c.id})`).join(', ')}\n可用分析: ${analyses.map((a) => `${a.name}(${a.id})`).join(', ')}\n支持的 step 类型: ${STEP_TYPES.join(', ')}`)
-  }
-
   if (!activeAutomation) {
     return <div className="kds-view kds-view-center"><Empty icon="automation" title={tr('autoEmptyTitle')} action={<ActionMenuButton action="newAutomation" menuTitle={tr('newAutomation')} onManual={createAutomation} kind="primary" icon="plus">{tr('newAutomation')}</ActionMenuButton>}>{tr('autoEmptyBody')}</Empty></div>
   }
@@ -151,7 +146,6 @@ export default function AutomationView() {
           <NameField className="kds-auto-name" value={activeAutomation.name || ''} onChange={(e) => patch({ name: e.target.value })} aria-label={tr('automationName')} />
           <label className="kds-check kds-check-inline"><input type="checkbox" checked={activeAutomation.enabled === true} onChange={(e) => setEnabled(e.target.checked)} /><span>{tr('enabled')}</span></label>
           <div className="kds-toolbar-spacer" />
-          <Button size="sm" kind="ghost" icon="sparkles" onClick={askAutomation}>{tr('askAi')}</Button>
           <Button size="sm" icon="copy" onClick={duplicateAutomation}>{tr('duplicate')}</Button>
           <Button size="sm" kind="ghost" icon="trash" onClick={deleteAutomation}>{tr('delete')}</Button>
           <ActionMenuButton action="runAutomation" menuTitle={activeAutomation.enabled ? tr('runNow') : tr('dryRun')} onManual={runNow} size="sm" kind="primary" icon={running ? undefined : 'play'} disabled={running}>{running ? <><Spinner />{tr('running')}</> : (activeAutomation.enabled ? tr('runNow') : tr('dryRun'))}</ActionMenuButton>

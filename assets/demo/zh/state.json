@@ -57,7 +57,7 @@
       "id": "demo-q1",
       "name": "02 · 月度经营表现",
       "sourceId": "demo-src",
-      "sql": "SELECT month,\n       ROUND(SUM(premium_m), 1) AS premium_m,\n       ROUND(SUM(claims_m), 1) AS claims_m,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(SUM(total_premium) * 100.0 / SUM(target_premium), 1) AS target_attainment_pct,\n       ROUND((SUM(total_premium) - SUM(prior_year_premium)) * 100.0 / SUM(prior_year_premium), 1) AS yoy_growth_pct,\n       SUM(policies_new + policies_renewal) AS policies\nFROM insurance_sales GROUP BY month ORDER BY month",
+      "sql": "SELECT month, product_line, region, channel,\n       ROUND(SUM(premium_m), 4) AS premium_m,\n       ROUND(SUM(claims_m), 4) AS claims_m,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(SUM(total_premium) * 100.0 / SUM(target_premium), 1) AS target_attainment_pct,\n       ROUND((SUM(total_premium) - SUM(prior_year_premium)) * 100.0 / SUM(prior_year_premium), 1) AS yoy_growth_pct,\n       SUM(policies_new + policies_renewal) AS policies\nFROM insurance_sales\nGROUP BY month, product_line, region, channel\nORDER BY month, product_line, region, channel",
       "history": [],
       "createdAt": "2026-12-25T17:04:25Z",
       "updatedAt": "2026-12-25T17:04:25Z"
@@ -66,7 +66,7 @@
       "id": "demo-q2",
       "name": "03 · 产品盈利分析",
       "sourceId": "demo-src",
-      "sql": "SELECT product_line,\n       ROUND(SUM(premium_m), 1) AS premium_m,\n       ROUND(SUM(claims_m), 1) AS claims_m,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(SUM(commission) * 100.0 / SUM(total_premium), 1) AS commission_ratio_pct,\n       ROUND(SUM(expenses) * 100.0 / SUM(total_premium), 1) AS expense_ratio_pct,\n       ROUND(AVG(retention_pct), 1) AS retention_pct,\n       SUM(lapsed_policies) AS lapsed_policies\nFROM insurance_sales GROUP BY product_line ORDER BY premium_m DESC",
+      "sql": "SELECT product_line, region, channel,\n       ROUND(SUM(premium_m), 4) AS premium_m,\n       ROUND(SUM(claims_m), 4) AS claims_m,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(SUM(commission) * 100.0 / SUM(total_premium), 1) AS commission_ratio_pct,\n       ROUND(SUM(expenses) * 100.0 / SUM(total_premium), 1) AS expense_ratio_pct,\n       ROUND(AVG(retention_pct), 1) AS retention_pct,\n       SUM(lapsed_policies) AS lapsed_policies\nFROM insurance_sales\nGROUP BY product_line, region, channel\nORDER BY SUM(premium_m) DESC, product_line, region, channel",
       "history": [],
       "createdAt": "2026-12-25T17:04:25Z",
       "updatedAt": "2026-12-25T17:04:25Z"
@@ -75,7 +75,7 @@
       "id": "demo-q3",
       "name": "04 · 区域与渠道",
       "sourceId": "demo-src",
-      "sql": "SELECT region, channel,\n       ROUND(SUM(premium_m), 1) AS premium_m,\n       SUM(policies_new) AS new_policies,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(AVG(retention_pct), 1) AS retention_pct\nFROM insurance_sales GROUP BY region, channel ORDER BY premium_m DESC",
+      "sql": "SELECT region, channel, product_line,\n       ROUND(SUM(premium_m), 4) AS premium_m,\n       SUM(policies_new) AS new_policies,\n       ROUND(SUM(claims_paid) * 100.0 / SUM(total_premium), 1) AS loss_ratio_pct,\n       ROUND(AVG(retention_pct), 1) AS retention_pct\nFROM insurance_sales\nGROUP BY region, channel, product_line\nORDER BY SUM(premium_m) DESC, region, channel, product_line",
       "history": [],
       "createdAt": "2026-12-25T17:04:25Z",
       "updatedAt": "2026-12-25T17:04:25Z"
@@ -93,7 +93,7 @@
       "id": "demo-q5",
       "name": "06 · 目标达成缺口",
       "sourceId": "demo-src",
-      "sql": "SELECT s.product_line, t.owner,\n       ROUND(t.annual_target / 1000000.0, 1) AS annual_target_m,\n       ROUND(SUM(s.total_premium) / 1000000.0, 1) AS premium_m,\n       ROUND(SUM(s.total_premium) * 100.0 / t.annual_target, 1) AS attainment_pct,\n       ROUND((SUM(s.total_premium) - t.annual_target) / 1000000.0, 1) AS gap_m\nFROM insurance_sales s JOIN product_targets t ON t.product_line = s.product_line\nGROUP BY s.product_line, t.owner, t.annual_target ORDER BY attainment_pct ASC",
+      "sql": "SELECT s.product_line AS product_line, s.region AS region, s.channel AS channel, t.owner AS owner,\n       ROUND(SUM(s.target_m), 4) AS target_m,\n       ROUND(SUM(s.premium_m), 4) AS premium_m,\n       ROUND(SUM(s.target_m), 2) AS annual_target_m,\n       ROUND(SUM(s.premium_m) * 100.0 / NULLIF(SUM(s.target_m), 0), 1) AS attainment_pct,\n       ROUND(SUM(s.premium_m) - SUM(s.target_m), 2) AS gap_m\nFROM insurance_sales s\nJOIN product_targets t ON t.product_line = s.product_line\nGROUP BY s.product_line, s.region, s.channel, t.owner\nORDER BY attainment_pct ASC, s.product_line, s.region, s.channel",
       "history": [],
       "createdAt": "2026-12-25T17:04:25Z",
       "updatedAt": "2026-12-25T17:04:25Z"
@@ -102,7 +102,7 @@
       "id": "demo-q6",
       "name": "07 · 渠道效率",
       "sourceId": "demo-src",
-      "sql": "SELECT channel,\n       ROUND(SUM(premium_m), 1) AS premium_m,\n       SUM(new_customers) AS new_customers,\n       SUM(policies_new + policies_renewal) AS policies,\n       ROUND(SUM(commission + expenses) * 100.0 / SUM(total_premium), 1) AS cost_ratio_pct,\n       ROUND(SUM(total_premium) / SUM(policies_new + policies_renewal), 0) AS avg_premium\nFROM insurance_sales GROUP BY channel ORDER BY premium_m DESC",
+      "sql": "SELECT channel, region, product_line,\n       ROUND(SUM(premium_m), 4) AS premium_m,\n       SUM(new_customers) AS new_customers,\n       SUM(policies_new + policies_renewal) AS policies,\n       ROUND(SUM(commission + expenses) * 100.0 / SUM(total_premium), 1) AS cost_ratio_pct,\n       ROUND(SUM(total_premium) / NULLIF(SUM(policies_new + policies_renewal), 0), 0) AS avg_premium\nFROM insurance_sales\nGROUP BY channel, region, product_line\nORDER BY SUM(premium_m) DESC, channel, region, product_line",
       "history": [],
       "createdAt": "2026-12-25T17:04:25Z",
       "updatedAt": "2026-12-25T17:04:25Z"
@@ -111,7 +111,7 @@
       "id": "demo-q-waterfall",
       "name": "08 · 目标缺口桥",
       "sourceId": "demo-src",
-      "sql": "WITH bridge AS (\n  SELECT '2025 年度目标' AS step, SUM(target_m) AS delta_m, 0 AS grp\n  FROM insurance_sales\n  UNION ALL\n  SELECT product_line AS step, SUM(premium_m) - SUM(target_m) AS delta_m, 1 AS grp\n  FROM insurance_sales GROUP BY product_line\n  UNION ALL\n  SELECT '合计 2025 实际保费' AS step, 0 AS delta_m, 2 AS grp\n)\nSELECT step, delta_m FROM bridge ORDER BY grp, CASE WHEN grp = 1 THEN delta_m END ASC",
+      "sql": "WITH product_order AS (\n  SELECT product_line, SUM(premium_m) - SUM(target_m) AS total_delta\n  FROM insurance_sales\n  GROUP BY product_line\n),\nrows_by_step AS (\n  SELECT '2025 年度目标' AS step, region, channel, product_line,\n         ROUND(SUM(target_m), 4) AS delta_m, 0 AS grp, 0.0 AS sort_delta\n  FROM insurance_sales\n  GROUP BY region, channel, product_line\n  UNION ALL\n  SELECT s.product_line AS step, s.region, s.channel, s.product_line,\n         ROUND(SUM(s.premium_m) - SUM(s.target_m), 4) AS delta_m, 1 AS grp, po.total_delta AS sort_delta\n  FROM insurance_sales s\n  JOIN product_order po ON po.product_line = s.product_line\n  GROUP BY s.product_line, s.region, s.channel, po.total_delta\n  UNION ALL\n  SELECT '合计 2025 实际保费' AS step, region, channel, product_line,\n         ROUND(SUM(premium_m), 4) AS delta_m, 2 AS grp, 0.0 AS sort_delta\n  FROM insurance_sales\n  GROUP BY region, channel, product_line\n)\nSELECT step, delta_m, region, channel, product_line\nFROM rows_by_step\nORDER BY grp, sort_delta ASC, step, region, channel",
       "history": [],
       "createdAt": "2026-12-26T05:00:00Z",
       "updatedAt": "2026-12-26T05:20:00Z"
@@ -273,7 +273,8 @@
       "showLegend": false,
       "showLabels": true,
       "stacked": false,
-      "createdAt": "2026-12-25T17:04:25Z"
+      "createdAt": "2026-12-25T17:04:25Z",
+      "sort": "asc"
     },
     {
       "id": "demo-chart-channel",
@@ -317,6 +318,48 @@
       "id": "demo-dashboard",
       "name": "2025 年保险销售经营分析",
       "description": "面向月度保费、盈利、续保与目标达成的经营驾驶舱。",
+      "filters": [
+        {
+          "id": "product_line",
+          "field": "product_line",
+          "label": "产品线",
+          "allLabel": "全部产品线",
+          "values": [
+            "年金险",
+            "寿险",
+            "投连险",
+            "健康险",
+            "重疾险",
+            "意外险"
+          ]
+        },
+        {
+          "id": "region",
+          "field": "region",
+          "label": "区域",
+          "allLabel": "全部区域",
+          "values": [
+            "华东",
+            "华南",
+            "华北",
+            "华中",
+            "西南"
+          ]
+        },
+        {
+          "id": "channel",
+          "field": "channel",
+          "label": "渠道",
+          "allLabel": "全部渠道",
+          "values": [
+            "数字渠道",
+            "银保渠道",
+            "代理人",
+            "经纪渠道"
+          ]
+        }
+      ],
+      "filterState": {},
       "widgets": [
         {
           "id": "demo-w-premium",
@@ -399,7 +442,7 @@
             "x": 0,
             "y": 2,
             "w": 12,
-            "h": 5
+            "h": 6
           }
         },
         {
@@ -409,7 +452,7 @@
           "refId": "demo-chart-trend",
           "layout": {
             "x": 0,
-            "y": 7,
+            "y": 8,
             "w": 6,
             "h": 5
           }
@@ -421,7 +464,7 @@
           "refId": "demo-chart-mix",
           "layout": {
             "x": 6,
-            "y": 7,
+            "y": 8,
             "w": 6,
             "h": 5
           }
@@ -432,23 +475,24 @@
           "title": "产品 × 月份保费",
           "refId": "demo-pivot-product-month",
           "layout": {
-            "x": 0,
-            "y": 12,
-            "w": 12,
-            "h": 6
+            "x": 4,
+            "y": 13,
+            "w": 8,
+            "h": 3
           }
         },
         {
           "id": "demo-w-note",
           "type": "text",
-          "title": "管理摘要",
+          "title": "管理摘要（全量口径）",
           "text": "全年保费达到 **¥1357.9M**，同比增长 **+13.1%**，完成年度目标的 **99.2%**。赔付率为 **34.7%**，续保率为 **90.6%**。**年金险** 保费贡献最高；**健康险** 的赔付率最高。",
           "layout": {
             "x": 0,
-            "y": 18,
+            "y": 16,
             "w": 12,
             "h": 2
-          }
+          },
+          "subtitle": "基于全量数据 · 不随筛选变化"
         },
         {
           "id": "demo-w-loss-chart",
@@ -457,9 +501,9 @@
           "refId": "demo-chart-loss",
           "layout": {
             "x": 0,
-            "y": 20,
+            "y": 18,
             "w": 4,
-            "h": 5
+            "h": 3
           }
         },
         {
@@ -468,10 +512,10 @@
           "title": "各产品目标达成率",
           "refId": "demo-chart-target",
           "layout": {
-            "x": 4,
-            "y": 20,
+            "x": 0,
+            "y": 13,
             "w": 4,
-            "h": 5
+            "h": 3
           }
         },
         {
@@ -480,15 +524,29 @@
           "title": "区域 × 渠道赔付率",
           "refId": "demo-pivot-loss",
           "layout": {
-            "x": 8,
-            "y": 20,
-            "w": 4,
-            "h": 5
+            "x": 4,
+            "y": 18,
+            "w": 8,
+            "h": 3
           }
         }
       ],
       "createdAt": "2026-12-25T17:04:25Z",
-      "updatedAt": "2026-12-26T05:00:00Z"
+      "updatedAt": "2026-12-27T12:53:58.663Z",
+      "canvas": {
+        "cols": 12,
+        "rowHeight": 70,
+        "gap": 10,
+        "pad": 14,
+        "mode": "grid",
+        "compact": true,
+        "background": "grid",
+        "accent": "",
+        "radius": 10,
+        "shadow": true,
+        "showHeaders": true,
+        "fixedWidth": 0
+      }
     }
   ],
   "analyses": [
@@ -496,41 +554,41 @@
       "id": "demo-analysis",
       "name": "2025 年保险销售与盈利分析",
       "goal": "解释 2025 年保费增长、产品结构、赔付与续保情况，并给出下一季度的经营重点。",
-      "subtitle": "面向月度保费、盈利、续保与目标达成的经营驾驶舱。",
+      "subtitle": "基于 2025 年 1–12 月全量模拟数据｜保费增长、产品盈利、续保留存与目标缺口的管理层复盘",
       "queryId": "demo-q0",
       "sourceId": "demo-src",
       "templateId": "",
       "model": "deepseek",
       "sections": [
         {
-          "title": "执行摘要",
-          "prompt": "总结核心结果，以及对管理层最重要的含义。",
-          "content": "**2025 年概览：** 保费达到 **¥1357.9M**，同比增长 **+13.1%**，完成年度目标的 **99.2%**。赔付率为 **34.7%** [1]，续保率为 **90.6%** [3]。**年金险** 是最大产品线；**健康险** 需要做赔付复盘 [2]。"
+          "title": "执行摘要：达标增长下的结构分化",
+          "prompt": "用核心数字概括全年结果，说明口径边界，并提炼管理层最需要关注的结构性问题。",
+          "content": "**分析范围与口径：** 本报告覆盖 2025-01 至 2025-12 的 1,440 条模拟销售明细，包含 6 条产品线、5 大区域、4 个渠道，关键字段无缺失；金额单位为百万元。该数据集为演示数据，不能用于真实经营决策 [1][8]。赔付率采用「赔付支出 ÷ 总保费」的承保端监控口径，并非综合成本率 [6]；目标达成率 = 实际保费 ÷ 年度目标，续保率采用行级续保百分比的平均值 [3]。\n\n**核心结果：** 全年保费 **¥1357.94M**，同比增长 **+13.1%**（2024 年 ¥1200.61M）；年度目标 ¥1368.63M，达成 **99.22%**，缺口 **-¥10.68M**。组合赔付率 **34.75%**，平均续保率 **90.59%**，新客户 **55,940** 人。新单与续期保费分别为 ¥680.89M、¥677.05M，占比 50.1% / 49.9%，规模基本均衡。\n\n**三项管理层判断：**\n- **增长由产品驱动，而非单一渠道：** 年金险同比 +17.9%、投连险 +20.8%，两者贡献全年保费增量的 **60.5%**；四渠道同比均在 13.1%–13.2%。\n- **目标缺口集中于投连险和重疾险：** 投连险达成 88.1%、缺口 -¥29.9M；重疾险达成 92.9%、缺口 -¥13.6M；两项合计负缺口 -¥43.5M，需先复核目标假设并拆解产能与产品适配。\n- **质量短板集中在健康险与意外险：** 健康险赔付率 **61.6%**，12 个月均在 60.0%–63.6%，且各渠道、各区域都偏高，属于持续性结构问题 [2][9]；意外险续保率 **84.2%**、健康险 **88.3%**，均低于组合均值 [3][18]。意外险与健康险合计只占保费 **17.1%**，却贡献 **57.5%** 的失效保单。\n\n**优先级：** 按「高风险/高影响 → 目标缺口 → 效率优化」推进：先治理健康险赔付，再修复投连险/重疾险缺口并提升续保，最后优化渠道费用效率 [16]。"
         },
         {
-          "title": "保费与增长",
-          "prompt": "量化全年保费增长，并指出最强和最弱的月份。",
-          "content": "- 2025-01 是保费最高的月份，达到 **¥145.0M**；2025-02 最低，为 **¥77.2M**。\n- 一季度与四季度贡献了年末冲刺；二月的回落与春节假期一致。\n- 增长主要由 数字渠道 驱动，其保费占比最高 [4]。"
+          "title": "保费增长与目标缺口：年金领增，投连险缺口最大",
+          "prompt": "量化全年保费增长、月度节奏与目标缺口，定位最大缺口来源并避免无证据归因。",
+          "content": "**全年保费与月度节奏：** 2025 年保费 **¥1357.94M**，较 2024 年 ¥1200.61M 增加 **¥157.33M（+13.1%）**；目标 ¥1368.63M，达成 **99.22%**，缺口 **-¥10.68M** [3]。月度同比稳定在 12.8%–13.4%，月度目标达成 98.9%–99.4%。1 月 **¥145.0M** 最高，2 月 **¥77.2M** 最低（较 1 月 -46.8%），3 月回升至 ¥119.8M；季度规模 Q4 ¥371.7M > Q1 ¥342.0M > Q2 ¥323.6M > Q3 ¥320.7M。数据不含节假日日历，2 月回落不能直接归因“春节”，需结合业务日历核实 [14]。\n\n**增长拆解：** 增量中，年金险 **+¥57.3M**（贡献 36.4%）、投连险 **+¥37.9M**（24.1%）、寿险 **+¥28.9M**（18.4%）、健康险 +¥22.5M（14.3%）；年金险和投连险合计贡献 **60.5%**。渠道端，数字渠道增量 ¥44.6M（28.3%）居首，银保、代理、经纪分别贡献 26.6%、25.1%、20.0%，且四渠道同比均在 13.1%–13.2%，增长并非由单一渠道驱动。\n\n**目标缺口桥：** 按“年度目标 → 产品线偏差 → 实际保费”的顺序阅读，正值为超额贡献、负值为缺口 [5]；全年实际较目标少 **¥10.68M**。分产品：年金险 **+¥28.1M**、寿险 **+¥9.8M**、意外险 +¥0.4M；投连险 **-¥29.9M**、重疾险 **-¥13.6M**、健康险 **-¥5.6M**。\n\n**缺口归因先做验证：** 投连险五个区域达成率 87.9%–88.4%、四个渠道 88.0%–88.3%，是普遍性未达标；其目标隐含较 2024 年 +37.1%，实际 +20.8%，应优先复核目标假设，并按区域、渠道、月份拆解新单、续保与产能 [14]。重疾险区域达成 92.8%–93.1%、渠道 92.7%–93.2%，同比 +5.2% 明显低于目标隐含 +13.2%，同属普遍性缺口。知识库要求归因以查询数据为依据，不可在无证据时假设市场原因 [14]；当前数据也不含市场或竞品字段。"
         },
         {
-          "title": "产品盈利",
-          "prompt": "按保费、赔付率和成本率对比各产品。",
-          "content": "- **年金险** 保费贡献最高；**健康险** 赔付率最高，为 **61.6%** [2]。\n- 健康险与重疾险的赔付结构较高；年金险和投连险盈利性更好，但对市场更敏感。\n- 佣金与费用率在代理人和银保渠道最高 [4]。"
+          "title": "产品结构与承保质量：规模、赔付与费用三维度",
+          "prompt": "从保费规模、增长、目标达成、赔付率、费用率与续保率综合评估各产品线。",
+          "content": "评价产品结构应同时观察规模、增长、目标达成、赔付与费用，不能仅凭保费占比判断价值 [7]。赔付率为「赔付支出 ÷ 总保费」，费用率为「佣金 + 费用」÷ 总保费，均为演示口径 [6]。\n\n| 产品线 | 保费(¥M) | 占比 | 同比 | 目标达成 | 赔付率 | 费用率 | 续保率 |\n|---|---:|---:|---:|---:|---:|---:|---:|\n| 年金险 | 376.8 | 27.8% | +17.9% | 108.0% | 24.5% | 20.0% | 96.3% |\n| 寿险 | 350.3 | 25.8% | +9.0% | 102.9% | 42.3% | 20.1% | 93.3% |\n| 投连险 | 220.5 | 16.2% | +20.8% | 88.1% | 17.2% | 20.0% | 90.0% |\n| 健康险 | 182.9 | 13.5% | +14.0% | 97.0% | 61.6% | 20.1% | 88.3% |\n| 重疾险 | 179.0 | 13.2% | +5.2% | 92.9% | 37.8% | 20.0% | 91.4% |\n| 意外险 | 48.4 | 3.6% | +4.0% | 100.9% | 27.1% | 20.1% | 84.2% |\n\n- **年金险是“规模 + 达成 + 质量”三项俱佳的主力：** 保费 376.8M（27.8%）居首，同比 +17.9%，达成 108.0%、超额 +¥28.1M；赔付率 24.5% 为第二低，续保率 96.3% 最高，续期保费占比 58.0%。但单一产品占比接近三成、前三大产品线合计 69.8%，需同步检查费用、退保/续保与集中度风险 [20]。\n- **投连险增长最快、赔付率最低，但目标缺口最大：** 同比 +20.8%、赔付率 17.2%、费用率 20.0%，承保端指标相对健康；但达成 88.1%、缺口 -¥29.9M，增长并未转化为目标达成 [5]。其缺口在区域与渠道上普遍存在，先复核目标假设与产能，而不是简单归因市场 [14]。\n- **健康险是首要赔付风险：** 赔付率 61.6%，高于组合 34.75% 约 26.9pp，也高于次高的寿险 42.3% 约 19.3pp；费用率 20.1% 与其他产品接近，问题集中在赔付端而非费用端 [2][6]。\n- **寿险次高赔付、重疾险增长偏弱：** 寿险赔付率 42.3% 为第二高，但达成 102.9%、续保 93.3% 尚稳；重疾险同比仅 +5.2%、达成 92.9%、缺口 -¥13.6M，需按区域、渠道复盘目标与产能。从数据看重疾险赔付率 37.8% 仅高于组合约 3pp，并非最高赔付组。\n- **意外险规模小但留存最弱：** 保费 48.4M（3.6%）、达成 100.9%、赔付率 27.1% 可控；但续保率 84.2% 最低、失效 1,766 单，需把获客质量与续保运营纳入经营。\n\n从承保端监控口径看，投连险（17.2%）与年金险（24.5%）赔付率最低、费用率均约 20%，相对空间较好；但该口径不含投资收益、资本成本等，不能直接等同净利润 [6]。"
         },
         {
-          "title": "区域与渠道表现",
-          "prompt": "对区域和渠道排序，并识别集中度。",
-          "content": "- **华东** 是最大区域；**数字渠道** 是最大渠道 [4]。\n- 区域表现与人口和代理人密度相关；西南地区渗透率较低但增长潜力较大 [4]。\n- 数字渠道的新客户获取效率最高，代理人和银保渠道贡献的保费最大。"
+          "title": "区域与渠道效率：区域均衡，渠道费用分化",
+          "prompt": "从规模、质量、效率三维度比较区域与渠道，识别可行动的效率差异。",
+          "content": "按“规模、质量、效率”三维度评价渠道与区域，而不是只看保费排行 [4]；费用效率以（佣金 + 费用）÷ 总保费衡量 [6]。\n\n**区域：整体均衡，差异有限。** 华东保费 389.7M（28.7%）最大，其后为华南 310.1M（22.8%）、华北 257.1M（18.9%）、华中 220.2M（16.2%）、西南 180.8M（13.3%）。五区域同比 12.9%–13.4%、目标达成 99.0%–99.4%、赔付率 34.4%–34.9%、费用率 20.0%–20.1%、续保率 90.4%–90.7%，差距很小。西南是规模最小的区域，但当前数据不含人口、代理人密度、渗透率等字段，不能据此断言其“增长潜力较大”；若要按区域策略判断高潜低份额，应先补充覆盖率、产能与客户运营数据 [13][8]。\n\n| 渠道 | 保费(¥M) | 占比 | 同比 | 赔付率 | 费用率 | 续保率 | 新客户数 |\n|---|---:|---:|---:|---:|---:|---:|---:|\n| 数字渠道 | 386.4 | 28.5% | +13.1% | 34.9% | 16.2% | 90.2% | 23,667 |\n| 银保渠道 | 358.7 | 26.4% | +13.2% | 34.5% | 18.3% | 91.4% | 10,280 |\n| 代理人 | 341.1 | 25.1% | +13.1% | 34.7% | 25.1% | 90.3% | 13,353 |\n| 经纪渠道 | 271.8 | 20.0% | +13.1% | 34.9% | 21.4% | 90.4% | 8,640 |\n\n- **数字渠道：获客规模与费用率领先，单客价值偏低。** 保费 386.4M 第一，新客 23,667 人第一，费用率 16.2% 最低；但每新客保费约 ¥0.016M（约 1.6 万元），不足银保 ¥0.035M（约 3.5 万元）的一半。其新客 61.4% 来自意外险（9,088 人，续保率 84.0%）与健康险（5,448 人，赔付率 61.7%），说明“获客效率高”主要体现在人数和费用率，须同时管理新客质量与留存 [12]。\n- **银保渠道：规模第二、质量稳健。** 保费 358.7M、同比 +13.2% 为四渠道最高，赔付率 34.5% 最低，续保率 91.4% 最高，费用率 18.3% 第二低，是规模与质量较均衡的渠道。\n- **代理人：规模第三，但费用率最高。** 保费 341.1M，费用率 25.1%，其中佣金率 16.2%、远高于数字渠道 7.3%；经纪渠道费用率 21.4% 次之，银保 18.3% 第三。四渠道费用（expenses）率均约 9%，费用率差异主要来自佣金；应优先复盘代理人与经纪渠道的佣金结构 [6][12]。"
         },
         {
-          "title": "赔付与流失风险",
-          "prompt": "揭示赔付、流失和集中度风险。",
-          "content": "- 组合赔付率为 **34.7%**；风险最高的产品是 **健康险**。健康险和重疾险对赔付通胀更敏感 [2]。\n- 续保率为 **90.6%**；续保观察清单列出了低于组合平均的产品和区域 [3]。\n- 保费集中度较高：最大产品和最大区域合计占比较高。"
+          "title": "赔付与续保风险：健康险与意外险是重点",
+          "prompt": "识别持续性赔付风险、低续保组合与集中度，说明证据和观察指标。",
+          "content": "**赔付率：组合 34.75%，健康险单独构成风险层。** 按「赔付支出 ÷ 总保费」简化口径，组合赔付率 34.75%，并非综合成本率 [6]。健康险赔付率 61.6%，高于组合 26.9pp、高于次高寿险（42.3%）19.3pp；12 个月区间 60.0%–63.6%、四渠道 61.4%–61.9%、五区域 61.3%–61.8%，呈全周期、全渠道、全区域持续性偏高，不能按单月或单区域异常处理 [9]。健康险续保率 88.3%（低于组合均值）、失效 1,618 单，需把赔付率、续保率、核保拒保率与理赔时效联动监控 [2][11]。\n\n**赔付结构：** 赔付率排序为健康险 61.6% > 寿险 42.3% > 重疾险 37.8% > 意外险 27.1% > 年金险 24.5% > 投连险 17.2%；健康险是唯一显著高于组合的产品，寿险次之，重疾险仅略高于组合。\n\n**续保与失效：组合平均 90.59%，问题集中在意外险和健康险。** 平均续保率按行级续保百分比计算 [3]；全年失效保单 5,881 单。意外险续保率 84.2% 最低（失效 1,766 单，续期保费占比仅 25.1%），健康险 88.3%（失效 1,618 单），投连险 90.0% 也低于组合；寿险 93.3%、重疾险 91.4%、年金险 96.3% 高于组合。意外险与健康险合计只占保费 17.1%，却贡献 57.5% 的失效保单。按产品×区域看，意外险 83.8%–84.5%、健康险 87.9%–88.5%，五个区域均低于组合均值；最低组合为意外险·华中 83.8%、意外险·华北 84.0%、健康险·华北 87.9%。区域整体续保率仅 90.4%–90.7%，差异很小，应先按产品×区域组合分层，再核查统计期间、样本量与失效原因，不宜仅凭区域均值下定论 [18]。\n\n**集中度：** 单一最大产品线年金险占 27.8%，最大区域华东占 28.7%，最大渠道数字渠道占 28.5%，均未超过 30%；但前三大产品线合计 69.8%、前三大区域合计 70.5%、前两大渠道合计 54.9%，头部集中明显。年金险规模大、赔付率低、续保率高，但需同时检查渠道费用、退保/续保与集中度风险 [20]。"
         },
         {
-          "title": "行动建议",
-          "prompt": "给出三到五条按优先级排序、可衡量影响的具体行动。",
-          "content": "1. **对 健康险 重新定价或核保** — 目标赔付率下降 2–3 个百分点；按月监控 [2]。\n2. **在财富渠道增长年金险和投连险** — 利润率最高且目标缺口最大 [5]。\n3. **在续保率最低的区域启动续保活动** — 目标提升 1–2 个百分点 [3]。\n4. **将数字渠道获客转向健康险和意外险组合** — 降低获客成本，提升新客户数。\n5. **复盘代理人和银保渠道成本率** — 在当前保费规模下，1 个百分点的佣金效率约等于 ¥13.6M [4]。"
+          "title": "下季度行动清单：先治赔付，再补缺口，后提效率",
+          "prompt": "给出三到五条按优先级排序、可衡量、可追踪且合规的行动。",
+          "content": "行动排序遵循“先处理高风险/高影响，再弥补目标缺口，最后做效率优化” [16]；每项行动都应有负责人、截止日期、可验证指标与数据来源，并进入季度行动台账 [15][17]。以下目标值为建议管理目标或静态测算，不是预测或承诺。\n\n1. **健康险赔付治理（P0｜产品、核保、理赔联合）** — 以健康险赔付率为核心验收指标，建议季度目标下降 **2–3pp**（管理层目标，需精算/财务校准；按 2025 年健康险保费 182.9M 静态换算，约对应 ¥3.7–5.5M 赔付减少）。先按区域、渠道、月份拆解，再复核高频小额、重复理赔及异常医院/科室，核保端检查健康告知、保额与收入匹配、逆选择迹象，采取核保规则、免赔额/等待期、理赔调查等组合措施并保留合规审批 [10]。建立月度“赔付率—续保率—核保拒保率—理赔时效”四联动看板 [11]。\n2. **投连险与重疾险目标缺口修复（P1｜产品、渠道联合）** — 两项合计负缺口 **-¥43.5M**，是最大负贡献。投连险缺口 -¥29.9M，且五区域、四渠道普遍约 88% 达成；其目标隐含同比 +37.1% 而实际 +20.8%，应先复核目标假设，再按区域、渠道、月度拆解新单不足、续保下滑或渠道产能约束，不预设市场原因 [14]。重疾险缺口 -¥13.6M、同比仅 +5.2%（目标隐含 +13.2%），同样先做月度与渠道拆解。阶段情景目标：两项达成率均回升至 95%，静态测算可补回约 ¥21.4M 保费、覆盖当前 ¥10.68M 缺口（仅为情景测算）。季度末以同一口径重算缺口桥，验证改善是否真实发生 [15]。年金险已超额达成，可在适当性、风险揭示与集中度约束下发挥增长引擎作用；对年金险、投连险须核验销售适当性、风险揭示与客户确认留痕 [20][21]。\n3. **意外险与健康险续保专项（P1｜客户经营、渠道联合）** — 优先处理低续保组合：意外险·华中 83.8%、意外险·华北 84.0%、健康险·华北 87.9%；先核对统计期间与样本量，再按失效原因拆分为价格敏感、保障不匹配、服务响应、缴费提醒失效、渠道服务中断等 [18]。按 SOP 在到期前 30–60 天分级触达，优先高保额、长期缴与多次沟通失败客户，并确保销售合规 [19]。建议组合续保率目标提升 **1–2pp**（管理目标）；按周抽查服务记录，按月看续保率、失效保单数、投诉率、服务响应时长，防止“续保提升但投诉上升” [19][22]。\n4. **数字渠道从“新客数量”转向“新客质量与留存”（P2｜数字渠道、客户经营）** — 数字渠道保费 386.4M、新客 23,667 人、费用率 16.2% 均具优势；但每新客保费约 1.6 万元、不足银保（约 3.5 万元）的一半，新客 61.4% 集中在意外险与健康险，而数字渠道意外险续保 84.0%、健康险赔付 61.7%。建议保留低成本获客优势，同时将考核从新客数扩展到每新客保费、12 个月续保/留存、投诉率与健康险赔付率；引导健康险、意外险新客向更高价值、更高续保产品组合转化，并强化适当性与风险揭示 [12][21]。\n5. **代理人、经纪渠道费用效率复盘（P2｜财务、渠道联合）** — 代理人总费用率 25.1% 最高（佣金率 16.2%，较数字渠道 7.3% 高 8.9pp），经纪渠道 21.4% 次之，银保 18.3%、数字 16.2%；四渠道费用（expenses）率均约 9%，差异主要来自佣金。按 2025 年保费测算，总费用率每降低 1pp 约相当于 ¥13.58M（静态换算，不是可实现利润）。建议以“规模、质量、效率”三维复盘代理人佣金结构与银保激励效率，验收指标包括费用率、单位保费费用、新客质量与续保率；渠道费用口径来自演示数据，任何激励政策调整须经合规与预算审批 [4][6][12][23]。行动记录按问题、证据来源、行动、负责人、截止日期、验收指标和状态纳入台账 [17]。\n\n**复盘节奏：** 月度看健康险四联动与续保；双周看投连险、重疾险达成与缺口桥；季度末重算缺口桥、费用率与续保率，并对照行动台账区分自然波动与行动效果 [17][15][22]。本报告为演示数据与知识库框架下的管理分析，不替代正式财务、精算、合规或监管意见 [8][1]。"
         }
       ],
       "attachments": [
@@ -548,7 +606,7 @@
         }
       ],
       "createdAt": "2026-12-25T17:04:25Z",
-      "updatedAt": "2026-12-26T05:00:00Z",
+      "updatedAt": "2026-12-27T12:53:58.663Z",
       "citations": [
         {
           "id": "demo-cite-1",
@@ -624,8 +682,279 @@
           "query": "目标缺口桥 产品线",
           "score": null,
           "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-6",
+          "number": 6,
+          "chunkId": "demo-kdoc-metrics:2",
+          "documentId": "demo-kdoc-metrics",
+          "title": "指标口径与计算说明",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 经营分析手册",
+          "heading": "赔付率与费用率",
+          "snippet": "演示查询中的赔付率 loss_ratio_pct 采用「赔付支出 claims_paid ÷ 总保费 total_premium × 100」的简化口径，属于承保端监控指标，并非法定偿付能力或会计准则下的综合成本率。当赔付率上升时，应结合产品线、区域、渠道与理赔原因拆分，区分高频小额赔付和单笔大额异常。费用效率可参考佣金与费用合计占保费的比重。",
+          "content": "演示查询中的赔付率 loss_ratio_pct 采用「赔付支出 claims_paid ÷ 总保费 total_premium × 100」的简化口径，属于承保端监控指标，并非法定偿付能力或会计准则下的综合成本率。当赔付率上升时，应结合产品线、区域、渠道与理赔原因拆分，区分高频小额赔付和单笔大额异常。费用效率可参考佣金与费用合计占保费的比重。",
+          "query": "指标口径 赔付率 费用率",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-7",
+          "number": 7,
+          "chunkId": "demo-kdoc-metrics:1",
+          "documentId": "demo-kdoc-metrics",
+          "title": "指标口径与计算说明",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 经营分析手册",
+          "heading": "保费与产品结构",
+          "snippet": "premium_m 表示以百万元为单位的原保险保费收入，相关字段包括新单保费 new_premium_m 与续期保费 renewal_premium_m。产品线 product_line 用于区分寿险、健康险、年金险、意外险和投连险等业务。评价产品结构时，应同时观察规模、赔付与费用，不能仅以保费占比判断产品价值。",
+          "content": "premium_m 表示以百万元为单位的原保险保费收入，相关字段包括新单保费 new_premium_m 与续期保费 renewal_premium_m。产品线 product_line 用于区分寿险、健康险、年金险、意外险和投连险等业务。评价产品结构时，应同时观察规模、赔付与费用，不能仅以保费占比判断产品价值。",
+          "query": "指标口径 产品结构",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-8",
+          "number": 8,
+          "chunkId": "demo-kdoc-metrics:4",
+          "documentId": "demo-kdoc-metrics",
+          "title": "指标口径与计算说明",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 经营分析手册",
+          "heading": "阅读与数据边界",
+          "snippet": "以上指标由演示查询直接返回；在分析报告中引用数据时应说明查询范围和期间。知识库中的口径是解释框架，不替代正式财务、精算或监管意见。",
+          "content": "以上指标由演示查询直接返回；在分析报告中引用数据时应说明查询范围和期间。知识库中的口径是解释框架，不替代正式财务、精算或监管意见。",
+          "query": "阅读与数据边界",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-9",
+          "number": 9,
+          "chunkId": "demo-kdoc-health:1",
+          "documentId": "demo-kdoc-health",
+          "title": "健康险赔付风险复盘指引",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 核保理赔复盘",
+          "heading": "第一步：拆分赔付驱动",
+          "snippet": "按产品线、区域、渠道和月份查看赔付率 trend，确认是持续性偏高还是单月异常。建议同时抽取理赔件数、案均赔付、等待期出险和既往症相关标签，区分发生率上升与单笔大额赔付的影响。",
+          "content": "按产品线、区域、渠道和月份查看赔付率 trend，确认是持续性偏高还是单月异常。建议同时抽取理赔件数、案均赔付、等待期出险和既往症相关标签，区分发生率上升与单笔大额赔付的影响。",
+          "query": "健康险 赔付驱动",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-10",
+          "number": 10,
+          "chunkId": "demo-kdoc-health:2",
+          "documentId": "demo-kdoc-health",
+          "title": "健康险赔付风险复盘指引",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 核保理赔复盘",
+          "heading": "第二步：核保与理赔联动",
+          "snippet": "核保端应检查健康告知质量、保额与收入匹配度以及高风险渠道的逆选择迹象。理赔端应复核高频小额案件、重复理赔和异常医院或科室集中情况。对高赔付产品可采取提升核保规则、优化免赔额与等待期、加强理赔调查等组合措施；任何调整都应保留合规审批记录。",
+          "content": "核保端应检查健康告知质量、保额与收入匹配度以及高风险渠道的逆选择迹象。理赔端应复核高频小额案件、重复理赔和异常医院或科室集中情况。对高赔付产品可采取提升核保规则、优化免赔额与等待期、加强理赔调查等组合措施；任何调整都应保留合规审批记录。",
+          "query": "健康险 核保 理赔联动",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-11",
+          "number": 11,
+          "chunkId": "demo-kdoc-health:3",
+          "documentId": "demo-kdoc-health",
+          "title": "健康险赔付风险复盘指引",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 核保理赔复盘",
+          "heading": "第三步：设定观察指标",
+          "snippet": "建议建立月度赔付率、续保率、核保拒保率与理赔时效四联动看板。若赔付率较高但续保率稳定，优先从理赔与产品定价寻找原因；若赔付率和退保同时恶化，需评估销售误导或产品适配问题。",
+          "content": "建议建立月度赔付率、续保率、核保拒保率与理赔时效四联动看板。若赔付率较高但续保率稳定，优先从理赔与产品定价寻找原因；若赔付率和退保同时恶化，需评估销售误导或产品适配问题。",
+          "query": "健康险 观察指标",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-12",
+          "number": 12,
+          "chunkId": "demo-kdoc-channel:1",
+          "documentId": "demo-kdoc-channel",
+          "title": "区域与渠道费用效率看板",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 渠道经营手册",
+          "heading": "建议的对比维度",
+          "snippet": "代理人、经纪渠道、银保渠道和数字渠道的客户结构与服务成本不同。可比较各单位保费、赔付率、佣金和费用合计占保费的比例，以及新客获取数量和续保率。数字渠道通常费用率较低，但应关注客户投诉和服务体验；线下渠道的续保和复杂产品服务可能更强，但需控制高费用。",
+          "content": "代理人、经纪渠道、银保渠道和数字渠道的客户结构与服务成本不同。可比较各单位保费、赔付率、佣金和费用合计占保费的比例，以及新客获取数量和续保率。数字渠道通常费用率较低，但应关注客户投诉和服务体验；线下渠道的续保和复杂产品服务可能更强，但需控制高费用。",
+          "query": "渠道 对比维度",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-13",
+          "number": 13,
+          "chunkId": "demo-kdoc-channel:2",
+          "documentId": "demo-kdoc-channel",
+          "title": "区域与渠道费用效率看板",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 渠道经营手册",
+          "heading": "区域策略",
+          "snippet": "对高保费、高赔付或高费用的区域，按「赔付出清」「费用压降」「渠道结构调整」分别制定行动。高潜低份额区域可从培训、产品适配和客户运营入手提升覆盖率，同时设置阶段目标并跟踪。",
+          "content": "对高保费、高赔付或高费用的区域，按「赔付出清」「费用压降」「渠道结构调整」分别制定行动。高潜低份额区域可从培训、产品适配和客户运营入手提升覆盖率，同时设置阶段目标并跟踪。",
+          "query": "区域策略",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-14",
+          "number": 14,
+          "chunkId": "demo-kdoc-target:2",
+          "documentId": "demo-kdoc-target",
+          "title": "目标缺口桥与经营差距解读",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 目标管理手册",
+          "heading": "如何归因",
+          "snippet": "对负贡献产品线，进一步按区域、渠道和月份拆分，区分目标设定偏高、新单不足、续保下滑或渠道产能不足。归因结论需要以查询数据为依据，不可在没有证据时假设市场原因。对正贡献产品线，也要检查其赔付率与费用率是否健康。",
+          "content": "对负贡献产品线，进一步按区域、渠道和月份拆分，区分目标设定偏高、新单不足、续保下滑或渠道产能不足。归因结论需要以查询数据为依据，不可在没有证据时假设市场原因。对正贡献产品线，也要检查其赔付率与费用率是否健康。",
+          "query": "目标缺口 归因",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-15",
+          "number": 15,
+          "chunkId": "demo-kdoc-target:3",
+          "documentId": "demo-kdoc-target",
+          "title": "目标缺口桥与经营差距解读",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 目标管理手册",
+          "heading": "行动建议",
+          "snippet": "根据缺口贡献排序，优先改进对整体缺口影响最大的产品线；为每条行动指定负责人、时间表和可验证指标。下个复盘周期使用同一口径重算缺口桥，验证改善是否真实发生。",
+          "content": "根据缺口贡献排序，优先改进对整体缺口影响最大的产品线；为每条行动指定负责人、时间表和可验证指标。下个复盘周期使用同一口径重算缺口桥，验证改善是否真实发生。",
+          "query": "目标缺口 行动建议",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-16",
+          "number": 16,
+          "chunkId": "demo-kdoc-action:1",
+          "documentId": "demo-kdoc-action",
+          "title": "季度经营复盘行动手册",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 经营行动手册",
+          "heading": "行动优先级",
+          "snippet": "第一步处理高风险与高影响事项：赔付率异常、合规风险和关键客户流失。第二步关注对目标达成缺口贡献最大的产品线与区域。第三步进行效率优化，如渠道费用结构、续保运营和数字化服务体验。每项行动用影响范围与闭环周期排序。",
+          "content": "第一步处理高风险与高影响事项：赔付率异常、合规风险和关键客户流失。第二步关注对目标达成缺口贡献最大的产品线与区域。第三步进行效率优化，如渠道费用结构、续保运营和数字化服务体验。每项行动用影响范围与闭环周期排序。",
+          "query": "经营复盘 行动优先级",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-17",
+          "number": 17,
+          "chunkId": "demo-kdoc-action:2",
+          "documentId": "demo-kdoc-action",
+          "title": "季度经营复盘行动手册",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 经营行动手册",
+          "heading": "记录与跟踪",
+          "snippet": "建议行动台账包含问题描述、证据来源、行动描述、负责人、截止日期、验收指标和状态。下一周期复盘时，对比行动完成情况与核心指标变化，区分自然波动与行动效果。",
+          "content": "建议行动台账包含问题描述、证据来源、行动描述、负责人、截止日期、验收指标和状态。下一周期复盘时，对比行动完成情况与核心指标变化，区分自然波动与行动效果。",
+          "query": "行动台账 跟踪",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-18",
+          "number": 18,
+          "chunkId": "demo-kdoc-renewal:1",
+          "documentId": "demo-kdoc-renewal",
+          "title": "续保率与客户留存管理规范",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 客户经营 SOP",
+          "heading": "预警与归因",
+          "snippet": "当某产品线或区域的续保率低于组合均值时，先核对统计期间与样本量，避免把小样本波动当成趋势。随后按失效原因拆分为价格敏感、保障不匹配、服务响应、缴费提醒失效和渠道服务中断等类别，形成归因清单。",
+          "content": "当某产品线或区域的续保率低于组合均值时，先核对统计期间与样本量，避免把小样本波动当成趋势。随后按失效原因拆分为价格敏感、保障不匹配、服务响应、缴费提醒失效和渠道服务中断等类别，形成归因清单。",
+          "query": "续保率 预警与归因",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-19",
+          "number": 19,
+          "chunkId": "demo-kdoc-renewal:2",
+          "documentId": "demo-kdoc-renewal",
+          "title": "续保率与客户留存管理规范",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 客户经营 SOP",
+          "heading": "经营动作",
+          "snippet": "对到期前 30 至 60 天的保单分级触达，优先联系高保额、长期缴和多次沟通失败客户。为高潜客户提供保障回顾和适当的产品升级建议，同时确保销售过程合规。每周抽查服务记录与客户反馈，追踪续保率改善情况。",
+          "content": "对到期前 30 至 60 天的保单分级触达，优先联系高保额、长期缴和多次沟通失败客户。为高潜客户提供保障回顾和适当的产品升级建议，同时确保销售过程合规。每周抽查服务记录与客户反馈，追踪续保率改善情况。",
+          "query": "续保 经营动作",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-20",
+          "number": 20,
+          "chunkId": "demo-kdoc-annuity:1",
+          "documentId": "demo-kdoc-annuity",
+          "title": "年金险经营与产品结构解读",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 产品经营手册",
+          "heading": "规模不等于全部绩效",
+          "snippet": "如果年金险保费占比高但赔付率低，其对当期承保利润相对有利；但同时要检查渠道费用率、退保与续保表现，避免依赖单一产品形成集中度风险。新增年金险保费应观察新单与续期结构，评价业务增长的可持续性。",
+          "content": "如果年金险保费占比高但赔付率低，其对当期承保利润相对有利；但同时要检查渠道费用率、退保与续保表现，避免依赖单一产品形成集中度风险。新增年金险保费应观察新单与续期结构，评价业务增长的可持续性。",
+          "query": "年金险 规模与绩效",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-21",
+          "number": 21,
+          "chunkId": "demo-kdoc-compliance:1",
+          "documentId": "demo-kdoc-compliance",
+          "title": "销售合规与数据使用提醒",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 合规提示（模拟）",
+          "heading": "销售适当性",
+          "snippet": "保险销售应基于客户真实需求和风险承受能力，避免夸大收益、承诺不确定分红或使用误导性话术。对年金险、投连险等产品，应特别核验销售适当性、风险揭示与客户确认留痕。",
+          "content": "保险销售应基于客户真实需求和风险承受能力，避免夸大收益、承诺不确定分红或使用误导性话术。对年金险、投连险等产品，应特别核验销售适当性、风险揭示与客户确认留痕。",
+          "query": "销售适当性",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-22",
+          "number": 22,
+          "chunkId": "demo-kdoc-renewal:3",
+          "documentId": "demo-kdoc-renewal",
+          "title": "续保率与客户留存管理规范",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 客户经营 SOP",
+          "heading": "衡量改进",
+          "snippet": "建议同时观察续保率、失效保单数、客户投诉率和平均服务响应时长。若续保率提升但投诉率上升，应检查是否采用过度营销或不当承诺；若续保率下降且退保/停缴增加，应评估产品竞争力与费用压力。",
+          "content": "建议同时观察续保率、失效保单数、客户投诉率和平均服务响应时长。若续保率提升但投诉率上升，应检查是否采用过度营销或不当承诺；若续保率下降且退保/停缴增加，应评估产品竞争力与费用压力。",
+          "query": "续保 衡量改进",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "demo-cite-23",
+          "number": 23,
+          "chunkId": "demo-kdoc-channel:3",
+          "documentId": "demo-kdoc-channel",
+          "title": "区域与渠道费用效率看板",
+          "sourceType": "demo",
+          "source": "Data Studio 演示知识库 / 渠道经营手册",
+          "heading": "复盘纪律",
+          "snippet": "分析报告应明确数据期间和缺失情况。渠道费用口径来自演示数据，真实业务请按财务与监管口径调整。任何渠道激励政策应经过合规与预算审批。",
+          "content": "分析报告应明确数据期间和缺失情况。渠道费用口径来自演示数据，真实业务请按财务与监管口径调整。任何渠道激励政策应经过合规与预算审批。",
+          "query": "渠道 复盘纪律",
+          "score": null,
+          "addedAt": "2025-01-01T00:00:00.000Z"
         }
-      ]
+      ],
+      "reportTheme": "ivory"
     }
   ],
   "analysesTemplates": [],

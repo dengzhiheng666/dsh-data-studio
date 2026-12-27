@@ -41,7 +41,7 @@ function heatmapLegend(pivot) {
 export default function PivotView() {
   const studio = useStudio()
   const [dockCollapsed, toggleDock] = useSideDock('pivot')
-  const { doc, update, invoke, flushSave, tr, t, pushToast, askAI, getCachedResult, cacheResult, lang } = studio
+  const { doc, update, invoke, flushSave, tr, t, pushToast, getCachedResult, cacheResult, lang } = studio
   const queries = doc.queries || []
   const pivots = doc.pivots || []
   const activePivot = pivots.find((p) => p.id === doc.settings?.activePivotId) || pivots[0] || null
@@ -195,11 +195,6 @@ export default function PivotView() {
     downloadText(`${activePivot.name || 'pivot'}.csv`, lines.join('\r\n'), 'text/csv;charset=utf-8')
   }
 
-  function askPivot(instruction) {
-    if (!activePivot) return
-    askAI(`${instruction}\n\n当前透视表: ${activePivot.name} (${activePivot.id})\n数据集 queryId: ${activePivot.queryId}\n字段: ${columns.join(', ')}\n配置: ${JSON.stringify({ rows: activePivot.rows, columns: activePivot.columns, values: activePivot.values })}`)
-  }
-
   if (!queries.length) {
     return <div className="kds-view kds-view-center"><Empty icon="pivot" title={tr('pivotNoQueryTitle')} action={<Button kind="primary" onClick={() => update((prev) => ({ ...prev, settings: { ...(prev.settings || {}), activeTab: 'sql' } }))}>{tr('goToSql')}</Button>}>{tr('pivotNoQueryBody')}</Empty></div>
   }
@@ -244,7 +239,6 @@ export default function PivotView() {
           <Button size="sm" kind="ghost" icon="copy" onClick={duplicatePivot}>{tr('duplicate')}</Button>
           <Button size="sm" kind="ghost" icon="trash" onClick={deletePivot}>{tr('delete')}</Button>
           <div className="kds-toolbar-spacer" />
-          <Button size="sm" kind="ghost" icon="sparkles" onClick={() => askPivot(tr('pivotAiPrompt'))}>{tr('askAi')}</Button>
           <Button size="sm" kind="ghost" icon="refresh" onClick={refresh} disabled={loading}>{tr('refresh')}</Button>
         </div>
         <div className="kds-pivot-subbar">

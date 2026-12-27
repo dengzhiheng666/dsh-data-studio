@@ -4,6 +4,118 @@ All notable changes to Data Studio are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-27
+
+This release refines the daily interaction surface and turns analyses into
+deliverable reports. The bundled demo, README captures and product tour were
+refreshed for the new experience.
+
+### Added
+
+- **Dashboard direct manipulation.** Layout mode now lets you drag any KPI,
+  chart, pivot or note to a new grid position and resize it from eight edge and
+  corner handles, with a live grid placeholder and anchor-preserving collision
+  handling. In layout mode widgets are focusable: Tab selects a widget, arrow
+  keys move it and Shift+arrow keys resize it. The existing move/resize buttons,
+  per-widget settings and Auto arrange remain available from the selection bar.
+- **Optimize with DSH.** A dedicated dashboard action hands the current canvas,
+  grid dimensions and preservation rules to the native DSH agent, which can
+  rework hierarchy, alignment and spacing and write the result back.
+- **Linked demo filters.** The demo dashboard ships Product line, Region and
+  Channel filters stored in `dashboard.filters` / `dashboard.filterState`.
+  KPI cards, charts and pivots filter together over cached rows. Demo queries
+  were refined to expose the filter dimensions; dashboard query fetching now
+  uses the Host cap of 2,000 rows so the 1,440-row demo detail is complete.
+- **Right-click first agent workflow.** A dismissible global hint explains how
+  to right-click widgets, charts, cells, queries, results and report sections
+  to quote them for DSH Agent. Context-aware editable instructions are provided
+  for report sections, dashboard widgets, charts, cells and citations, and the
+  SQL result area has a right-click menu for quoting the full query result
+  (SQL, schema and rows).
+- **Waterfall Y-axis zoom.** The chart engine now computes an automatic focused
+  range using `min(lowest running total − padding, max total − 1.5 × largest
+  single change)` plus `niceTicks`, clipping bars cleanly when a manual range
+  excludes them. Charts expose `waterfallYMin` / `waterfallYMax` plus an Auto
+  range control in the inspector. The demo waterfall now starts around 1,300
+  instead of 0, making its change bars comparable.
+- **Report backgrounds.** Analysis opens in a polished Preview with four
+  visual themes: Ivory Executive, Deep Navy, Mist Blueprint and Midnight Brief.
+  The chosen `analysis.reportTheme` is shared by the preview and the HTML/PDF/Word
+  exports (JSON records the theme id); existing
+  outline templates (executive review, sales performance, data quality) remain
+  separate.
+- **Report export menu.** Export HTML, PDF (generated locally and downloaded
+  directly), Word `.docx`, Markdown or JSON from one menu. HTML/PDF/Word keep
+  the active theme, attached charts and citations; Word embeds charts as PNG
+  and formats headings, lists, tables, blockquotes, code and superscript
+  citations. PDF renders the report DOM in the browser and paginates at DOM
+  block boundaries; no print dialog is opened and nothing is uploaded.
+- **Generate & design with DSH.** A dedicated analysis action asks the native
+  agent to read the report, query real evidence, fill empty sections, preserve
+  real citations and choose one of the four report themes.
+
+### Changed
+
+- Removed generic Ask AI, AI draft, AI outline and AI build buttons from Data,
+  SQL, Pivot, Charts, Dashboard, Analysis and Automation. The SQL AI insights
+  pane and its quick prompts were removed; only dashboard **Optimize with DSH**
+  and analysis **Generate & design with DSH** remain as one-click agent flows.
+- Dashboard `filterState` is persisted on the dashboard asset. The demo summary
+  note is explicitly marked as full-scope so it is not mistaken for a filtered
+  total.
+- Promoted the accepted demo refinements into the shipped baseline in both
+  languages: the 12-widget dashboard now persists its compact 12-column,
+  21-row, fully packed hierarchy and canvas settings, and the six-section
+  analysis now opens in Ivory Executive with complete evidence-based narrative,
+  corrected findings and 23 resolved knowledge citations (the original five
+  citation snapshots are preserved).
+- Updated the guided tour and both READMEs, rebuilt the bilingual demo videos
+  from the new real captures and refreshed the UI screenshots for v0.3.0.
+- Bumped the plugin version to `0.3.0`; direct export dependencies are now
+  declared: `docx`, `html2pdf.js`, `jspdf` and `marked`.
+
+### Fixed
+
+- **Direct primary actions.** `New dashboard`, `New analysis`, `Add widget`,
+  `Run now`, `Add data source` and similar primary controls now perform their
+  labelled action on the first click. They no longer open an unlabelled menu that
+  also exposed generic agent hand-off; agent help lives in the right-click
+  reference menu and the two dedicated workflow buttons.
+- **Keyboard layout editing.** Widgets can be selected with Tab in layout mode;
+  arrow keys move them and Shift+arrow keys resize them, with focus styling and
+  bilingual labels.
+- **Narrow English chrome.** Sidebar layouts compact the tab strip, hide the
+  redundant demo status pill (the demo banner already states it), wrap the tab
+  strip below 1060 CSS px and group right-aligned toolbar actions so buttons keep
+  their labels and the export menu stays inside the pane. Tabs show a thin
+  scrollbar only when still overflowing.
+- **Readable light reports.** Muted labels in the Ivory, Navy and Mist report
+  themes were darkened to at least 4.5:1 contrast on paper and panel surfaces.
+- **Analysis workflow edge cases.** The report-generation prompt now resolves an
+  unbound dataset query from the workspace instead of sending the literal word
+  `none`; reversed waterfall Y bounds show an inline warning and fall back to the
+  automatic range; export menu placement is clamped to the plugin pane.
+- **Localised UI affordances.** Modal close, toast dismiss and spinner labels
+  follow the active language, and cell/menu wording consistently says “Quote …
+  for DSH Agent”.
+- **Dark-mode button contrast.** Primary buttons mapped their text to
+  hard-coded white while DSH's dark theme maps the brand-primary background to
+  near-white. They now use DSH's `button-primary-fill` and
+  `label-primary-foreground` tokens (with explicit hover tokens), and the
+  top-left brand mark uses a fixed teal gradient instead of the generic brand
+  alias.
+- Dashboard charts, pivots and KPIs no longer truncate demo data at 1,000 rows
+  while loading (raised to the Host limit of 2,000).
+- Saved SQL result references remain reachable after removing the AI insights
+  pane: right-click the result area or stats bar to quote the full result.
+
+### Quality
+
+- 202 automated tests pass, including new coverage for waterfall geometry and
+  clipping, dashboard filters and anchor-preserving layout, demo filter
+  baselines in both languages, report themes/exports, light-theme label contrast,
+  and entry-point cleanup.
+
 ## [0.2.0] - 2026-12-27
 
 ### Changed

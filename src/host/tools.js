@@ -698,7 +698,7 @@ export function registerStudioTools(ctx, service) {
       const requestedId = String(args?.referenceId || '').trim()
       const reference = findResultReference(state, requestedId)
       if (!reference) {
-        throw new StudioError(requestedId ? `query-result reference not found: ${requestedId}` : 'No Data Studio query-result reference is available in this conversation yet. Run a query in Data Studio, open AI Insights and click "Reference query result to DSH".', { kind: 'not_found' })
+        throw new StudioError(requestedId ? `query-result reference not found: ${requestedId}` : 'No Data Studio query-result reference is available in this conversation yet. Run a query in Data Studio, then right-click the result area and choose "Quote query result for DSH Agent".', { kind: 'not_found' })
       }
       const query = (state.queries || []).find((item) => item.id === reference.queryId) || null
       const source = (state.sources || []).find((item) => item.id === (query?.sourceId || reference.sourceId)) || null

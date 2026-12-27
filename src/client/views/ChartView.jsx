@@ -15,7 +15,7 @@ const NUMBER_FORMATS = ['auto', 'number', 'compact', 'percent', 'currency']
 export default function ChartView() {
   const studio = useStudio()
   const [dockCollapsed, toggleDock] = useSideDock('chart')
-  const { doc, update, invoke, flushSave, tr, t, pushToast, askAI, getCachedResult, cacheResult, isZh, lang } = studio
+  const { doc, update, invoke, flushSave, tr, t, pushToast, getCachedResult, cacheResult, isZh, lang } = studio
   const charts = doc.charts || []
   const pivots = doc.pivots || []
   const queries = doc.queries || []
@@ -113,11 +113,6 @@ export default function ChartView() {
     if (!activeChart) return { categories: [], series: [] }
     try { return chartDataForView(activeChart, { result, pivotTable, totalLabel: tr('total') }) } catch (e) { return { categories: [], series: [], error: String(e?.message ?? e) } }
   }, [activeChart, result, pivotTable, tr])
-
-  function askChart(instruction) {
-    if (!activeChart) return
-    askAI(`${instruction}\n\n当前图表: ${activeChart.name} (${activeChart.id})\n类型: ${activeChart.type}\n配置: ${JSON.stringify(activeChart)}\n可用字段: ${columns.join(', ')}`)
-  }
 
   if (!queries.length) {
     return <div className="kds-view kds-view-center"><Empty icon="chart" title={tr('chartNoQueryTitle')} action={<Button kind="primary" onClick={() => update((prev) => ({ ...prev, settings: { ...(prev.settings || {}), activeTab: 'sql' } }))}>{tr('goToSql')}</Button>}>{tr('chartNoQueryBody')}</Empty></div>
@@ -256,6 +251,18 @@ export default function ChartView() {
                     <label className="kds-config-field"><span>{tr('chartWaterfallRise')}</span><input className="kds-color-input" type="color" value={activeChart.waterfallRise || '#4c9f70'} onChange={(e) => patchChart({ waterfallRise: e.target.value })} aria-label={tr('chartWaterfallRise')} /></label>
                     <label className="kds-config-field"><span>{tr('chartWaterfallFall')}</span><input className="kds-color-input" type="color" value={activeChart.waterfallFall || '#d8675c'} onChange={(e) => patchChart({ waterfallFall: e.target.value })} aria-label={tr('chartWaterfallFall')} /></label>
                   </div>
+                  <div className="kds-config-label">{tr('chartWaterfallYRange')}</div>
+                  <div className="kds-config-grid">
+                    <label className="kds-config-field"><span>{tr('chartWaterfallYMin')}</span><TextInput type="number" step="any" value={activeChart.waterfallYMin ?? ''} placeholder={tr('chartAuto')} onChange={(e) => patchChart({ waterfallYMin: e.target.value === '' ? '' : Number(e.target.value) })} /></label>
+                    <label className="kds-config-field"><span>{tr('chartWaterfallYMax')}</span><TextInput type="number" step="any" value={activeChart.waterfallYMax ?? ''} placeholder={tr('chartAuto')} onChange={(e) => patchChart({ waterfallYMax: e.target.value === '' ? '' : Number(e.target.value) })} /></label>
+                  </div>
+                  <div className="kds-form-hint">{tr('chartWaterfallYHint')}</div>
+                  {activeChart.waterfallYMin !== '' && activeChart.waterfallYMin != null && activeChart.waterfallYMax !== '' && activeChart.waterfallYMax != null && Number(activeChart.waterfallYMin) >= Number(activeChart.waterfallYMax) ? (
+                    <div className="kds-form-hint kds-form-hint-warn" role="status">{tr('chartWaterfallYInvalid')}</div>
+                  ) : null}
+                  {(activeChart.waterfallYMin !== '' && activeChart.waterfallYMin != null) || (activeChart.waterfallYMax !== '' && activeChart.waterfallYMax != null) ? (
+                    <div style={{ marginTop: 6 }}><Button size="sm" kind="ghost" icon="refresh" onClick={() => patchChart({ waterfallYMin: '', waterfallYMax: '' })}>{tr('chartWaterfallYReset')}</Button></div>
+                  ) : null}
                 </>
               ) : null}
               {profile.box ? (
@@ -312,7 +319,6 @@ export default function ChartView() {
           <Button size="sm" kind="ghost" icon="copy" onClick={duplicateChart}>{tr('duplicate')}</Button>
           <Button size="sm" kind="ghost" icon="trash" onClick={deleteChart}>{tr('delete')}</Button>
           <div className="kds-toolbar-spacer" />
-          <Button size="sm" kind="ghost" icon="sparkles" onClick={() => askChart(tr('chartAiPrompt'))}>{tr('askAi')}</Button>
           <Button size="sm" kind="ghost" icon="refresh" onClick={refreshResult} disabled={loading}>{tr('refresh')}</Button>
         </div>
         {error ? <div className="kds-pad"><ErrorNote action={<Button size="sm" onClick={refreshResult}>{tr('retry')}</Button>}>{error}</ErrorNote></div> : null}
@@ -332,7 +338,7 @@ export default function ChartView() {
               <ChartHost chart={mergedChartConfig} data={chartData} height={420} showExport filename={activeChart.name || 'chart'} />
             </div>
           ) : (!loading && !chartData.error && !(usePivot && !linkedPivot) ? (
-            <Empty icon="chart" title={tr('chartNoDataTitle')} action={!usePivot ? <Button icon="sparkles" onClick={() => askChart(tr('chartAutoPrompt'))}>{tr('askAiToBuild')}</Button> : null}>{tr('chartNoDataBody')}</Empty>
+            <Empty icon="chart" title={tr('chartNoDataTitle')}>{tr('chartNoDataBody')}</Empty>
           ) : null)}
         </div>
       </div>

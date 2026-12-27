@@ -94,6 +94,8 @@ function safeChartConfig(chart) {
     waterfallTotal: c.waterfallTotal !== false,
     waterfallRise: c.waterfallRise || '',
     waterfallFall: c.waterfallFall || '',
+    waterfallYMin: c.waterfallYMin ?? '',
+    waterfallYMax: c.waterfallYMax ?? '',
     lightTheme: false,
   }
 }
