@@ -1,19 +1,19 @@
 <div align="center">
 
-<a href="docs/assets/readme/hero.zh.jpg" title="查看原图">
-  <img src="docs/assets/readme/hero.zh.jpg" alt="dsh-data-studio — 把数据，聊成答案。DeepSeek Harness 原生数据工作室" width="100%"  />
+<a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/hero.zh.jpg" title="查看原图">
+  <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/hero.zh.jpg" alt="dsh-data-studio — 把数据，聊成答案。DeepSeek Harness 原生数据工作室" width="100%"  />
 </a>
 
 # dsh-data-studio
 
 **把数据，聊成答案。** 停靠在 DeepSeek Harness 对话旁边的原生分析工作区：SQL、透视表、20 种图表、可拖拽仪表板、四套视觉主题的分析报告、带引用的知识库与自动化。原生 Agent 通过 15 个插件内工具，与你共用同一个工作区。
 
-<a href="https://www.npmjs.com/package/dsh-data-studio"><img src="docs/assets/badges/npm.svg" alt="npm version"></a>
-<a href="#quality"><img src="docs/assets/badges/tests.svg" alt="210 项测试通过"></a>
-<a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="Apache 2.0 许可证"></a>
-<a href="#quick-start"><img src="docs/assets/badges/dsh.svg" alt="DSH 0.4.x"></a>
-<a href="https://github.com/dengzhiheng666/dsh-data-studio/stargazers"><img src="docs/assets/badges/stars.svg" alt="GitHub stars"></a>
-<a href="https://dengzhiheng666.github.io/dsh-data-studio/"><img src="docs/assets/badges/architecture.svg" alt="交互式架构探索"></a>
+<a href="https://www.npmjs.com/package/dsh-data-studio"><img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/badges/npm.svg" alt="npm version"></a>
+<a href="#quality"><img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/badges/tests.svg" alt="210 项测试通过"></a>
+<a href="https://github.com/dengzhiheng666/dsh-data-studio/blob/main/LICENSE"><img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/badges/license.svg" alt="Apache 2.0 许可证"></a>
+<a href="#quick-start"><img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/badges/dsh.svg" alt="DSH 0.4.x"></a>
+<a href="https://github.com/dengzhiheng666/dsh-data-studio/stargazers"><img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/badges/stars.svg" alt="GitHub stars"></a>
+<a href="https://dengzhiheng666.github.io/dsh-data-studio/"><img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/badges/architecture.svg" alt="交互式架构探索"></a>
 
 <p>
   <a href="#demo">演示</a>&nbsp;·&nbsp;
@@ -24,11 +24,11 @@
   <a href="#agent">Agent 协作</a>&nbsp;·&nbsp;
   <a href="#security">安全</a>&nbsp;·&nbsp;
   <a href="#architecture">架构</a>&nbsp;·&nbsp;
-  <a href="CHANGELOG.md">更新日志</a>&nbsp;·&nbsp;
-  <a href="README.md">English</a>
+  <a href="https://github.com/dengzhiheng666/dsh-data-studio/blob/main/CHANGELOG.md">更新日志</a>&nbsp;·&nbsp;
+  <a href="https://github.com/dengzhiheng666/dsh-data-studio/blob/main/README.md">English</a>
 </p>
 
-<sub><b>v0.3.0</b> · 交互与报告交付精修版 · 8 个工作区 · 15 个原生 Agent 工具 · 4 套报告背景 · 5 种导出 · 已在 DSH 0.4.0-rc.1（Windows）验证</sub>
+<sub><b>v0.3.1</b> · 交互与报告交付精修版 · 8 个工作区 · 15 个原生 Agent 工具 · 4 套报告背景 · 5 种导出 · 已在 DSH 0.4.0-rc.1（Windows）验证</sub>
 
 </div>
 
@@ -55,11 +55,11 @@
 
 <div align="center">
 
-<a href="docs/assets/readme/demo.zh.gif" title="查看原图">
-    <img src="docs/assets/readme/demo.zh.gif" alt="dsh-data-studio 产品导览：可拖拽仪表板、联动筛选、聚焦的瀑布图、右键引用与原生 Agent、四套报告主题和五种导出" width="720"  />
+<a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/demo.zh.gif" title="查看原图">
+    <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/demo.zh.gif" alt="dsh-data-studio 产品导览：可拖拽仪表板、联动筛选、聚焦的瀑布图、右键引用与原生 Agent、四套报告主题和五种导出" width="720"  />
   </a>
 
-<sub>▶ <a href="docs/assets/readme/demo.zh.mp4"><b>观看完整高清导览（MP4，1440×810，51.6 秒）</b></a> · GIF 为 720×405 / 8fps 预览 · 画面来自内置保险演示工作区的真实界面。</sub>
+<sub>▶ <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/demo.zh.mp4"><b>观看完整高清导览（MP4，1440×810，51.6 秒）</b></a> · GIF 为 720×405 / 8fps 预览 · 画面来自内置保险演示工作区的真实界面。</sub>
 
 </div>
 
@@ -139,70 +139,70 @@ npm run check
 <table>
   <tr>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/dashboard.zh.jpg" title="查看原图">
-        <img src="docs/assets/readme/dashboard.zh.jpg" alt="数据工作室仪表板：联动筛选栏、KPI 卡片与自动聚焦 Y 轴的目标达成缺口瀑布图" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/dashboard.zh.jpg" title="查看原图">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/dashboard.zh.jpg" alt="数据工作室仪表板：联动筛选栏、KPI 卡片与自动聚焦 Y 轴的目标达成缺口瀑布图" width="100%"  />
       </a>
       <br/><sub><b>仪表板</b> — 产品线 / 区域 / 渠道联动筛选，KPI 与图表实时更新。</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/layout.zh.jpg" title="查看原图">
-        <img src="docs/assets/readme/layout.zh.jpg" alt="仪表板布局模式：选中控件的八向缩放手柄、拖拽提示与 DSH 优化布局按钮" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/layout.zh.jpg" title="查看原图">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/layout.zh.jpg" alt="仪表板布局模式：选中控件的八向缩放手柄、拖拽提示与 DSH 优化布局按钮" width="100%"  />
       </a>
       <br/><sub><b>布局模式</b> — 拖拽移动、拉边缩放，或交给 DSH 一键优化排版。</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/sql.zh.jpg" title="查看原图">
-        <img src="docs/assets/readme/sql.zh.jpg" alt="SQL 编辑器：语法高亮、已保存查询、只读状态与查询结果表" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/sql.zh.jpg" title="查看原图">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/sql.zh.jpg" alt="SQL 编辑器：语法高亮、已保存查询、只读状态与查询结果表" width="100%"  />
       </a>
       <br/><sub><b>SQL</b> — 结构感知补全、只读状态、结果筛选与右键引用。</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/relations.zh.jpg" title="查看原图">
-        <img src="docs/assets/readme/relations.zh.jpg" alt="跨 4 个 SQLite 演示库的交互式关系图：12 张表与 19 条关联" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/relations.zh.jpg" title="查看原图">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/relations.zh.jpg" alt="跨 4 个 SQLite 演示库的交互式关系图：12 张表与 19 条关联" width="100%"  />
       </a>
       <br/><sub><b>关系图</b> — 4 个库、12 张表与 19 条关联，可交互探索。</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/pivot.zh.jpg" title="查看原图">
-        <img src="docs/assets/readme/pivot.zh.jpg" alt="带字段面板、热力着色、行合计与列合计的透视表" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/pivot.zh.jpg" title="查看原图">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/pivot.zh.jpg" alt="带字段面板、热力着色、行合计与列合计的透视表" width="100%"  />
       </a>
       <br/><sub><b>透视表</b> — 拖拽字段、热力图、合计与数字格式。</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/charts.zh.jpg" title="查看原图">
-        <img src="docs/assets/readme/charts.zh.jpg" alt="目标达成缺口瀑布图：自动聚焦到约 1,300–1,380 的 Y 轴、清晰可比较的中间变化柱与右侧图表检查器" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/charts.zh.jpg" title="查看原图">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/charts.zh.jpg" alt="目标达成缺口瀑布图：自动聚焦到约 1,300–1,380 的 Y 轴、清晰可比较的中间变化柱与右侧图表检查器" width="100%"  />
       </a>
       <br/><sub><b>图表</b> — 20 种图表；瀑布图自动聚焦变化，也可手动设置 Y 轴起点/终点。</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/analysis.zh.jpg" title="查看原图">
-        <img src="docs/assets/readme/analysis.zh.jpg" alt="分析报告默认预览：象牙商务背景、封面、实时图表证据、可读章节与来源引用" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/analysis.zh.jpg" title="查看原图">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/analysis.zh.jpg" alt="分析报告默认预览：象牙商务背景、封面、实时图表证据、可读章节与来源引用" width="100%"  />
       </a>
       <br/><sub><b>分析</b> — 默认成品预览，带实时图表、引用与四套报告背景。</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/export.zh.jpg" title="查看原图">
-        <img src="docs/assets/readme/export.zh.jpg" alt="报告导出菜单：HTML、PDF、Word、Markdown 与 JSON 五种格式；HTML、PDF、Word 保留当前主题、图表与引用" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/export.zh.jpg" title="查看原图">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/export.zh.jpg" alt="报告导出菜单：HTML、PDF、Word、Markdown 与 JSON 五种格式；HTML、PDF、Word 保留当前主题、图表与引用" width="100%"  />
       </a>
       <br/><sub><b>报告导出</b> — HTML、PDF、Word、Markdown、JSON 全部本地生成；PDF 直接下载，不弹打印对话框。</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/knowledge.zh.jpg" title="查看原图">
-        <img src="docs/assets/readme/knowledge.zh.jpg" alt="知识库工作区：文档查看器、片段引用与文档列表" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/knowledge.zh.jpg" title="查看原图">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/knowledge.zh.jpg" alt="知识库工作区：文档查看器、片段引用与文档列表" width="100%"  />
       </a>
       <br/><sub><b>知识库</b> — 按工作区隔离的文档、排序摘录与引用快照。</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/automation.zh.jpg" title="查看原图">
-        <img src="docs/assets/readme/automation.zh.jpg" alt="自动化运行手册：月度计划，以及刷新、导出与日志等确定性步骤" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/automation.zh.jpg" title="查看原图">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/automation.zh.jpg" alt="自动化运行手册：月度计划，以及刷新、导出与日志等确定性步骤" width="100%"  />
       </a>
       <br/><sub><b>自动化</b> — 手动或定时刷新 / 导出 / 日志运行手册，保留运行历史。</sub>
     </td>
@@ -210,15 +210,15 @@ npm run check
 </table>
 
 <p align="center">
-  <a href="docs/assets/readme/themes.zh.jpg" title="查看原图">
-    <img src="docs/assets/readme/themes.zh.jpg" alt="四套报告视觉模板实拍：象牙商务、深海咨询、雾蓝数据、午夜简报" width="100%"  />
+  <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/themes.zh.jpg" title="查看原图">
+    <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/themes.zh.jpg" alt="四套报告视觉模板实拍：象牙商务、深海咨询、雾蓝数据、午夜简报" width="100%"  />
   </a>
   <br/><sub><b>四套报告背景</b> — 象牙商务、深海咨询、雾蓝数据、午夜简报；预览与 HTML、PDF、Word 导出共用同一主题，选择随分析保存。</sub>
 </p>
 
 <p align="center">
-  <a href="docs/assets/readme/data.zh.jpg" title="查看原图">
-    <img src="docs/assets/readme/data.zh.jpg" alt="数据浏览：保险销售数据表、列元数据与数据源管理器" width="100%"  />
+  <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/data.zh.jpg" title="查看原图">
+    <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/data.zh.jpg" alt="数据浏览：保险销售数据表、列元数据与数据源管理器" width="100%"  />
   </a>
   <br/><sub><b>数据浏览（数据 → 浏览）</b> — 对任意表筛选、搜索、排序与分页；可保存筛选后的只读快照，或生成对应 SQL。</sub>
 </p>
@@ -266,8 +266,8 @@ dsh-data-studio 不再用一排「问 AI」按钮打断界面，而是让**右�
 | 任意页面元素 | `elref_…` | `data_studio_element_reference` | 元素上下文、最新匹配资产、当前工作区上下文、精简资产清单与操作指引。报告章节、仪表板控件、图表和引用备注都会附带针对性的编辑指令。 |
 
 <p align="center">
-  <a href="docs/assets/readme/agent.zh.jpg" title="查看原图">
-    <img src="docs/assets/readme/agent.zh.jpg" alt="在分析报告封面右键：引用给 DSH Agent（只插入引用，不发送）或交给 DSH Agent 处理（引用 + 可编辑指令）" width="820"  />
+  <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/agent.zh.jpg" title="查看原图">
+    <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/agent.zh.jpg" alt="在分析报告封面右键：引用给 DSH Agent（只插入引用，不发送）或交给 DSH Agent 处理（引用 + 可编辑指令）" width="820"  />
   </a>
   <br/><sub><b>右键引用</b> — 右键报告章节、仪表板控件、图表、表格单元格、查询结果或 SQL 选区，把精确上下文带入原生对话。引用只插入输入框，不会自动发送。</sub>
 </p>
@@ -307,7 +307,7 @@ dsh-data-studio 不再用一排「问 AI」按钮打断界面，而是让**右�
 
 <p align="center">
   <a href="https://dengzhiheng666.github.io/dsh-data-studio/" title="打开交互式架构探索">
-    <img src="docs/assets/readme/architecture.zh.png" alt="架构图：DSH 对话与 Agent 调用 15 个插件内工具；React UI 与 Host StudioService 共用同一个工作区；Host 对工作区文件、数据库、知识库与现有 DSH 会话执行受控 I/O。" width="100%"  />
+    <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/architecture.zh.png" alt="架构图：DSH 对话与 Agent 调用 15 个插件内工具；React UI 与 Host StudioService 共用同一个工作区；Host 对工作区文件、数据库、知识库与现有 DSH 会话执行受控 I/O。" width="100%"  />
   </a>
 </p>
 
@@ -343,7 +343,7 @@ dsh-data-studio/
 
 </details>
 
-更完整的中文技术说明（含验证记录与实现细节）见 [`docs/DETAIL.md`](docs/DETAIL.md)。首版（v0.1.0）的归档功能说明保留在 [`docs/REFERENCE.en.md`](docs/REFERENCE.en.md)（仅作历史参考；部分工作流已在后续版本更新，以本 README 为准）。
+更完整的中文技术说明（含验证记录与实现细节）见 [`docs/DETAIL.md`](https://github.com/dengzhiheng666/dsh-data-studio/blob/main/docs/DETAIL.md)。首版（v0.1.0）的归档功能说明保留在 [`docs/REFERENCE.en.md`](https://github.com/dengzhiheng666/dsh-data-studio/blob/main/docs/REFERENCE.en.md)（仅作历史参考；部分工作流已在后续版本更新，以本 README 为准）。
 
 ---
 
@@ -360,7 +360,7 @@ npm run readme:check # 巡检 README 全部图片/徽章并做 GitHub GFM 渲染
 
 测试覆盖 SQL 守卫与写入意图边界、密钥处理、工作区隔离、快照生成、导入器、连接器错误路径、知识检索与引用、SQL diff / 审阅、图表选项与瀑布图 Y 轴、筛选 / 格式化、补全、仪表板布局与拖拽、演示联动筛选、报告主题 / 导出、i18n 与入口精简，以及导览的定位计算、步骤覆盖与存储降级。CI 使用 Node 24，执行 `npm ci` 与 `npm run check`；另有 `readme` 任务在每次 push 与 pull request 时运行 `npm run readme:check`。
 
-README 徽章是仓库内的 SVG（`docs/assets/badges/`，用 `npm run badges` 刷新，`npm run badges:check` 检测过期，定时运行的 `README badges` 工作流每天自动更新），不依赖第三方徽章站点。可启用 `.githooks/pre-push` 在推送前本地运行同一套巡检（`git config core.hooksPath .githooks`）。
+README 徽章是仓库内的 SVG（`docs/assets/badges/`），通过绝对 `raw.githubusercontent.com` 地址引用，因此在 GitHub 与 npmjs.com 都能正常显示（用 `npm run badges` 刷新，`npm run badges:check` 检测过期，定时运行的 `README badges` 工作流每天自动更新）。可启用 `.githooks/pre-push` 在推送前本地运行同一套巡检（`git config core.hooksPath .githooks`）。
 
 当前 **0.3.x** 系列 **210 / 210** 项测试通过。外部数据库服务器的实时集成测试仍不在此套件内，详见下一节。
 
@@ -428,6 +428,6 @@ Agent 没有直接写数据的工具。它可以读取上下文、查询、按�
 3. 运行 `npm run check`，行为变更请补充测试。
 4. 提交 Pull Request，说明动机、用户可见的变化与做过的验证。
 
-以 **Apache License 2.0** 许可发布。dsh-data-studio 衍生自 **武鲸（Kung Fu Whale）0.7.0**（Apache-2.0，© 2026 Zhiheng Deng），详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。DeepSeek Harness 及相关标识归其各自权利人所有。
+以 **Apache License 2.0** 许可发布。dsh-data-studio 衍生自 **武鲸（Kung Fu Whale）0.7.0**（Apache-2.0，© 2026 Zhiheng Deng），详见 [LICENSE](https://github.com/dengzhiheng666/dsh-data-studio/blob/main/LICENSE) 与 [NOTICE](https://github.com/dengzhiheng666/dsh-data-studio/blob/main/NOTICE)。DeepSeek Harness 及相关标识归其各自权利人所有。
 
-<p align="center"><sub>为 DeepSeek Harness 而建 · 本地优先 · <a href="CHANGELOG.md">更新日志</a> · <a href="README.md">English</a></sub></p>
+<p align="center"><sub>为 DeepSeek Harness 而建 · 本地优先 · <a href="https://github.com/dengzhiheng666/dsh-data-studio/blob/main/CHANGELOG.md">更新日志</a> · <a href="https://github.com/dengzhiheng666/dsh-data-studio/blob/main/README.md">English</a></sub></p>

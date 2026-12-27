@@ -1,19 +1,19 @@
 <div align="center">
 
-<a href="docs/assets/readme/hero.en.jpg" title="Open full-resolution image">
-  <img src="docs/assets/readme/hero.en.jpg" alt="dsh-data-studio — Your data, in dialogue. Native Data Studio for DeepSeek Harness." width="100%"  />
+<a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/hero.en.jpg" title="Open full-resolution image">
+  <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/hero.en.jpg" alt="dsh-data-studio — Your data, in dialogue. Native Data Studio for DeepSeek Harness." width="100%"  />
 </a>
 
 # dsh-data-studio
 
 **Your data, in dialogue.** A governed analytics workspace that docks beside your DeepSeek Harness conversations — with SQL, pivots, 20 chart types, a drag-and-resize dashboard, four visual report themes, a knowledge base and automations in one place. Your native DSH agent works in the same workspace through 15 plugin-local tools.
 
-<a href="https://www.npmjs.com/package/dsh-data-studio"><img src="docs/assets/badges/npm.svg" alt="npm version"></a>
-<a href="#quality"><img src="docs/assets/badges/tests.svg" alt="210 tests passing"></a>
-<a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="License Apache 2.0"></a>
-<a href="#quick-start"><img src="docs/assets/badges/dsh.svg" alt="DSH 0.4.x"></a>
-<a href="https://github.com/dengzhiheng666/dsh-data-studio/stargazers"><img src="docs/assets/badges/stars.svg" alt="GitHub stars"></a>
-<a href="https://dengzhiheng666.github.io/dsh-data-studio/"><img src="docs/assets/badges/architecture.svg" alt="Interactive architecture explorer"></a>
+<a href="https://www.npmjs.com/package/dsh-data-studio"><img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/badges/npm.svg" alt="npm version"></a>
+<a href="#quality"><img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/badges/tests.svg" alt="210 tests passing"></a>
+<a href="https://github.com/dengzhiheng666/dsh-data-studio/blob/main/LICENSE"><img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/badges/license.svg" alt="License Apache 2.0"></a>
+<a href="#quick-start"><img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/badges/dsh.svg" alt="DSH 0.4.x"></a>
+<a href="https://github.com/dengzhiheng666/dsh-data-studio/stargazers"><img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/badges/stars.svg" alt="GitHub stars"></a>
+<a href="https://dengzhiheng666.github.io/dsh-data-studio/"><img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/badges/architecture.svg" alt="Interactive architecture explorer"></a>
 
 <p>
   <a href="#demo">Demo</a>&nbsp;·&nbsp;
@@ -24,11 +24,11 @@
   <a href="#agent">Agent workflow</a>&nbsp;·&nbsp;
   <a href="#security">Security</a>&nbsp;·&nbsp;
   <a href="#architecture">Architecture</a>&nbsp;·&nbsp;
-  <a href="CHANGELOG.md">Changelog</a>&nbsp;·&nbsp;
-  <a href="README-zh-CN.md">简体中文</a>
+  <a href="https://github.com/dengzhiheng666/dsh-data-studio/blob/main/CHANGELOG.md">Changelog</a>&nbsp;·&nbsp;
+  <a href="https://github.com/dengzhiheng666/dsh-data-studio/blob/main/README-zh-CN.md">简体中文</a>
 </p>
 
-<sub><b>v0.3.0</b> · Interaction &amp; report delivery release · 8 workspaces · 15 native agent tools · 4 report themes · 5 export formats · Built-in bilingual demo · Verified on DSH 0.4.0-rc.1 (Windows)</sub>
+<sub><b>v0.3.1</b> · Interaction &amp; report delivery release · 8 workspaces · 15 native agent tools · 4 report themes · 5 export formats · Built-in bilingual demo · Verified on DSH 0.4.0-rc.1 (Windows)</sub>
 
 </div>
 
@@ -55,11 +55,11 @@
 
 <div align="center">
 
-<a href="docs/assets/readme/demo.en.gif" title="Open full-resolution image">
-    <img src="docs/assets/readme/demo.en.gif" alt="dsh-data-studio product tour: drag-and-resize dashboard, linked filters, focused waterfall, right-click references to the native agent, four report themes and five export formats" width="720"  />
+<a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/demo.en.gif" title="Open full-resolution image">
+    <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/demo.en.gif" alt="dsh-data-studio product tour: drag-and-resize dashboard, linked filters, focused waterfall, right-click references to the native agent, four report themes and five export formats" width="720"  />
   </a>
 
-<sub>▶ <a href="docs/assets/readme/demo.en.mp4"><b>Watch the full tour (MP4, 1440×810, 51.6 s)</b></a> · GIF is a 720×405 / 8fps preview · Real UI captures from the built-in insurance demo workspace.</sub>
+<sub>▶ <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/demo.en.mp4"><b>Watch the full tour (MP4, 1440×810, 51.6 s)</b></a> · GIF is a 720×405 / 8fps preview · Real UI captures from the built-in insurance demo workspace.</sub>
 
 </div>
 
@@ -139,70 +139,70 @@ Real captures from the bilingual insurance demo. Every screen below is part of t
 <table>
   <tr>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/dashboard.en.jpg" title="Open full-resolution image">
-        <img src="docs/assets/readme/dashboard.en.jpg" alt="Data Studio dashboard with product, region and channel filters, KPI cards and a zoomed target-gap waterfall" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/dashboard.en.jpg" title="Open full-resolution image">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/dashboard.en.jpg" alt="Data Studio dashboard with product, region and channel filters, KPI cards and a zoomed target-gap waterfall" width="100%"  />
       </a>
       <br/><sub><b>Dashboard</b> — linked product, region and channel filters update KPIs and exhibits together.</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/layout.en.jpg" title="Open full-resolution image">
-        <img src="docs/assets/readme/layout.en.jpg" alt="Dashboard layout mode with eight resize handles on a selected widget, drag hint and the Optimize with DSH action" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/layout.en.jpg" title="Open full-resolution image">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/layout.en.jpg" alt="Dashboard layout mode with eight resize handles on a selected widget, drag hint and the Optimize with DSH action" width="100%"  />
       </a>
       <br/><sub><b>Layout mode</b> — drag to move, pull an edge to resize, or let DSH rework the layout.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/sql.en.jpg" title="Open full-resolution image">
-        <img src="docs/assets/readme/sql.en.jpg" alt="SQL editor with syntax highlighting, saved queries, read-only status and query result table" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/sql.en.jpg" title="Open full-resolution image">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/sql.en.jpg" alt="SQL editor with syntax highlighting, saved queries, read-only status and query result table" width="100%"  />
       </a>
       <br/><sub><b>SQL</b> — schema-aware completion, read-only status, result tools and right-click references.</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/relations.en.jpg" title="Open full-resolution image">
-        <img src="docs/assets/readme/relations.en.jpg" alt="Interactive relationship graph across four demo SQLite databases with 12 tables and 19 links" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/relations.en.jpg" title="Open full-resolution image">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/relations.en.jpg" alt="Interactive relationship graph across four demo SQLite databases with 12 tables and 19 links" width="100%"  />
       </a>
       <br/><sub><b>Relationships</b> — 4 databases, 12 tables and 19 links in an explorable map.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/pivot.en.jpg" title="Open full-resolution image">
-        <img src="docs/assets/readme/pivot.en.jpg" alt="Pivot table with fields board, heatmap colouring, row totals and column totals" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/pivot.en.jpg" title="Open full-resolution image">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/pivot.en.jpg" alt="Pivot table with fields board, heatmap colouring, row totals and column totals" width="100%"  />
       </a>
       <br/><sub><b>Pivot</b> — drag-and-drop fields, heatmap, totals and number formats.</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/charts.en.jpg" title="Open full-resolution image">
-        <img src="docs/assets/readme/charts.en.jpg" alt="Target-gap waterfall with an automatically focused Y axis around 1,300–1,380, comparable change bars and the chart inspector" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/charts.en.jpg" title="Open full-resolution image">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/charts.en.jpg" alt="Target-gap waterfall with an automatically focused Y axis around 1,300–1,380, comparable change bars and the chart inspector" width="100%"  />
       </a>
       <br/><sub><b>Charts</b> — 20 chart types; the waterfall focuses on changes and offers manual Y start/end.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/analysis.en.jpg" title="Open full-resolution image">
-        <img src="docs/assets/readme/analysis.en.jpg" alt="Analysis report in default Preview: Ivory Executive paper, cover, live exhibit cards, sections and source citations" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/analysis.en.jpg" title="Open full-resolution image">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/analysis.en.jpg" alt="Analysis report in default Preview: Ivory Executive paper, cover, live exhibit cards, sections and source citations" width="100%"  />
       </a>
       <br/><sub><b>Analysis</b> — opens in finished Preview with live exhibits, citations and four backgrounds.</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/themes.en.jpg" title="Open full-resolution image">
-        <img src="docs/assets/readme/themes.en.jpg" alt="Real captures of the four report visual themes: Ivory Executive, Deep Navy, Mist Blueprint and Midnight Brief" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/themes.en.jpg" title="Open full-resolution image">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/themes.en.jpg" alt="Real captures of the four report visual themes: Ivory Executive, Deep Navy, Mist Blueprint and Midnight Brief" width="100%"  />
       </a>
       <br/><sub><b>Four report backgrounds</b> — Ivory Executive, Deep Navy, Mist Blueprint and Midnight Brief. The preview and the HTML, PDF and Word exports share the theme, and the choice is saved with the analysis.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/knowledge.en.jpg" title="Open full-resolution image">
-        <img src="docs/assets/readme/knowledge.en.jpg" alt="Knowledge workspace with a document viewer, chunk citations and a document list" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/knowledge.en.jpg" title="Open full-resolution image">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/knowledge.en.jpg" alt="Knowledge workspace with a document viewer, chunk citations and a document list" width="100%"  />
       </a>
       <br/><sub><b>Knowledge</b> — workspace-scoped documents, ranked excerpts and citation snapshots.</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <a href="docs/assets/readme/automation.en.jpg" title="Open full-resolution image">
-        <img src="docs/assets/readme/automation.en.jpg" alt="Automation runbook showing a monthly schedule and deterministic refresh, export and logging steps" width="100%"  />
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/automation.en.jpg" title="Open full-resolution image">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/automation.en.jpg" alt="Automation runbook showing a monthly schedule and deterministic refresh, export and logging steps" width="100%"  />
       </a>
       <br/><sub><b>Automation</b> — manual or scheduled refresh/export/log runbooks with history.</sub>
     </td>
@@ -211,8 +211,8 @@ Real captures from the bilingual insurance demo. Every screen below is part of t
 
 
 <p align="center">
-  <a href="docs/assets/readme/data.en.jpg" title="Open full-resolution image">
-    <img src="docs/assets/readme/data.en.jpg" alt="Data browser with a table of insurance sales rows, column metadata and source explorer" width="100%"  />
+  <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/data.en.jpg" title="Open full-resolution image">
+    <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/data.en.jpg" alt="Data browser with a table of insurance sales rows, column metadata and source explorer" width="100%"  />
   </a>
   <br/><sub><b>Data browser (Data → Browse)</b> — filter, search, sort and page through a table; save a filtered view as a read-only snapshot or turn it into SQL.</sub>
 </p>
@@ -260,8 +260,8 @@ dsh-data-studio is built for two-way work without a wall of “Ask AI” buttons
 | Any element | `elref_…` | `data_studio_element_reference` | Captured element context, freshest matching asset, active workspace context, compact asset inventory and guidance. |
 
 <p align="center">
-  <a href="docs/assets/readme/agent.en.jpg" title="Open full-resolution image">
-    <img src="docs/assets/readme/agent.en.jpg" alt="Right-click menu on a report cover offering Quote for DSH Agent (reference only, not sent) and Hand off to DSH Agent (reference plus editable instructions)" width="820"  />
+  <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/agent.en.jpg" title="Open full-resolution image">
+    <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/agent.en.jpg" alt="Right-click menu on a report cover offering Quote for DSH Agent (reference only, not sent) and Hand off to DSH Agent (reference plus editable instructions)" width="820"  />
   </a>
   <br/><sub><b>Right-click references</b> — right-click report sections, dashboard widgets, charts, table cells, query results or SQL selections to carry exact context into the native chat. A quote is inserted into the composer and never sent automatically.</sub>
 </p>
@@ -301,7 +301,7 @@ The plugin adds no telemetry. This is a security posture, not a compliance certi
 
 <p align="center">
   <a href="https://dengzhiheng666.github.io/dsh-data-studio/" title="Open the interactive architecture explorer">
-    <img src="docs/assets/readme/architecture.en.png" alt="Architecture: DSH chat and agent call 15 plugin-local tools; the React UI and Host StudioService share one workspace; the Host performs workspace-scoped I/O against files, databases, knowledge and the existing DSH session." width="100%"  />
+    <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/architecture.en.png" alt="Architecture: DSH chat and agent call 15 plugin-local tools; the React UI and Host StudioService share one workspace; the Host performs workspace-scoped I/O against files, databases, knowledge and the existing DSH session." width="100%"  />
   </a>
 </p>
 
@@ -337,7 +337,7 @@ dsh-data-studio/
 
 </details>
 
-For the deep technical notes in Chinese — including verification records and implementation details — see [`docs/DETAIL.md`](docs/DETAIL.md). For the archived v0.1.0 feature reference (historical context only; some workflows have since been superseded), see [`docs/REFERENCE.en.md`](docs/REFERENCE.en.md).
+For the deep technical notes in Chinese — including verification records and implementation details — see [`docs/DETAIL.md`](https://github.com/dengzhiheng666/dsh-data-studio/blob/main/docs/DETAIL.md). For the archived v0.1.0 feature reference (historical context only; some workflows have since been superseded), see [`docs/REFERENCE.en.md`](https://github.com/dengzhiheng666/dsh-data-studio/blob/main/docs/REFERENCE.en.md).
 
 ---
 
@@ -354,7 +354,7 @@ npm run readme:check # audit every README image/badge + GitHub GFM render
 
 The suite exercises the SQL guard and write-intent boundary, secret handling, workspace isolation, snapshot creation, importers, connector error paths, knowledge retrieval and citations, SQL diff/review, chart options and waterfall Y-axis, dashboard filters and layout helpers, demo filter baselines, report themes and exports, i18n/entry-point cleanup, completion and formatting, and guided-tour geometry, step coverage and storage fallbacks. CI uses Node 24 and runs `npm ci` plus `npm run check`; a second `readme` job runs `npm run readme:check` on every push and pull request.
 
-README badges are checked-in SVGs under `docs/assets/badges/` (refresh with `npm run badges`; `npm run badges:check` detects drift; a scheduled `README badges` workflow refreshes them daily), so the badge bar never depends on a third-party badge host. `.githooks/pre-push` can run the same README audit locally before you push (`git config core.hooksPath .githooks`).
+README badges are checked-in SVGs under `docs/assets/badges/`, referenced through absolute `raw.githubusercontent.com` URLs so they render on both GitHub and npmjs.com (refresh with `npm run badges`; `npm run badges:check` detects drift; a scheduled `README badges` workflow refreshes them daily). `.githooks/pre-push` can run the same README audit locally before you push (`git config core.hooksPath .githooks`).
 
 For the 0.3.x line, the test suite passes **210 / 210**. External database servers were not available for live integration tests; see the next section.
 
@@ -422,6 +422,6 @@ Flat files, Parquet and Access are materialised analysis snapshots and remain re
 3. Run `npm run check` and add tests for behaviour changes.
 4. Open a pull request with the motivation, user-visible change and verification you ran.
 
-Licensed under the **Apache License 2.0**. dsh-data-studio is a derivative work of **Kung Fu Whale 0.7.0** (Apache-2.0, © 2026 Zhiheng Deng); see [LICENSE](LICENSE) and [NOTICE](NOTICE). DeepSeek Harness and its marks belong to their respective owners.
+Licensed under the **Apache License 2.0**. dsh-data-studio is a derivative work of **Kung Fu Whale 0.7.0** (Apache-2.0, © 2026 Zhiheng Deng); see [LICENSE](https://github.com/dengzhiheng666/dsh-data-studio/blob/main/LICENSE) and [NOTICE](https://github.com/dengzhiheng666/dsh-data-studio/blob/main/NOTICE). DeepSeek Harness and its marks belong to their respective owners.
 
-<p align="center"><sub>Built for DeepSeek Harness · Local-first · <a href="CHANGELOG.md">Changelog</a> · <a href="README-zh-CN.md">简体中文</a></sub></p>
+<p align="center"><sub>Built for DeepSeek Harness · Local-first · <a href="https://github.com/dengzhiheng666/dsh-data-studio/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/dengzhiheng666/dsh-data-studio/blob/main/README-zh-CN.md">简体中文</a></sub></p>

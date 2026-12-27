@@ -4,8 +4,12 @@
 // What it verifies for README.md and README-zh-CN.md:
 //   * every local image (screenshots, hero, badge SVGs) exists, is non-empty and
 //     has a valid image signature;
-//   * every external image is allowlisted (the GitHub-hosted CI badge) and, in
-//     online mode, actually loads with an image content type;
+//   * every image/media URL is either an absolute raw.githubusercontent.com URL
+//     for a file in this repo (required so npmjs.com can render it) or the
+//     GitHub-hosted CI badge; relative asset paths are rejected because the npm
+//     registry does not resolve them;
+//   * in online mode every image URL (repo raw assets + the CI badge) actually
+//     loads with an image content type;
 //   * both READMEs use the six checked-in local SVG badges in docs/assets/badges
 //     and no third-party badge service (shields.io / badgen.net / ...) is left;
 //   * local media links (full-resolution hero, demo GIF/MP4, screenshots) resolve;
@@ -37,7 +41,10 @@ export { BADGE_DIR }
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 export const README_FILES = ['README.md', 'README-zh-CN.md']
 export const EXPECTED_BADGE_FILES = ['npm.svg', 'tests.svg', 'license.svg', 'dsh.svg', 'stars.svg', 'architecture.svg']
-export const CI_WORKFLOW_URL = `https://github.com/${REPO_SLUG}/actions/workflows/ci.yml`
+export const REPO_URL = `https://github.com/${REPO_SLUG}`
+export const BLOB_BASE = `${REPO_URL}/blob/main/`
+export const RAW_BASE = `https://raw.githubusercontent.com/${REPO_SLUG}/main/`
+export const CI_WORKFLOW_URL = `${REPO_URL}/actions/workflows/ci.yml`
 export const CI_BADGE_URL = `${CI_WORKFLOW_URL}/badge.svg`
 export const ALLOWED_EXTERNAL_IMAGES = [CI_BADGE_URL]
 
@@ -86,12 +93,20 @@ export function stripRef(ref) {
   return decodeURIComponent(String(ref || '').split(/[?#]/)[0])
 }
 
-function relativeLocalPath(ref) {
+export function rawLocalPath(ref) {
   const clean = stripRef(ref)
-  if (!clean || clean.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(clean) || clean.includes('..') || path.isAbsolute(clean)) {
-    return null
-  }
-  return clean
+  if (!clean.startsWith(RAW_BASE)) return null
+  const rel = clean.slice(RAW_BASE.length)
+  if (!rel || rel.startsWith('/') || rel.includes('..') || path.isAbsolute(rel)) return null
+  return rel
+}
+
+export function blobLocalPath(ref) {
+  const clean = stripRef(ref)
+  if (!clean.startsWith(BLOB_BASE)) return null
+  const rel = clean.slice(BLOB_BASE.length)
+  if (!rel || rel.startsWith('/') || rel.includes('..') || path.isAbsolute(rel)) return null
+  return rel
 }
 
 export async function inspectAssetFile(absPath, allowedExts = MEDIA_EXTS) {
@@ -166,6 +181,18 @@ export async function inspectAssetFile(absPath, allowedExts = MEDIA_EXTS) {
   return { ok: false, reason: `no validator for ${ext}` }
 }
 
+export async function inspectPlainFile(absPath) {
+  let info
+  try {
+    info = await stat(absPath)
+  } catch {
+    return { ok: false, reason: 'file not found' }
+  }
+  if (!info.isFile()) return { ok: false, reason: 'not a regular file' }
+  if (info.size === 0) return { ok: false, reason: 'file is empty' }
+  return { ok: true, bytes: info.size }
+}
+
 export async function validateReadmes({ root = ROOT } = {}) {
   const errors = []
   const warnings = []
@@ -173,6 +200,7 @@ export async function validateReadmes({ root = ROOT } = {}) {
   const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'))
   const definitions = badgeDefinitions(pkg)
   const expectedBadges = definitions.map((def) => `${BADGE_DIR}/${def.file}`)
+  const expectedBadgeUrls = expectedBadges.map((badge) => `${RAW_BASE}${badge}`)
   const expectedBadgeSet = new Set(expectedBadges)
 
   // 1. Local badge files themselves: present, safe/valid SVG, expected labels,
@@ -217,6 +245,7 @@ export async function validateReadmes({ root = ROOT } = {}) {
 
   // 2. Parse both READMEs as rendered HTML and inspect every image and media link.
   const externalImages = new Set()
+  const repoAssetUrls = new Set()
   for (const readme of README_FILES) {
     let markdown
     try {
@@ -245,40 +274,44 @@ export async function validateReadmes({ root = ROOT } = {}) {
       if (!image.alt) {
         errors.push(`${readme}: image ${src} is missing alt text`)
       }
+      if (/^data:/i.test(src)) {
+        errors.push(`${readme}: inline data: image is not expected (${src.slice(0, 60)}…)`)
+        continue
+      }
+      const rawLocal = rawLocalPath(src)
+      if (rawLocal) {
+        summary.localImages++
+        repoAssetUrls.add(src)
+        const result = await inspectAssetFile(path.join(root, rawLocal), IMAGE_EXTS)
+        if (!result.ok) {
+          errors.push(`${readme}: repo image ${src} is broken (${result.reason})`)
+          continue
+        }
+        if (rawLocal.startsWith(`${BADGE_DIR}/`)) {
+          headerBadges.push(rawLocal)
+          if (!expectedBadgeSet.has(rawLocal)) {
+            errors.push(`${readme}: badge ${rawLocal} is not part of the expected local badge set (${expectedBadges.join(', ')})`)
+          }
+        }
+        continue
+      }
       if (isExternalRef(src)) {
         summary.externalImages++
         externalImages.add(src)
         if (!ALLOWED_EXTERNAL_IMAGES.includes(src)) {
-          errors.push(`${readme}: external image ${src} is not allowlisted; mirror badges under ${BADGE_DIR}/ and reference the local file`)
+          errors.push(`${readme}: external image ${src} is not allowlisted; use ${RAW_BASE}<repo path> for repo assets or the CI badge`)
         }
-      } else if (/^data:/i.test(src)) {
-        errors.push(`${readme}: inline data: image is not expected (${src.slice(0, 60)}…)`)
-      } else {
-        summary.localImages++
-        const local = relativeLocalPath(src)
-        if (!local) {
-          errors.push(`${readme}: image path must be repo-relative without "..": ${src}`)
-          continue
-        }
-        const result = await inspectAssetFile(path.join(root, local), IMAGE_EXTS)
-        if (!result.ok) {
-          errors.push(`${readme}: image ${src} is broken (${result.reason})`)
-          continue
-        }
-        if (local.startsWith(`${BADGE_DIR}/`)) {
-          headerBadges.push(local)
-          if (!expectedBadgeSet.has(local)) {
-            errors.push(`${readme}: badge ${local} is not part of the expected local badge set (${expectedBadges.join(', ')})`)
-          }
-        }
+        continue
       }
+      // Repo-relative asset paths render on GitHub but break on npmjs.com.
+      errors.push(`${readme}: image ${src} uses a relative path; use ${RAW_BASE}${stripRef(src)} so it renders on both GitHub and npmjs.com`)
     }
 
     // 3. Header badge bar: every local badge is present, in order, with no extras.
     const uniqueBadges = [...new Set(headerBadges)]
     summary.badges = uniqueBadges.length
     if (JSON.stringify(uniqueBadges) !== JSON.stringify(expectedBadges)) {
-      errors.push(`${readme}: header badges differ from the expected local set/order.\n    expected: ${expectedBadges.join(', ')}\n    found:    ${uniqueBadges.join(', ') || '(none)'}`)
+      errors.push(`${readme}: header badges differ from the expected repo badge set/order.\n    expected: ${expectedBadgeUrls.join(', ')}\n    found:    ${uniqueBadges.map((badge) => `${RAW_BASE}${badge}`).join(', ') || '(none)'}`)
     }
 
     // 4. The workflow status badge must stay GitHub-hosted and point at this repo's CI.
@@ -293,24 +326,43 @@ export async function validateReadmes({ root = ROOT } = {}) {
       errors.push(`${readme}: CI badge should link to ${CI_WORKFLOW_URL}`)
     }
 
-    // 5. Local media links (full-resolution hero/screenshots, demo GIF/MP4) resolve.
+    // 5. Media links (full-resolution hero/screenshots, demo GIF/MP4) and documentation
+    //    links must be absolute GitHub URLs so both GitHub and npmjs.com resolve them.
+    const mediaHrefs = new Set(parsed.mediaLinks.map((link) => link.href.trim()))
     for (const link of parsed.mediaLinks) {
       const href = link.href.trim()
-      if (isExternalRef(href)) {
-        errors.push(`${readme}: external media link is not allowlisted: ${href}`)
+      const raw = rawLocalPath(href)
+      const blob = blobLocalPath(href)
+      if (!raw && !blob) {
+        errors.push(`${readme}: media link ${href} must be a ${RAW_BASE}<repo path> or ${BLOB_BASE}<repo path> URL so it works on npmjs.com`)
         continue
       }
-      const local = relativeLocalPath(href)
-      if (!local) {
-        errors.push(`${readme}: media link must be repo-relative without "..": ${href}`)
-        continue
-      }
+      const local = raw || blob
       const result = await inspectAssetFile(path.join(root, local), MEDIA_EXTS)
       if (!result.ok) {
         errors.push(`${readme}: linked media ${href} is broken (${result.reason})`)
         continue
       }
+      if (raw) repoAssetUrls.add(href)
       summary.mediaLinks++
+    }
+    for (const link of parsed.links) {
+      const href = link.href.trim()
+      if (!href || /^(#|mailto:|tel:)/i.test(href) || mediaHrefs.has(href)) continue
+      const raw = rawLocalPath(href)
+      const blob = blobLocalPath(href)
+      if (raw || blob) {
+        const local = raw || blob
+        const result = await inspectPlainFile(path.join(root, local))
+        if (!result.ok) {
+          errors.push(`${readme}: link ${href} points to a missing/invalid repo file (${result.reason})`)
+        } else if (raw) {
+          repoAssetUrls.add(href)
+        }
+        continue
+      }
+      if (isExternalRef(href)) continue // GitHub / npm / Pages / workflow links
+      errors.push(`${readme}: relative link ${href} breaks on npmjs.com; use ${BLOB_BASE}${stripRef(href)} or ${RAW_BASE}${stripRef(href)}`)
     }
     summary.links = parsed.links.length
     summaries[readme] = summary
@@ -321,6 +373,7 @@ export async function validateReadmes({ root = ROOT } = {}) {
     warnings,
     summaries,
     externalImages: [...externalImages],
+    repoAssetUrls: [...repoAssetUrls],
     badgeTitles,
   }
 }
@@ -331,26 +384,44 @@ function sleep(ms) {
 
 export async function fetchExternalImage(url, { attempts = 3, timeoutMs = 20000 } = {}) {
   let lastError
+  const cleanUrl = stripRef(url).toLowerCase()
+  const isSvg = cleanUrl.endsWith('.svg') || url === CI_BADGE_URL
+  const isVideo = /\.(?:mp4|webm|mov)$/.test(cleanUrl)
   for (let attempt = 0; attempt < attempts; attempt++) {
     try {
+      const headers = {
+        'User-Agent': 'dsh-data-studio-readme-check',
+        Accept: 'image/svg+xml,image/*;q=0.9,video/*;q=0.8,*/*;q=0.1',
+      }
+      // Only the first bytes are needed to verify large screenshots/GIFs/MP4s;
+      // raw.githubusercontent.com supports Range requests.
+      if (!isSvg) headers.Range = 'bytes=0-2047'
       const response = await fetch(url, {
         redirect: 'follow',
-        headers: { 'User-Agent': 'dsh-data-studio-readme-check', Accept: 'image/svg+xml,image/*;q=0.9,*/*;q=0.1' },
+        headers,
         signal: AbortSignal.timeout(timeoutMs),
       })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       const contentType = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
       const bytes = Buffer.from(await response.arrayBuffer())
-      if (!contentType.startsWith('image/')) {
+      if (bytes.length === 0) throw new Error('empty response body')
+      if (isVideo) {
+        // raw.githubusercontent.com serves MP4 as application/octet-stream; verify the container magic.
+        const isMp4 = bytes.subarray(4, 8).toString('ascii') === 'ftyp'
+        const isWebm = bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3
+        if (!contentType.startsWith('video/') && contentType !== 'application/octet-stream') {
+          throw new Error(`expected a video content type, got ${contentType || '(none)'}`)
+        }
+        if (!isMp4 && !isWebm) throw new Error('response is not an MP4 or WebM stream')
+      } else if (!contentType.startsWith('image/')) {
         throw new Error(`expected an image content type, got ${contentType || '(none)'}`)
       }
-      if (contentType === 'image/svg+xml' || /\.svg(?:$|[?#])/i.test(url)) {
+      if (isSvg) {
         const text = bytes.toString('utf8')
         if (!/<svg[\s>]/i.test(text) || !/<title>[\s\S]*?<\/title>/i.test(text)) {
           throw new Error('SVG response is incomplete or has no <title>')
         }
       }
-      if (bytes.length === 0) throw new Error('empty response body')
       return { status: response.status, contentType, bytes: bytes.length, finalUrl: response.url }
     } catch (error) {
       lastError = error
@@ -382,7 +453,7 @@ export async function checkGitHubRendering({ root = ROOT, token = process.env.GI
     'Content-Type': 'application/json',
   }
   if (token) headers.Authorization = `Bearer ${token}`
-  const expectedBadges = EXPECTED_BADGE_FILES.map((name) => `${BADGE_DIR}/${name}`)
+  const expectedBadges = EXPECTED_BADGE_FILES.map((name) => `${RAW_BASE}${BADGE_DIR}/${name}`)
   for (const readme of README_FILES) {
     const markdown = await readFile(path.join(root, readme), 'utf8')
     let html
@@ -418,11 +489,14 @@ export async function checkGitHubRendering({ root = ROOT, token = process.env.GI
     }
     for (const image of images) {
       if (!image.alt) errors.push(`${readme}: GitHub render has an image without alt (${image.src})`)
-      if (isExternalRef(image.src) && !ALLOWED_EXTERNAL_IMAGES.some((allowed) => image.src === allowed || image.src.startsWith(`${allowed}?`))) {
+      if (!isExternalRef(image.src) && !/^data:/i.test(image.src)) {
+        errors.push(`${readme}: GitHub render contains a relative image URL ${image.src}; use ${RAW_BASE}<repo path>`)
+      }
+      if (isExternalRef(image.src) && !rawLocalPath(image.src) && !ALLOWED_EXTERNAL_IMAGES.some((allowed) => image.src === allowed || image.src.startsWith(`${allowed}?`))) {
         errors.push(`${readme}: GitHub render includes non-allowlisted external image ${image.src}`)
       }
     }
-    log(`  ok    ${readme}: GitHub GFM rendered H1 + ${images.length} images, ${expectedBadges.length} local badges`)
+    log(`  ok    ${readme}: GitHub GFM rendered H1 + ${images.length} images, ${expectedBadges.length} repo-hosted badges`)
   }
   return errors
 }
@@ -482,20 +556,21 @@ async function main() {
   out('===================')
   const local = await validateReadmes()
   for (const [readme, summary] of Object.entries(local.summaries)) {
-    out(`  ${readme}: ${summary.images} images (${summary.localImages} local, ${summary.externalImages} external), ${summary.badges} local badges, ${summary.mediaLinks} media links, ${summary.links} links`)
+    out(`  ${readme}: ${summary.images} images (${summary.localImages} repo-hosted via raw GitHub, ${summary.externalImages} external), ${summary.badges} repo-hosted badges, ${summary.mediaLinks} media links, ${summary.links} links`)
   }
   for (const warning of local.warnings) out(`  warn  ${warning}`)
   for (const error of local.errors) out(`  FAIL  ${error}`)
   const errors = [...local.errors]
   const warnings = [...local.warnings]
-  if (!local.errors.length) out('  ok    local images, local SVG badges, headings and media links are valid')
+  if (!local.errors.length) out('  ok    repo images, SVG badges, absolute raw/blob URLs, headings and media links are valid')
 
   let externalErrors = []
   let renderErrors = []
   if (!offline) {
-    out('\nExternal images (network)')
-    out('---------------------------')
-    externalErrors = await checkExternalImages(local.externalImages, { log: out })
+    out('\nExternal images & repo media URLs (network)')
+    out('------------------------------------------')
+    const networkUrls = [...new Set([...local.repoAssetUrls, ...local.externalImages])]
+    externalErrors = await checkExternalImages(networkUrls, { log: out })
     errors.push(...externalErrors)
 
     out('\nGitHub Markdown API rendering (GFM)')

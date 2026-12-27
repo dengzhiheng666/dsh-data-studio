@@ -4,16 +4,18 @@ All notable changes to Data Studio are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.1] - 2026-12-27
 
 ### Added
 
 - **Resilient README badges and automated README audit.** The six header badges are now checked-in SVGs under `docs/assets/badges/` referenced locally by both READMEs, so they render even when a third-party badge service is unreachable. `scripts/sync-badges.mjs` (`npm run badges`) refreshes them — npm version and GitHub stars are fetched when it runs — and `--check` (`npm run badges:check`) detects stale or invalid files; a scheduled `README badges` workflow refreshes them daily.
 - **README audit and rendering regression checks.** `scripts/check-readme.mjs` (`npm run readme:check`) validates every local image and media link, checks that every badge is a valid local SVG and that no third-party badge URL is used, allowlists and fetches external images, and re-renders both READMEs through GitHub's GFM Markdown API to catch literal headings or missing badge images. Eight offline regression tests run in the normal suite (210 total).
+- **npm-installable README metadata.** The Chinese README is renamed to `README-zh-CN.md` so npm picks the English `README.md`, and every README image, badge, full-resolution media link and documentation link now uses an absolute `raw.githubusercontent.com` / `github.com/.../blob/main` URL. The audit now rejects relative asset paths and API links so the README renders on both GitHub and npmjs.com; `v0.3.1` is the first npm release with the corrected README.
 
 ### Fixed
 
 - **README rendering regressions.** Fixed the literal `# dsh-data-studio` heading (now a real H1), and moved the badge bar off `img.shields.io` / `badgen.net` references to local SVG files so a blocked or slow badge host can no longer break the README header.
+- **npm README display.** `dsh-data-studio@0.3.0` shipped the frozen Chinese README with shields.io badges and repo-relative image paths that npmjs.com cannot resolve. The corrected README is published in `0.3.1`.
 
 ## [0.3.0] - 2026-12-27
 
