@@ -4,6 +4,25 @@ All notable changes to Data Studio are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-27
+
+### Changed
+
+- Added DeepSeek Harness 0.4 support. `engines.dsh` is now `^0.4.0-rc.1`
+  (previously `^0.3.0-rc.5`).
+- Verified the Host service and agent tools, the right-sidebar Data Studio tab,
+  demo loading and the guided-tour entry on DSH 0.4.0-rc.1.
+- Updated README compatibility badges, requirements, the interactive
+  architecture page and architecture diagram labels for DSH 0.4.
+
+### Notes
+
+- Reviewed the installed DSH 0.4 upgrade guides. The plugin does not use the
+  changed agent-factory, service-key, event-option, timer, workspace-file RPC or
+  LLM type-map surfaces; `workspaceRegistry.sessionIds` remains available and
+  the runtime data paths were exercised successfully. No runtime source changes
+  were required.
+
 ## [0.1.4] - 2026-12-26
 
 ### Added

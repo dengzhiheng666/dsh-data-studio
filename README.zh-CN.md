@@ -10,7 +10,7 @@
 <a href="https://www.npmjs.com/package/dsh-data-studio"><img src="https://img.shields.io/npm/v/dsh-data-studio?color=CB3837&amp;logo=npm&amp;logoColor=white" alt="npm version"></a>
 <a href="#quality"><img src="https://img.shields.io/badge/tests-159%20passing-16A34A" alt="159 项测试通过"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2563EB" alt="Apache 2.0 许可证"></a>
-<a href="#quick-start"><img src="https://img.shields.io/badge/DeepSeek%20Harness-0.3.x-0F766E" alt="DSH 0.3.x"></a>
+<a href="#quick-start"><img src="https://img.shields.io/badge/DeepSeek%20Harness-0.4.x-0F766E" alt="DSH 0.4.x"></a>
 <a href="https://github.com/dengzhiheng666/dsh-data-studio/stargazers"><img src="https://img.shields.io/github/stars/dengzhiheng666/dsh-data-studio?style=flat&amp;color=0F766E" alt="GitHub stars"></a>
 <a href="https://dengzhiheng666.github.io/dsh-data-studio/"><img src="https://img.shields.io/badge/architecture-explorer-0F766E" alt="交互式架构探索"></a>
 
@@ -26,7 +26,7 @@
   <a href="README.md">English</a>
 </p>
 
-<sub><b>v0.1.4</b> · 内置导览与双语文档更新 · 8 个工作区 · 15 个原生 Agent 工具 · 内置中英文保险演示 · 已在 DSH 0.3.0-rc.5（Windows Desktop）验证</sub>
+<sub><b>v0.2.0</b> · DeepSeek Harness 0.4 兼容更新 · 8 个工作区 · 15 个原生 Agent 工具 · 内置中英文保险演示 · 已在 DSH 0.4.0-rc.1（Windows）验证</sub>
 
 </div>
 
@@ -86,7 +86,7 @@
 <a id="quick-start"></a>
 ## 快速开始
 
-**环境要求：** DeepSeek Harness `^0.3.0-rc.5`。已在 DSH **0.3.0-rc.5** 的 Windows Desktop 上验证。
+**环境要求：** DeepSeek Harness `^0.4.0-rc.1`。已在 DSH **0.4.0-rc.1** 的 Windows 版本上验证。
 
 ### 从 npm 安装
 

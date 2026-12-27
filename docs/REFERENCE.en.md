@@ -6,7 +6,7 @@
 
 dsh-data-studio turns the Data Studio from Kung Fu Whale into a native DeepSeek Harness plugin. It is a pure-Node engine (no Python sidecar, no second model client, no separate API key) with an enterprise-minded local workspace, eight working surfaces, and first-class tools for the native DSH chat.
 
-> Tested on DSH **0.3.0-rc.5** (Windows Desktop). Requires DSH `^0.3.0-rc.5`.
+> Archived feature reference from v0.1.0. The current plugin requires DSH `^0.4.0-rc.1` and is verified on **0.4.0-rc.1** (Windows).
 
 ## What you get
 

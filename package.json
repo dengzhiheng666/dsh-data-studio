@@ -1,6 +1,6 @@
 {
   "name": "dsh-data-studio",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "type": "module",
   "description": "A native Data Studio for DeepSeek Harness: governed local and external sources, read-only SQL by default, pivots, 20 chart types, dashboards, analyses and automations, integrated with DSH chat and agent tools.",
   "license": "Apache-2.0",
@@ -24,7 +24,7 @@
     "charts"
   ],
   "engines": {
-    "dsh": "^0.3.0-rc.5"
+    "dsh": "^0.4.0-rc.1"
   },
   "scripts": {
     "build:client": "node scripts/build-client.mjs",
