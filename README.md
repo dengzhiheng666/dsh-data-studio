@@ -3,16 +3,17 @@
 <a href="docs/assets/readme/hero.en.jpg" title="Open full-resolution image">
   <img src="docs/assets/readme/hero.en.jpg" alt="dsh-data-studio — Your data, in dialogue. Native Data Studio for DeepSeek Harness." width="100%"  />
 </a>
+
 # dsh-data-studio
 
 **Your data, in dialogue.** A governed analytics workspace that docks beside your DeepSeek Harness conversations — with SQL, pivots, 20 chart types, a drag-and-resize dashboard, four visual report themes, a knowledge base and automations in one place. Your native DSH agent works in the same workspace through 15 plugin-local tools.
 
-<a href="https://www.npmjs.com/package/dsh-data-studio"><img src="https://img.shields.io/npm/v/dsh-data-studio?color=CB3837&amp;logo=npm&amp;logoColor=white" alt="npm version"></a>
-<a href="#quality"><img src="https://img.shields.io/badge/tests-202%20passing-16A34A" alt="202 tests passing"></a>
-<a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2563EB" alt="License Apache 2.0"></a>
-<a href="#quick-start"><img src="https://img.shields.io/badge/DeepSeek%20Harness-0.4.x-0F766E" alt="DSH 0.4.x"></a>
-<a href="https://github.com/dengzhiheng666/dsh-data-studio/stargazers"><img src="https://img.shields.io/github/stars/dengzhiheng666/dsh-data-studio?style=flat&amp;color=0F766E" alt="GitHub stars"></a>
-<a href="https://dengzhiheng666.github.io/dsh-data-studio/"><img src="https://img.shields.io/badge/architecture-explorer-0F766E" alt="Interactive architecture explorer"></a>
+<a href="https://www.npmjs.com/package/dsh-data-studio"><img src="https://badgen.net/npm/v/dsh-data-studio?color=CB3837&amp;icon=npm" alt="npm version"></a>
+<a href="#quality"><img src="https://badgen.net/badge/tests/202%20passing/16A34A" alt="202 tests passing"></a>
+<a href="LICENSE"><img src="https://badgen.net/badge/license/Apache-2.0/2563EB" alt="License Apache 2.0"></a>
+<a href="#quick-start"><img src="https://badgen.net/badge/DeepSeek%20Harness/0.4.x/0F766E" alt="DSH 0.4.x"></a>
+<a href="https://github.com/dengzhiheng666/dsh-data-studio/stargazers"><img src="https://badgen.net/github/stars/dengzhiheng666/dsh-data-studio?color=0F766E&amp;icon=github" alt="GitHub stars"></a>
+<a href="https://dengzhiheng666.github.io/dsh-data-studio/"><img src="https://badgen.net/badge/architecture/explorer/0F766E" alt="Interactive architecture explorer"></a>
 
 <p>
   <a href="#demo">Demo</a>&nbsp;·&nbsp;

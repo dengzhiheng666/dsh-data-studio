@@ -3,16 +3,17 @@
 <a href="docs/assets/readme/hero.zh.jpg" title="查看原图">
   <img src="docs/assets/readme/hero.zh.jpg" alt="dsh-data-studio — 把数据，聊成答案。DeepSeek Harness 原生数据工作室" width="100%"  />
 </a>
+
 # dsh-data-studio
 
 **把数据，聊成答案。** 停靠在 DeepSeek Harness 对话旁边的原生分析工作区：SQL、透视表、20 种图表、可拖拽仪表板、四套视觉主题的分析报告、带引用的知识库与自动化。原生 Agent 通过 15 个插件内工具，与你共用同一个工作区。
 
-<a href="https://www.npmjs.com/package/dsh-data-studio"><img src="https://img.shields.io/npm/v/dsh-data-studio?color=CB3837&amp;logo=npm&amp;logoColor=white" alt="npm version"></a>
-<a href="#quality"><img src="https://img.shields.io/badge/tests-202%20passing-16A34A" alt="202 项测试通过"></a>
-<a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2563EB" alt="Apache 2.0 许可证"></a>
-<a href="#quick-start"><img src="https://img.shields.io/badge/DeepSeek%20Harness-0.4.x-0F766E" alt="DSH 0.4.x"></a>
-<a href="https://github.com/dengzhiheng666/dsh-data-studio/stargazers"><img src="https://img.shields.io/github/stars/dengzhiheng666/dsh-data-studio?style=flat&amp;color=0F766E" alt="GitHub stars"></a>
-<a href="https://dengzhiheng666.github.io/dsh-data-studio/"><img src="https://img.shields.io/badge/architecture-explorer-0F766E" alt="交互式架构探索"></a>
+<a href="https://www.npmjs.com/package/dsh-data-studio"><img src="https://badgen.net/npm/v/dsh-data-studio?color=CB3837&amp;icon=npm" alt="npm version"></a>
+<a href="#quality"><img src="https://badgen.net/badge/tests/202%20passing/16A34A" alt="202 项测试通过"></a>
+<a href="LICENSE"><img src="https://badgen.net/badge/license/Apache-2.0/2563EB" alt="Apache 2.0 许可证"></a>
+<a href="#quick-start"><img src="https://badgen.net/badge/DeepSeek%20Harness/0.4.x/0F766E" alt="DSH 0.4.x"></a>
+<a href="https://github.com/dengzhiheng666/dsh-data-studio/stargazers"><img src="https://badgen.net/github/stars/dengzhiheng666/dsh-data-studio?color=0F766E&amp;icon=github" alt="GitHub stars"></a>
+<a href="https://dengzhiheng666.github.io/dsh-data-studio/"><img src="https://badgen.net/badge/architecture/explorer/0F766E" alt="交互式架构探索"></a>
 
 <p>
   <a href="#demo">演示</a>&nbsp;·&nbsp;
