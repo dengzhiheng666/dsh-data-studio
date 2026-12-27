@@ -1,0 +1,20 @@
+<svg width="152.8" height="20" viewBox="0 0 1528 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DeepSeek Harness: 0.4.x">
+  <title>DeepSeek Harness: 0.4.x</title>
+  <linearGradient id="EnmYM" x2="0" y2="100%">
+    <stop offset="0" stop-opacity=".1" stop-color="#EEE"/>
+    <stop offset="1" stop-opacity=".1"/>
+  </linearGradient>
+  <mask id="clMsI"><rect width="1528" height="200" rx="30" fill="#FFF"/></mask>
+  <g mask="url(#clMsI)">
+    <rect width="1143" height="200" fill="#555"/>
+    <rect width="385" height="200" fill="#0F766E" x="1143"/>
+    <rect width="1528" height="200" fill="url(#EnmYM)"/>
+  </g>
+  <g aria-hidden="true" text-anchor="start" font-family="Verdana,DejaVu Sans,sans-serif" font-size="110">
+    <text x="60" y="148" textLength="1043" fill="#000" opacity="0.25">DeepSeek Harness</text>
+    <text x="50" y="138" textLength="1043" fill="#fff">DeepSeek Harness</text>
+    <text x="1198" y="148" textLength="285" fill="#000" opacity="0.25">0.4.x</text>
+    <text x="1188" y="138" textLength="285" fill="#fff">0.4.x</text>
+  </g>
+  
+</svg>

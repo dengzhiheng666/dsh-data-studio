@@ -1,0 +1,20 @@
+<svg width="131.9" height="20" viewBox="0 0 1319 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="architecture: explorer">
+  <title>architecture: explorer</title>
+  <linearGradient id="zmjWH" x2="0" y2="100%">
+    <stop offset="0" stop-opacity=".1" stop-color="#EEE"/>
+    <stop offset="1" stop-opacity=".1"/>
+  </linearGradient>
+  <mask id="ZQLMK"><rect width="1319" height="200" rx="30" fill="#FFF"/></mask>
+  <g mask="url(#ZQLMK)">
+    <rect width="762" height="200" fill="#555"/>
+    <rect width="557" height="200" fill="#0F766E" x="762"/>
+    <rect width="1319" height="200" fill="url(#zmjWH)"/>
+  </g>
+  <g aria-hidden="true" text-anchor="start" font-family="Verdana,DejaVu Sans,sans-serif" font-size="110">
+    <text x="60" y="148" textLength="662" fill="#000" opacity="0.25">architecture</text>
+    <text x="50" y="138" textLength="662" fill="#fff">architecture</text>
+    <text x="817" y="148" textLength="457" fill="#000" opacity="0.25">explorer</text>
+    <text x="807" y="138" textLength="457" fill="#fff">explorer</text>
+  </g>
+  
+</svg>

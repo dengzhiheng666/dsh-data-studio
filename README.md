@@ -8,12 +8,12 @@
 
 **Your data, in dialogue.** A governed analytics workspace that docks beside your DeepSeek Harness conversations — with SQL, pivots, 20 chart types, a drag-and-resize dashboard, four visual report themes, a knowledge base and automations in one place. Your native DSH agent works in the same workspace through 15 plugin-local tools.
 
-<a href="https://www.npmjs.com/package/dsh-data-studio"><img src="https://badgen.net/npm/v/dsh-data-studio?color=CB3837&amp;icon=npm" alt="npm version"></a>
-<a href="#quality"><img src="https://badgen.net/badge/tests/202%20passing/16A34A" alt="202 tests passing"></a>
-<a href="LICENSE"><img src="https://badgen.net/badge/license/Apache-2.0/2563EB" alt="License Apache 2.0"></a>
-<a href="#quick-start"><img src="https://badgen.net/badge/DeepSeek%20Harness/0.4.x/0F766E" alt="DSH 0.4.x"></a>
-<a href="https://github.com/dengzhiheng666/dsh-data-studio/stargazers"><img src="https://badgen.net/github/stars/dengzhiheng666/dsh-data-studio?color=0F766E&amp;icon=github" alt="GitHub stars"></a>
-<a href="https://dengzhiheng666.github.io/dsh-data-studio/"><img src="https://badgen.net/badge/architecture/explorer/0F766E" alt="Interactive architecture explorer"></a>
+<a href="https://www.npmjs.com/package/dsh-data-studio"><img src="docs/assets/badges/npm.svg" alt="npm version"></a>
+<a href="#quality"><img src="docs/assets/badges/tests.svg" alt="210 tests passing"></a>
+<a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="License Apache 2.0"></a>
+<a href="#quick-start"><img src="docs/assets/badges/dsh.svg" alt="DSH 0.4.x"></a>
+<a href="https://github.com/dengzhiheng666/dsh-data-studio/stargazers"><img src="docs/assets/badges/stars.svg" alt="GitHub stars"></a>
+<a href="https://dengzhiheng666.github.io/dsh-data-studio/"><img src="docs/assets/badges/architecture.svg" alt="Interactive architecture explorer"></a>
 
 <p>
   <a href="#demo">Demo</a>&nbsp;·&nbsp;
@@ -44,7 +44,7 @@
 | **Native to DSH** | Docks in the right sidebar, expands to fullscreen, and shares one Host workspace with the native chat. No Python sidecar, no second model client, no plugin API key. |
 | **One complete loop** | Data → SQL → Pivot → Charts → Dashboard → Analysis → Knowledge → Automation. Shape a dashboard by hand, then hand the analysis off as HTML, PDF, Word, Markdown or JSON. |
 | **Guardrails in the Host** | Read-only SQL by default, explicit per-source write access, workspace-contained paths, memory-only database passwords, human-approved SQL edits and no hidden model calls. |
-| **Evidence you can inspect** | 202 automated tests, a deterministic bilingual insurance demo, real UI captures in this README, and a refreshed product tour built from those captures. |
+| **Evidence you can inspect** | 210 automated tests, a deterministic bilingual insurance demo, real UI captures in this README, and a refreshed product tour built from those captures. |
 
 **At a glance:** 8 workspaces · 15 `data_studio_*` agent tools · 20 chart types · 4 report backgrounds · 5 report export formats · drag-and-resize dashboards with linked demo filters · 14-step in-app guided tour · workspace files, SQLite/Access and 5 live databases.
 
@@ -328,9 +328,11 @@ dsh-data-studio/
 ├── vendor/                      # KWF SVG chart engine
 ├── assets/demo/                 # Bilingual insurance demo databases, knowledge, filters and state
 ├── scripts/build-client.mjs     # esbuild bundle -> client.js
-├── test/                        # 202 Node tests
-├── docs/                        # README media, DETAIL.md, legacy feature reference
-└── .github/workflows/ci.yml     # Node 24: npm ci + npm run check
+├── scripts/sync-badges.mjs      # refresh checked-in SVG badges
+├── scripts/check-readme.mjs     # README image/badge audit + GFM render check
+├── test/                        # 210 Node tests
+├── docs/                        # README media, local badges, DETAIL.md, legacy feature reference
+└── .github/workflows/ci.yml     # Node 24: npm ci + npm run check + README audit
 ```
 
 </details>
@@ -346,12 +348,15 @@ For the deep technical notes in Chinese — including verification records and i
 
 ```powershell
 npm ci
-npm run check   # rebuild client.js + run the suite (202 tests)
+npm run check        # rebuild client.js + run the suite (210 tests)
+npm run readme:check # audit every README image/badge + GitHub GFM render
 ```
 
-The suite exercises the SQL guard and write-intent boundary, secret handling, workspace isolation, snapshot creation, importers, connector error paths, knowledge retrieval and citations, SQL diff/review, chart options and waterfall Y-axis, dashboard filters and layout helpers, demo filter baselines, report themes and exports, i18n/entry-point cleanup, completion and formatting, and guided-tour geometry, step coverage and storage fallbacks. CI uses Node 24 and runs `npm ci` plus `npm run check`.
+The suite exercises the SQL guard and write-intent boundary, secret handling, workspace isolation, snapshot creation, importers, connector error paths, knowledge retrieval and citations, SQL diff/review, chart options and waterfall Y-axis, dashboard filters and layout helpers, demo filter baselines, report themes and exports, i18n/entry-point cleanup, completion and formatting, and guided-tour geometry, step coverage and storage fallbacks. CI uses Node 24 and runs `npm ci` plus `npm run check`; a second `readme` job runs `npm run readme:check` on every push and pull request.
 
-For the 0.3.x line, the test suite passes **202 / 202**. External database servers were not available for live integration tests; see the next section.
+README badges are checked-in SVGs under `docs/assets/badges/` (refresh with `npm run badges`; `npm run badges:check` detects drift; a scheduled `README badges` workflow refreshes them daily), so the badge bar never depends on a third-party badge host. `.githooks/pre-push` can run the same README audit locally before you push (`git config core.hooksPath .githooks`).
+
+For the 0.3.x line, the test suite passes **210 / 210**. External database servers were not available for live integration tests; see the next section.
 
 ---
 

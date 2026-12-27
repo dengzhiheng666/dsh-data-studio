@@ -28,6 +28,10 @@
   },
   "scripts": {
     "build:client": "node scripts/build-client.mjs",
+    "badges": "node scripts/sync-badges.mjs",
+    "badges:check": "node scripts/sync-badges.mjs --check",
+    "readme:check": "node scripts/check-readme.mjs",
+    "readme:check:offline": "node scripts/check-readme.mjs --offline",
     "test": "node --test test/*.test.mjs",
     "check": "npm run build:client && npm test",
     "prepack": "npm run check"

@@ -8,12 +8,12 @@
 
 **把数据，聊成答案。** 停靠在 DeepSeek Harness 对话旁边的原生分析工作区：SQL、透视表、20 种图表、可拖拽仪表板、四套视觉主题的分析报告、带引用的知识库与自动化。原生 Agent 通过 15 个插件内工具，与你共用同一个工作区。
 
-<a href="https://www.npmjs.com/package/dsh-data-studio"><img src="https://badgen.net/npm/v/dsh-data-studio?color=CB3837&amp;icon=npm" alt="npm version"></a>
-<a href="#quality"><img src="https://badgen.net/badge/tests/202%20passing/16A34A" alt="202 项测试通过"></a>
-<a href="LICENSE"><img src="https://badgen.net/badge/license/Apache-2.0/2563EB" alt="Apache 2.0 许可证"></a>
-<a href="#quick-start"><img src="https://badgen.net/badge/DeepSeek%20Harness/0.4.x/0F766E" alt="DSH 0.4.x"></a>
-<a href="https://github.com/dengzhiheng666/dsh-data-studio/stargazers"><img src="https://badgen.net/github/stars/dengzhiheng666/dsh-data-studio?color=0F766E&amp;icon=github" alt="GitHub stars"></a>
-<a href="https://dengzhiheng666.github.io/dsh-data-studio/"><img src="https://badgen.net/badge/architecture/explorer/0F766E" alt="交互式架构探索"></a>
+<a href="https://www.npmjs.com/package/dsh-data-studio"><img src="docs/assets/badges/npm.svg" alt="npm version"></a>
+<a href="#quality"><img src="docs/assets/badges/tests.svg" alt="210 项测试通过"></a>
+<a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="Apache 2.0 许可证"></a>
+<a href="#quick-start"><img src="docs/assets/badges/dsh.svg" alt="DSH 0.4.x"></a>
+<a href="https://github.com/dengzhiheng666/dsh-data-studio/stargazers"><img src="docs/assets/badges/stars.svg" alt="GitHub stars"></a>
+<a href="https://dengzhiheng666.github.io/dsh-data-studio/"><img src="docs/assets/badges/architecture.svg" alt="交互式架构探索"></a>
 
 <p>
   <a href="#demo">演示</a>&nbsp;·&nbsp;
@@ -44,7 +44,7 @@
 | **原生融入 DSH** | 停靠在右侧栏、可切换到原生全屏，与原生对话共用同一个 Host 工作区。无需 Python sidecar、第二套模型客户端，也不需要插件 API Key。 |
 | **完整分析闭环** | 数据 → SQL → 透视表 → 图表 → 仪表板 → 分析 → 知识库 → 自动化。现在还能把仪表板拖成你想要的样子，并把分析直接交付为 HTML、PDF、Word、Markdown 或 JSON。 |
 | **Host 级护栏** | 默认只读 SQL，按数据源显式开启写入，路径限制在工作区内，数据库密码仅驻内存，Agent 的 SQL 修改须逐项确认，不做隐藏模型调用。 |
-| **可验证的证据** | 202 项自动化测试、确定性的中英文保险演示、本 README 中的真实界面截图与重新制作的演示视频，以及作为纯 Node 插件在 DSH 中运行的实现。 |
+| **可验证的证据** | 210 项自动化测试、确定性的中英文保险演示、本 README 中的真实界面截图与重新制作的演示视频，以及作为纯 Node 插件在 DSH 中运行的实现。 |
 
 **一眼看懂：** 8 个工作区 · 15 个 `data_studio_*` Agent 工具 · 20 种图表 · 4 套报告视觉模板 · 5 种报告导出格式 · 仪表板拖拽/缩放与联动筛选 · 14 步内置导览 · 工作区文件、SQLite/Access 与 5 种实时数据库。
 
@@ -334,9 +334,11 @@ dsh-data-studio/
 ├── vendor/                      # KWF SVG 图表引擎
 ├── assets/demo/                 # 中英文保险演示数据库、知识、筛选配置与状态
 ├── scripts/build-client.mjs     # esbuild 打包 -> client.js
-├── test/                        # 202 项 Node 测试
-├── docs/                        # README 媒体、DETAIL.md、首版功能参考
-└── .github/workflows/ci.yml     # Node 24：npm ci + npm run check
+├── scripts/sync-badges.mjs      # 刷新仓库内的 SVG 徽章
+├── scripts/check-readme.mjs     # README 图片/徽章巡检与 GFM 渲染检查
+├── test/                        # 210 项 Node 测试
+├── docs/                        # README 媒体、本地徽章、DETAIL.md、首版功能参考
+└── .github/workflows/ci.yml     # Node 24：npm ci + npm run check + README 巡检
 ```
 
 </details>
@@ -352,12 +354,15 @@ dsh-data-studio/
 
 ```powershell
 npm ci
-npm run check   # 重新构建 client.js 并运行全部测试（202 项）
+npm run check        # 重新构建 client.js 并运行全部测试（210 项）
+npm run readme:check # 巡检 README 全部图片/徽章并做 GitHub GFM 渲染检查
 ```
 
-测试覆盖 SQL 守卫与写入意图边界、密钥处理、工作区隔离、快照生成、导入器、连接器错误路径、知识检索与引用、SQL diff / 审阅、图表选项与瀑布图 Y 轴、筛选 / 格式化、补全、仪表板布局与拖拽、演示联动筛选、报告主题 / 导出、i18n 与入口精简，以及导览的定位计算、步骤覆盖与存储降级。CI 使用 Node 24，执行 `npm ci` 与 `npm run check`。
+测试覆盖 SQL 守卫与写入意图边界、密钥处理、工作区隔离、快照生成、导入器、连接器错误路径、知识检索与引用、SQL diff / 审阅、图表选项与瀑布图 Y 轴、筛选 / 格式化、补全、仪表板布局与拖拽、演示联动筛选、报告主题 / 导出、i18n 与入口精简，以及导览的定位计算、步骤覆盖与存储降级。CI 使用 Node 24，执行 `npm ci` 与 `npm run check`；另有 `readme` 任务在每次 push 与 pull request 时运行 `npm run readme:check`。
 
-当前 **0.3.x** 系列 **202 / 202** 项测试通过。外部数据库服务器的实时集成测试仍不在此套件内，详见下一节。
+README 徽章是仓库内的 SVG（`docs/assets/badges/`，用 `npm run badges` 刷新，`npm run badges:check` 检测过期，定时运行的 `README badges` 工作流每天自动更新），不依赖第三方徽章站点。可启用 `.githooks/pre-push` 在推送前本地运行同一套巡检（`git config core.hooksPath .githooks`）。
+
+当前 **0.3.x** 系列 **210 / 210** 项测试通过。外部数据库服务器的实时集成测试仍不在此套件内，详见下一节。
 
 ---
 

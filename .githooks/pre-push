@@ -1,0 +1,20 @@
+#!/bin/sh
+# Run the README image/badge audit before pushing. Enable once per clone:
+#   git config core.hooksPath .githooks
+# Bypass in an emergency with: git push --no-verify
+set -e
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-push: node is not installed; skipping README audit." >&2
+  exit 0
+fi
+if [ ! -d node_modules ]; then
+  echo "pre-push: node_modules missing (run 'npm ci'); skipping README audit." >&2
+  exit 0
+fi
+
+echo "pre-push: running README badge/media audit (npm run --silent readme:check) ..."
+if ! npm run --silent readme:check; then
+  echo "pre-push: README audit failed; fix the broken image/badge or run 'git push --no-verify' to bypass." >&2
+  exit 1
+fi
