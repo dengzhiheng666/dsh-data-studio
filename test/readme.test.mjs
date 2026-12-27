@@ -1,4 +1,4 @@
-// Offline regression checks for README.md / README.zh-CN.md assets, local badges,
+// Offline regression checks for README.md / README-zh-CN.md assets, local badges,
 // headings and links.  Network checks (external images, GitHub GFM rendering,
 // badge freshness) live in scripts/check-readme.mjs and run in CI.
 import { test } from 'node:test'
@@ -109,10 +109,10 @@ test('README local media links resolve to valid image/video assets', async () =>
       assert.ok(result.ok, `${name}: linked media ${link.href} is broken (${result.reason})`)
     }
   }
-  const zh = await readReadme('README.zh-CN.md')
+  const zh = await readReadme('README-zh-CN.md')
   const en = await readReadme('README.md')
   for (const required of ['docs/assets/readme/hero.zh.jpg', 'docs/assets/readme/demo.zh.mp4', 'docs/assets/readme/export.zh.jpg']) {
-    assert.ok(zh.includes(required), `README.zh-CN.md should link ${required}`)
+    assert.ok(zh.includes(required), `README-zh-CN.md should link ${required}`)
   }
   for (const required of ['docs/assets/readme/hero.en.jpg', 'docs/assets/readme/demo.en.mp4', 'docs/assets/readme/dashboard.en.jpg']) {
     assert.ok(en.includes(required), `README.md should link ${required}`)
@@ -136,11 +136,11 @@ test('tests badge count matches both READMEs claims', async () => {
   const count = Number(match[1])
   assert.ok(Number.isInteger(count) && count >= 202)
   const en = await readReadme('README.md')
-  const zh = await readReadme('README.zh-CN.md')
+  const zh = await readReadme('README-zh-CN.md')
   for (const needle of [`${count} automated tests`, `${count} / ${count}`, `${count} tests passing`]) {
     assert.ok(en.includes(needle), `README.md should mention "${needle}"`)
   }
   for (const needle of [`${count} 项自动化测试`, `${count} / ${count}`, `${count} 项测试通过`]) {
-    assert.ok(zh.includes(needle), `README.zh-CN.md should mention "${needle}"`)
+    assert.ok(zh.includes(needle), `README-zh-CN.md should mention "${needle}"`)
   }
 })

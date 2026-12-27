@@ -25,7 +25,7 @@
   <a href="#security">Security</a>&nbsp;·&nbsp;
   <a href="#architecture">Architecture</a>&nbsp;·&nbsp;
   <a href="CHANGELOG.md">Changelog</a>&nbsp;·&nbsp;
-  <a href="README.zh-CN.md">简体中文</a>
+  <a href="README-zh-CN.md">简体中文</a>
 </p>
 
 <sub><b>v0.3.0</b> · Interaction &amp; report delivery release · 8 workspaces · 15 native agent tools · 4 report themes · 5 export formats · Built-in bilingual demo · Verified on DSH 0.4.0-rc.1 (Windows)</sub>
@@ -424,4 +424,4 @@ Flat files, Parquet and Access are materialised analysis snapshots and remain re
 
 Licensed under the **Apache License 2.0**. dsh-data-studio is a derivative work of **Kung Fu Whale 0.7.0** (Apache-2.0, © 2026 Zhiheng Deng); see [LICENSE](LICENSE) and [NOTICE](NOTICE). DeepSeek Harness and its marks belong to their respective owners.
 
-<p align="center"><sub>Built for DeepSeek Harness · Local-first · <a href="CHANGELOG.md">Changelog</a> · <a href="README.zh-CN.md">简体中文</a></sub></p>
+<p align="center"><sub>Built for DeepSeek Harness · Local-first · <a href="CHANGELOG.md">Changelog</a> · <a href="README-zh-CN.md">简体中文</a></sub></p>

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Regenerate the local README badge SVGs under docs/assets/badges.
 //
-// README.md and README.zh-CN.md reference these checked-in files instead of
+// README.md and README-zh-CN.md reference these checked-in files instead of
 // third-party badge URLs, so the badge bar keeps rendering even when an external
 // badge service is slow or unreachable.  Dynamic values (npm version, GitHub
 // stars) are fetched from badgen.net when this script runs; rendering never
