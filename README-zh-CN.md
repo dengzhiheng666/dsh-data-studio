@@ -8,7 +8,7 @@
 
 ### 一个 SQL 编辑器，连上你的所有数据库。答案，就在对话旁边。
 
-**DeepSeek Harness 的原生数据工作室。** 连接 **Oracle、DuckDB、PostgreSQL、MySQL/MariaDB、SQL Server、Trino、SQLite、Access、Parquet 与 CSV/Excel/JSON 文件**；用带 schema 感知补全的 SQL 编辑器写查询，默认只读、逐项审阅 AI 修改，再把结果做成透视表、20 种图表、仪表板和可导出报告——全程不离开对话。
+**DeepSeek Harness 的原生数据工作室。** 连接 **Oracle、DuckDB、PostgreSQL、MySQL/MariaDB、SQL Server、Trino、SQLite、Access、Parquet 与 CSV/Excel/JSON 文件**；用带 schema 感知补全的 SQL 编辑器写查询，默认只读、逐项审阅 AI 修改，再把结果做成透视表、20 种图表、仪表板、可导出报告，并用带引用的知识库沉淀依据——全程不离开对话。
 
 <a href="https://www.npmjs.com/package/dsh-data-studio"><img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/badges/npm.svg" alt="npm 版本"></a>
 <a href="#quality"><img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/badges/tests.svg" alt="218 项测试通过"></a>
@@ -119,6 +119,20 @@ npm run check
         <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/charts.zh.jpg" alt="自动聚焦 Y 轴的目标达成缺口瀑布图与图表检查器" width="100%"  />
       </a>
       <br/><sub><b>图表</b> — 20 种类型，瀑布图自动聚焦并支持按类型调参。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/pivot.zh.jpg" title="查看原图">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/pivot.zh.jpg" alt="带字段面板、热力着色、行合计与列合计的透视表" width="100%"  />
+      </a>
+      <br/><sub><b>透视表</b> — 拖拽字段到行 / 列 / 值与筛选区，支持热力图、总计与 CSV 导出。</sub>
+    </td>
+    <td width="50%" valign="top" align="center">
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/knowledge.zh.jpg" title="查看原图">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/knowledge.zh.jpg" alt="知识库工作区：文档查看器、片段引用与文档列表" width="100%"  />
+      </a>
+      <br/><sub><b>知识库</b> — 按工作区隔离的文档、排序摘录与引用快照。</sub>
     </td>
   </tr>
   <tr>

@@ -4,6 +4,17 @@ All notable changes to Data Studio are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **README and storefront visuals.** Both READMEs now include pivot-table and
+  knowledge-base screenshots alongside charts, and the opening description
+  names pivot tables, 20 chart types and the citation-backed knowledge base.
+  `screenshots.json` now features dashboard, pivot table, charts, knowledge,
+  analysis and export captures; the package description carries the same
+  product framing.
+
 ## [0.4.0] - 2026-12-29
 
 ### Added

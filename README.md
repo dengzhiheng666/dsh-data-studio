@@ -8,7 +8,7 @@
 
 ### One SQL editor. All your data. Answers beside your AI.
 
-**A native Data Studio for DeepSeek Harness.** Connect **Oracle, DuckDB, PostgreSQL, MySQL/MariaDB, SQL Server, Trino, SQLite, Access, Parquet and CSV/Excel/JSON files**. Write SQL with schema-aware autocomplete and read-only-by-default guardrails, review AI edits inside the editor, then turn results into pivots, 20 chart types, dashboards and exportable reports — without leaving the conversation.
+**A native Data Studio for DeepSeek Harness.** Connect **Oracle, DuckDB, PostgreSQL, MySQL/MariaDB, SQL Server, Trino, SQLite, Access, Parquet and CSV/Excel/JSON files**. Write SQL with schema-aware autocomplete and read-only-by-default guardrails, review AI edits inside the editor, then turn results into pivot tables, 20 chart types, dashboards, exportable reports and a citation-backed knowledge base — without leaving the conversation.
 
 <a href="https://www.npmjs.com/package/dsh-data-studio"><img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/badges/npm.svg" alt="npm version"></a>
 <a href="#quality"><img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/badges/tests.svg" alt="218 tests passing"></a>
@@ -119,6 +119,20 @@ Install from **DSH → Plugins → Add plugin** if you prefer the UI. Then open 
         <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/charts.en.jpg" alt="Target-gap waterfall with an automatically focused Y axis and the chart inspector" width="100%"  />
       </a>
       <br/><sub><b>Charts</b> — 20 types, with a focused waterfall and per-type controls.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/pivot.en.jpg" title="Open full-resolution image">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/pivot.en.jpg" alt="Pivot table with a drag-and-drop field board, heatmap colouring, row totals and column totals" width="100%"  />
+      </a>
+      <br/><sub><b>Pivot tables</b> — drag fields into rows, columns, values and filters; heatmaps, totals and CSV export.</sub>
+    </td>
+    <td width="50%" valign="top" align="center">
+      <a href="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/knowledge.en.jpg" title="Open full-resolution image">
+        <img src="https://raw.githubusercontent.com/dengzhiheng666/dsh-data-studio/main/docs/assets/readme/knowledge.en.jpg" alt="Knowledge workspace with a document viewer, chunk citations and a document list" width="100%"  />
+      </a>
+      <br/><sub><b>Knowledge base</b> — workspace-scoped documents, ranked excerpts and citation snapshots.</sub>
     </td>
   </tr>
   <tr>
