@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // README image / badge audit, render regression and CI entry point.
 //
-// What it verifies for README.md and README-zh-CN.md:
+// What it verifies for README.md and README.zh-CN.md:
 //   * every local image (screenshots, hero, badge SVGs) exists, is non-empty and
 //     has a valid image signature;
 //   * every image/media URL is either an absolute raw.githubusercontent.com URL
@@ -39,7 +39,7 @@ import {
 export { BADGE_DIR }
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-export const README_FILES = ['README.md', 'README-zh-CN.md']
+export const README_FILES = ['README.md', 'README.zh-CN.md']
 export const EXPECTED_BADGE_FILES = ['npm.svg', 'tests.svg', 'license.svg', 'dsh.svg', 'stars.svg', 'architecture.svg']
 export const REPO_URL = `https://github.com/${REPO_SLUG}`
 export const BLOB_BASE = `${REPO_URL}/blob/main/`

@@ -14,6 +14,9 @@ All notable changes to Data Studio are documented here. The format follows
   `screenshots.json` now features dashboard, pivot table, charts, knowledge,
   analysis and export captures; the package description carries the same
   product framing.
+- **Standardized README naming.** The Chinese README is now
+  `README.zh-CN.md` (matching the repository's other bilingual plugins), with
+  README links, package metadata, docs, and README audit scripts updated.
 
 ## [0.4.0] - 2026-12-29
 
@@ -45,7 +48,7 @@ All notable changes to Data Studio are documented here. The format follows
 
 - **Resilient README badges and automated README audit.** The six header badges are now checked-in SVGs under `docs/assets/badges/` referenced locally by both READMEs, so they render even when a third-party badge service is unreachable. `scripts/sync-badges.mjs` (`npm run badges`) refreshes them — npm version and GitHub stars are fetched when it runs — and `--check` (`npm run badges:check`) detects stale or invalid files; a scheduled `README badges` workflow refreshes them daily.
 - **README audit and rendering regression checks.** `scripts/check-readme.mjs` (`npm run readme:check`) validates every local image and media link, checks that every badge is a valid local SVG and that no third-party badge URL is used, allowlists and fetches external images, and re-renders both READMEs through GitHub's GFM Markdown API to catch literal headings or missing badge images. Eight offline regression tests run in the normal suite (210 total).
-- **npm-installable README metadata.** The Chinese README is renamed to `README-zh-CN.md` so npm picks the English `README.md`, and every README image, badge, full-resolution media link and documentation link now uses an absolute `raw.githubusercontent.com` / `github.com/.../blob/main` URL. The audit now rejects relative asset paths and API links so the README renders on both GitHub and npmjs.com; `v0.3.1` is the first npm release with the corrected README.
+- **npm-installable README metadata.** The Chinese README uses the locale-suffixed `README.zh-CN.md` name so npm picks the English `README.md`, and every README image, badge, full-resolution media link and documentation link uses an absolute `raw.githubusercontent.com` / `github.com/.../blob/main` URL. The audit rejects relative asset paths and API links so the README renders on both GitHub and npmjs.com; `v0.3.1` is the first npm release with the corrected README.
 
 ### Fixed
 

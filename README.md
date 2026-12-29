@@ -26,7 +26,7 @@
   <a href="#agent">Agent workflow</a>&nbsp;·&nbsp;
   <a href="#security">Security</a>&nbsp;·&nbsp;
   <a href="#quality">Development</a>&nbsp;·&nbsp;
-  <a href="https://github.com/dengzhiheng666/dsh-data-studio/blob/main/README-zh-CN.md">简体中文</a>
+  <a href="https://github.com/dengzhiheng666/dsh-data-studio/blob/main/README.zh-CN.md">简体中文</a>
 </p>
 
 <sub><b>8 workspaces</b> · <b>15 agent tools</b> · <b>20 chart types</b> · <b>10 source types</b> · runs inside the DSH Host — no Python sidecar, no second API key</sub>
@@ -194,4 +194,4 @@ npm run readme:check # validate README images, badges and links
 - **Contributing:** fork, create a topic branch, keep secrets and real customer data out of issues/logs/screenshots, add tests for behaviour changes, and run `npm run check`.
 - **License:** Apache 2.0. dsh-data-studio is a derivative work of **Kung Fu Whale 0.7.0** (Apache-2.0, © 2026 Zhiheng Deng); see [LICENSE](https://github.com/dengzhiheng666/dsh-data-studio/blob/main/LICENSE) and [NOTICE](https://github.com/dengzhiheng666/dsh-data-studio/blob/main/NOTICE). Upstream reference: [Kung Fu Whale on Gitee](https://gitee.com/zhihengdeng/kungfu-whale). DeepSeek Harness and its marks belong to their respective owners.
 
-<p align="center"><sub>Built for DeepSeek Harness · Local-first · <a href="https://github.com/dengzhiheng666/dsh-data-studio/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/dengzhiheng666/dsh-data-studio/blob/main/README-zh-CN.md">简体中文</a></sub></p>
+<p align="center"><sub>Built for DeepSeek Harness · Local-first · <a href="https://github.com/dengzhiheng666/dsh-data-studio/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/dengzhiheng666/dsh-data-studio/blob/main/README.zh-CN.md">简体中文</a></sub></p>

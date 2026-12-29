@@ -1,4 +1,4 @@
-// Offline regression checks for README.md / README-zh-CN.md assets, local badges,
+// Offline regression checks for README.md / README.zh-CN.md assets, local badges,
 // headings and links.  README media and badges must use absolute raw.githubusercontent.com
 // URLs so they render on both GitHub and npmjs.com (npm does not resolve relative paths).
 // Network checks (every raw asset URL, the CI badge, GitHub GFM rendering, badge freshness)
@@ -123,10 +123,10 @@ test('README media links and file links resolve on npmjs.com and GitHub', async 
       }
     }
   }
-  const zh = await readReadme('README-zh-CN.md')
+  const zh = await readReadme('README.zh-CN.md')
   const en = await readReadme('README.md')
   for (const required of ['docs/assets/readme/hero.zh.jpg', 'docs/assets/readme/demo.zh.mp4', 'docs/assets/readme/export.zh.jpg']) {
-    assert.ok(zh.includes(`${RAW_BASE}${required}`), `README-zh-CN.md should link ${RAW_BASE}${required}`)
+    assert.ok(zh.includes(`${RAW_BASE}${required}`), `README.zh-CN.md should link ${RAW_BASE}${required}`)
   }
   for (const required of ['docs/assets/readme/hero.en.jpg', 'docs/assets/readme/demo.en.mp4', 'docs/assets/readme/dashboard.en.jpg']) {
     assert.ok(en.includes(`${RAW_BASE}${required}`), `README.md should link ${RAW_BASE}${required}`)
@@ -151,11 +151,11 @@ test('tests badge count matches both READMEs claims', async () => {
   const count = Number(match[1])
   assert.ok(Number.isInteger(count) && count >= 202)
   const en = await readReadme('README.md')
-  const zh = await readReadme('README-zh-CN.md')
+  const zh = await readReadme('README.zh-CN.md')
   for (const needle of [`${count} automated tests`, `${count} / ${count}`, `${count} tests passing`]) {
     assert.ok(en.includes(needle), `README.md should mention "${needle}"`)
   }
   for (const needle of [`${count} 项自动化测试`, `${count} / ${count}`, `${count} 项测试通过`]) {
-    assert.ok(zh.includes(needle), `README-zh-CN.md should mention "${needle}"`)
+    assert.ok(zh.includes(needle), `README.zh-CN.md should mention "${needle}"`)
   }
 })
