@@ -26,6 +26,10 @@ test('installed driver packages expose the APIs used by the adapters', async () 
   assert.equal(typeof oracleApi.getConnection, 'function');
   assert.equal(typeof oracleApi.OUT_FORMAT_ARRAY, 'number');
 
+  const duckdb = await import('@duckdb/node-api');
+  const duckdbApi = duckdb.default ?? duckdb;
+  assert.equal(typeof duckdbApi.DuckDBInstance.create, 'function');
+
   const trino = await import('trino-client');
   const trinoApi = trino.default ?? trino;
   assert.equal(typeof trinoApi.Trino.create, 'function');

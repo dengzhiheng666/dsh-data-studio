@@ -14,6 +14,7 @@ import { computeSqlLineReview } from '../shared/sql-diff.js'
 
 const DIALECTS = {
   sqlite: SQLite, file: SQLite, parquet: SQLite, access: SQLite,
+  duckdb: PostgreSQL,
   postgres: PostgreSQL, mysql: MySQL, sqlserver: MSSQL, oracle: PLSQL, trino: StandardSQL,
 }
 
@@ -353,7 +354,7 @@ export default function SqlEditor({ value, onChange, onRun, onReferenceSelection
 
   const kind = String(source?.kind || 'sqlite').toLowerCase()
   const dialect = DIALECTS[kind] || SQLite
-  const dialectLabel = source?.dialect || ({ sqlite: 'SQLite', file: 'SQLite', parquet: 'Parquet → SQLite', access: 'Access → SQLite', postgres: 'PostgreSQL', mysql: 'MySQL', sqlserver: 'SQL Server', oracle: 'Oracle', trino: 'Trino' }[kind]) || kind
+  const dialectLabel = source?.dialect || ({ sqlite: 'SQLite', file: 'SQLite', duckdb: 'DuckDB', parquet: 'Parquet → SQLite', access: 'Access → SQLite', postgres: 'PostgreSQL', mysql: 'MySQL', sqlserver: 'SQL Server', oracle: 'Oracle', trino: 'Trino' }[kind]) || kind
   const dialectKey = kind
 
   useEffect(() => {

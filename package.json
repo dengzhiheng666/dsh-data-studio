@@ -1,8 +1,8 @@
 {
   "name": "dsh-data-studio",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "type": "module",
-  "description": "A native Data Studio for DeepSeek Harness: governed local and external sources, read-only SQL by default, pivots, 20 chart types, dashboards, analyses and automations, integrated with DSH chat and agent tools.",
+  "description": "A native Data Studio for DeepSeek Harness: a schema-aware SQL editor, Oracle/DuckDB/PostgreSQL/MySQL/SQL Server/Trino/SQLite connections, pivots, 20 chart types, dashboards and reports beside your AI agent.",
   "license": "Apache-2.0",
   "author": "Zhiheng Deng",
   "repository": {
@@ -19,6 +19,10 @@
     "dsh-plugin",
     "data-studio",
     "sql",
+    "sql-editor",
+    "database",
+    "oracle",
+    "duckdb",
     "sqlite",
     "business-intelligence",
     "charts"
@@ -68,6 +72,7 @@
     "@codemirror/lint": "^6.9.8",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.5",
+    "@duckdb/node-api": "^2.0.1-r.2",
     "@lezer/highlight": "^1.2.5",
     "cheerio": "^1.2.0",
     "docx": "^9.21.0",

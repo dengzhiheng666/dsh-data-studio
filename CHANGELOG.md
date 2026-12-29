@@ -4,6 +4,30 @@ All notable changes to Data Studio are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-29
+
+### Added
+
+- **Local DuckDB sources.** Connect `.duckdb` / `.ddb` files through the native
+  `@duckdb/node-api` driver from the source dialog, workspace scan, upload
+  picker and `data_studio_sources` tool. Reads open the database READ_ONLY;
+  an explicitly writable source may run one guarded data-changing statement.
+  Schema introspection covers tables, views, schemas, PK/unique/FK metadata,
+  and the SQL editor adds DuckDB highlighting/completion. Instances lock their
+  configuration and disable external file/network access; file and arbitrary-SQL
+  helpers such as `read_csv`, `read_parquet`, `glob` and `query()` are also
+  rejected by the SQL guard.
+- **README refresh.** Both READMEs are now concise, lead with the SQL editor
+  and the 10 supported source types (including Oracle and DuckDB), and keep the
+  demo, connection matrix, agent workflow, security boundaries and limits.
+  README audit checks still validate every image, badge and media link.
+
+### Changed
+
+- The package description and keywords now put the SQL editor and database
+  connections first.
+- Added DuckDB dependency/package checks and real-file DuckDB tests (218 tests).
+
 ## [0.3.1] - 2026-12-27
 
 ### Added

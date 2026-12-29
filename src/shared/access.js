@@ -7,7 +7,7 @@
  * user explicitly selects it and the database account also permits writes.
  */
 export const READ_WRITE_KINDS = Object.freeze(new Set([
-  'sqlite', 'postgres', 'mysql', 'sqlserver', 'oracle', 'trino',
+  'sqlite', 'duckdb', 'postgres', 'mysql', 'sqlserver', 'oracle', 'trino',
 ]))
 
 export const ACCESS_MODES = Object.freeze(['readonly', 'readwrite'])

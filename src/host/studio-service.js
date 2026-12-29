@@ -364,7 +364,7 @@ export class StudioService {
     if (!source || typeof source !== 'object') throw new StudioError('A data source definition is required.', { kind: 'validation' })
     const kind = String(source.kind || 'file').toLowerCase()
     const next = { ...source, kind, accessMode: source.accessMode === 'readwrite' && sourceKindSupportsWrites(kind) ? 'readwrite' : 'readonly' }
-    if (['file', 'sqlite', 'parquet', 'access'].includes(kind)) {
+    if (['file', 'sqlite', 'duckdb', 'parquet', 'access'].includes(kind)) {
       const raw = String(source.path || '').trim()
       if (!raw) throw new StudioError('A file path is required for this data source.', { kind: 'validation' })
       const abs = path.isAbsolute(raw) ? path.resolve(raw) : path.resolve(root, raw)

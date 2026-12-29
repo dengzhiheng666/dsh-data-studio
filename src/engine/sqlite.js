@@ -455,6 +455,11 @@ export function describeSource(source) {
         kind: "validation",
       });
     }
+    if (ext === ".duckdb" || ext === ".ddb") {
+      throw new StudioError("This file is a DuckDB database. Open it with the DuckDB source type.", {
+        kind: "validation",
+      });
+    }
     return describeFlatFileSource(source);
   }
   throw new StudioError(`The ${kind} connector is not handled by the local SQLite engine.`, {

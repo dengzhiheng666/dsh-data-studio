@@ -40,13 +40,13 @@ test('offline README audit passes for both languages', async () => {
   assert.deepEqual(Object.keys(result.summaries).sort(), [...README_FILES].sort())
   for (const name of README_FILES) {
     const summary = result.summaries[name]
-    assert.ok(summary.images >= 20, `${name} should contain screenshots + badges, got ${summary.images} images`)
+    assert.ok(summary.images >= 15, `${name} should contain screenshots + badges, got ${summary.images} images`)
     assert.equal(summary.badges, 6)
-    assert.ok(summary.mediaLinks >= 15, `${name} should link full-resolution media, got ${summary.mediaLinks}`)
+    assert.ok(summary.mediaLinks >= 9, `${name} should link full-resolution media, got ${summary.mediaLinks}`)
   }
   assert.deepEqual(result.externalImages, ALLOWED_EXTERNAL_IMAGES)
   assert.ok(result.repoAssetUrls.every((url) => rawLocalPath(url)), 'repo asset URLs must map to files in this repository')
-  assert.ok(result.repoAssetUrls.length >= 30, 'all raw badges/screenshots/demo media should be covered by the online audit')
+  assert.ok(result.repoAssetUrls.length >= 15, 'all raw badges/screenshots/demo media should be covered by the online audit')
 })
 
 test('every README image is the allowlisted CI badge or a raw GitHub URL backed by a valid local file', async () => {
@@ -105,7 +105,7 @@ test('READMEs render exactly one real H1 and no literal hash heading', async () 
 test('README media links and file links resolve on npmjs.com and GitHub', async () => {
   for (const name of README_FILES) {
     const parsed = collectReadme(await readReadme(name))
-    assert.ok(parsed.mediaLinks.length >= 15, `${name}: expected full-resolution links for screenshots and demo media`)
+    assert.ok(parsed.mediaLinks.length >= 9, `${name}: expected full-resolution links for screenshots and demo media`)
     for (const link of parsed.mediaLinks) {
       const local = rawLocalPath(link.href) || blobLocalPath(link.href)
       assert.ok(local, `${name}: media link must be an absolute raw/blob GitHub URL: ${link.href}`)

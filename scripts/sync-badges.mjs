@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 export const BADGE_DIR = 'docs/assets/badges'
 export const REPO_SLUG = 'dengzhiheng666/dsh-data-studio'
-export const TESTS_COUNT = 210
+export const TESTS_COUNT = 218
 
 const CHECK = process.argv.includes('--check')
 

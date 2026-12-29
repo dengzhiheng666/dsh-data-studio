@@ -31,6 +31,10 @@ const SQL_DOLLAR_TAG = /^\$[A-Za-z_][A-Za-z0-9_]*\$|^\$\$/;
 const SQL_PRAGMA_RE = /^PRAGMA\s+(?:[A-Za-z_][A-Za-z0-9_]*\s*\.\s*)?([A-Za-z_][A-Za-z0-9_]*)/i;
 const SQL_LOCKING_RE = /\bFOR\s+(?:NO\s+KEY\s+)?UPDATE\b/i;
 const SQL_REPLACE_INTO_RE = /\bREPLACE\s+INTO\b/i;
+const SQL_DUCKDB_BLOCKED_FUNCTION = new RegExp(
+  "\\b(query|query_table|glob|getenv|read_[a-z0-9_]+|parquet_[a-z0-9_]+|csv_[a-z0-9_]+|json_[a-z0-9_]+|sqlite_[a-z0-9_]+|postgres_scan|mysql_scan|iceberg_[a-z0-9_]+|delta_scan|st_read[a-z0-9_]*)\\s*\\(",
+  "i",
+);
 
 function validationError(message) {
   return new StudioError(message, { kind: "validation" });
@@ -48,6 +52,7 @@ export function scanSql(sql, options = {}) {
   const dialectKey = String(options && typeof options === "object" ? options.dialect : options || "sqlite")
     .trim().toLowerCase();
   const isMysql = dialectKey.includes("mysql") || dialectKey.includes("maria");
+  const keepQuotedIdentifiers = Boolean(options && typeof options === "object" && options.keepQuotedIdentifiers === true);
   const text = String(sql ?? "");
   const out = [];
   let index = 0;
@@ -106,7 +111,7 @@ export function scanSql(sql, options = {}) {
         cursor += 1;
       }
       if (!closed) return unterminated("quoted identifier");
-      out.push(" ");
+      out.push(keepQuotedIdentifiers ? text.slice(index, cursor) : " ");
       index = cursor;
       continue;
     }
@@ -114,7 +119,7 @@ export function scanSql(sql, options = {}) {
     if (char === "[") {
       const cursor = text.indexOf("]", index + 1);
       if (cursor < 0) return unterminated("bracketed identifier");
-      out.push(" ");
+      out.push(keepQuotedIdentifiers ? text.slice(index, cursor + 1) : " ");
       index = cursor + 1;
       continue;
     }
@@ -180,6 +185,25 @@ function normalizeOptions(options) {
 }
 
 /**
+ * DuckDB exposes file/network/arbitrary-SQL helpers as ordinary SELECT table
+ * functions. The instance is created with external access disabled, and this
+ * lexical layer rejects the helpers by name so a write-mode statement cannot
+ * smuggle DDL or file access through query(...) or read_*(...).
+ */
+function assertDuckDbFunctionSurface(sql, dialectKey) {
+  if (dialectKey !== "duckdb") return;
+  const scanned = scanSql(sql, { dialect: dialectKey, keepQuotedIdentifiers: true });
+  if (scanned.error) return;
+  const code = scanned.code.replace(/["`]/g, "");
+  const match = SQL_DUCKDB_BLOCKED_FUNCTION.exec(code);
+  if (match) {
+    throw validationError(
+      `The DuckDB function ${match[1]} is disabled in Data Studio because it can access files, the network or arbitrary SQL.`,
+    );
+  }
+}
+
+/**
  * Validate that SQL is exactly one conservative read-only statement.
  * Returns the original trimmed statement (not the blanked scan text).
  *
@@ -194,6 +218,7 @@ export function validateReadSql(sql, options = {}) {
   const dialectKey = String(dialect || "sqlite").trim().toLowerCase();
   const { code, error: scanError } = scanSql(stmt, { dialect: dialectKey });
   if (scanError) throw validationError(scanError);
+  assertDuckDbFunctionSurface(stmt, dialectKey);
 
   // A statement separator with anything after it means a second statement.
   for (let position = 0; position < code.length; position += 1) {
@@ -292,6 +317,7 @@ export function validateWritableSql(sql, options = {}) {
   const dialectKey = String(dialect || "sqlite").trim().toLowerCase();
   const { code, error: scanError } = scanSql(stmt, { dialect: dialectKey });
   if (scanError) throw validationError(scanError);
+  assertDuckDbFunctionSurface(stmt, dialectKey);
 
   for (let position = 0; position < code.length; position += 1) {
     if (code[position] === ";" && code.slice(position + 1).trim()) {

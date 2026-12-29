@@ -4,6 +4,7 @@ import { StudioError } from '../engine/errors.js'
 import { isContainedPath, resolveWorkspaceRoot } from '../engine/state-store.js'
 
 const SQLITE_EXTS = new Set(['.db', '.sqlite', '.sqlite3'])
+const DUCKDB_EXTS = new Set(['.duckdb', '.ddb'])
 const PARQUET_EXTS = new Set(['.parquet'])
 const ACCESS_EXTS = new Set(['.mdb', '.accdb'])
 const FLAT_EXTS = new Set(['.csv', '.tsv', '.txt', '.json', '.jsonl', '.xlsx', '.xlsm'])
@@ -27,6 +28,7 @@ export function prepareWorkspaceSource(root, rawPath, name) {
   const ext = path.extname(canonical).toLowerCase()
   let kind = 'file'
   if (SQLITE_EXTS.has(ext)) kind = 'sqlite'
+  else if (DUCKDB_EXTS.has(ext)) kind = 'duckdb'
   else if (PARQUET_EXTS.has(ext)) kind = 'parquet'
   else if (ACCESS_EXTS.has(ext)) kind = 'access'
   else if (!FLAT_EXTS.has(ext)) {
@@ -47,5 +49,5 @@ export function describeSourceKind(source) {
 }
 
 export function isLocalSourceKind(kind) {
-  return ['file', 'sqlite', 'parquet', 'access'].includes(String(kind || '').toLowerCase())
+  return ['file', 'sqlite', 'duckdb', 'parquet', 'access'].includes(String(kind || '').toLowerCase())
 }

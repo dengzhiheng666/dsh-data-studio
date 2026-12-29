@@ -4,12 +4,12 @@ import { useStudio, uid, nowIso, basename } from '../studio-context.js'
 import { sourceKindSupportsWrites, normalizeAccessMode } from '../../shared/access.js'
 
 const KINDS = [
-  ['file', 'Data file (CSV, TSV, TXT, JSON, XLSX)'], ['sqlite', 'SQLite'], ['parquet', 'Parquet'], ['access', 'Access (.mdb / .accdb)'],
+  ['file', 'Data file (CSV, TSV, TXT, JSON, XLSX)'], ['sqlite', 'SQLite'], ['duckdb', 'DuckDB (.duckdb / .ddb)'], ['parquet', 'Parquet'], ['access', 'Access (.mdb / .accdb)'],
   ['postgres', 'PostgreSQL'], ['mysql', 'MySQL / MariaDB'], ['sqlserver', 'SQL Server'], ['oracle', 'Oracle'], ['trino', 'Trino'],
 ]
-const LOCAL = new Set(['file', 'sqlite', 'parquet', 'access'])
+const LOCAL = new Set(['file', 'sqlite', 'duckdb', 'parquet', 'access'])
 const DEFAULT_PORTS = { postgres: 5432, mysql: 3306, sqlserver: 1433, oracle: 1521, trino: 8080 }
-const EXT_KIND = { '.csv': 'file', '.tsv': 'file', '.txt': 'file', '.json': 'file', '.jsonl': 'file', '.xlsx': 'file', '.xlsm': 'file', '.db': 'sqlite', '.sqlite': 'sqlite', '.sqlite3': 'sqlite', '.parquet': 'parquet', '.mdb': 'access', '.accdb': 'access' }
+const EXT_KIND = { '.csv': 'file', '.tsv': 'file', '.txt': 'file', '.json': 'file', '.jsonl': 'file', '.xlsx': 'file', '.xlsm': 'file', '.db': 'sqlite', '.sqlite': 'sqlite', '.sqlite3': 'sqlite', '.duckdb': 'duckdb', '.ddb': 'duckdb', '.parquet': 'parquet', '.mdb': 'access', '.accdb': 'access' }
 
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
@@ -206,7 +206,7 @@ export default function SourceDialog({ onClose, initialSource = null }) {
               </>
             ) : (
               <div className="kds-upload-box">
-                <input ref={fileRef} type="file" onChange={upload} style={{ display: 'none' }} accept=".csv,.tsv,.txt,.json,.jsonl,.xlsx,.xlsm,.parquet,.db,.sqlite,.sqlite3,.mdb,.accdb" />
+                <input ref={fileRef} type="file" onChange={upload} style={{ display: 'none' }} accept=".csv,.tsv,.txt,.json,.jsonl,.xlsx,.xlsm,.parquet,.db,.sqlite,.sqlite3,.duckdb,.ddb,.mdb,.accdb" />
                 <Button icon="upload" onClick={() => fileRef.current?.click()} disabled={uploading}>{uploading ? tr('uploading') : tr('chooseFile')}</Button>
                 <p>{tr('uploadHint')}</p>
               </div>

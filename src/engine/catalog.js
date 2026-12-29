@@ -22,6 +22,7 @@ export const COUNT_TABLE_LIMIT = 80;
 
 export const SOURCE_KINDS = Object.freeze({
   sqlite: { label: "SQLite", dialect: "SQLite" },
+  duckdb: { label: "DuckDB", dialect: "DuckDB" },
   file: { label: "Data file", dialect: "SQLite (virtual)" },
   sqlserver: { label: "SQL Server", dialect: "T-SQL" },
   oracle: { label: "Oracle", dialect: "Oracle SQL" },

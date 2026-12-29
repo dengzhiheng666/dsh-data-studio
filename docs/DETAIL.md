@@ -28,7 +28,8 @@
 ## 数据源
 
 - 本地文件：CSV、TSV、TX(S)T、JSON、JSONL、XLSX/XLSM（第一张表）、Parquet。**TXT 自动解析**：先检测 `,` / `;` / Tab / `|` 分隔符是否在样本行中一致出现；没有分隔符时检测所有样本行中恒为空白、形成竖向间隔的固定宽度 gutter；再退到一致的空白分词，最后才作为单列文本。可显式强制分隔符/固定宽度，也可填如 `4, 12, 10` 的字符宽度覆盖推断。解析器只做这几类 TXT 布局探测，不会把 TXT 猜成 JSON/XLSX/Parquet。
-- SQLite 文件和本地 Access `.mdb` / `.accdb`（通过缓存的 SQLite 物化后查询）。SQLite 可保存为「可修改数据」，DML 直接持久化到原数据库文件；Access/Parquet/本地文本/JSON/XLSX 是只读分析快照，不写回源文件。
+- SQLite 和 DuckDB `.duckdb` / `.ddb` 本地文件。DuckDB 使用原生 `@duckdb/node-api` 驱动直连，默认以 READ_ONLY 打开；只有显式设为「可修改数据」的源才允许执行一条受守卫的 DML，DDL/ATTACH 等继续拦截。DuckDB 实例锁定配置并关闭外部文件/网络访问（`enable_external_access=false`），`read_csv`、`read_parquet`、`glob`、`query()` 等绕过型表函数也会被 SQL 守卫拒绝。SQLite 与 DuckDB 可保存为「可修改数据」，DML 直接持久化到原数据库文件。
+- 本地 Access `.mdb` / `.accdb`（通过缓存的 SQLite 物化后查询）；Access/Parquet/本地文本/JSON/XLSX 是只读分析快照，不写回源文件。
 - PostgreSQL、MySQL/MariaDB、SQL Server、Oracle、Trino：使用官方 Node 驱动（`pg`、`mysql2`、`mssql`、`oracledb`、`trino-client`）。驱动在首次使用时才加载，连接在调用后关闭。
 - 旧 KFW 工作区无需转换：直接读取当前工作区下的 `.kungfu-studio/studio.json`，保留未知字段。旧 KFW 仍可打开同一份工作区。
 - 数据文件必须位于当前对话的工作区内。可以把文件放入工作区，或在“添加数据源”里上传（最大 25 MB，保存到 `.kungfu-studio/uploads/`）。
@@ -59,7 +60,7 @@
 
 ## 安全与数据边界
 
-- **只读为默认，按源显式授权写**：SQL 词法守卫（字符串/注释识别、PRAGMA 写入黑名单、多语句和锁定读拒绝）+ SQLite 只读连接和 authorizer；PostgreSQL/MySQL 的只读会话只在只读模式强制。数据源保存 `accessMode: readonly|readwrite`，默认 `readonly`；只有 Host 确认来源为 SQLite 或实时外部数据库且客户端 `query.run` 显式带 `write: true`（仅 SQL 编辑器在可写源上发送）时才使用可写校验：一条 DML 语句（`INSERT`/`UPDATE`/`DELETE`/`REPLACE`），查询仍可只读；`DROP`/`ALTER`/`CREATE`/`TRUNCATE`/`GRANT`/`REVOKE`/`ATTACH`/`DETACH`/`VACUUM`/`PRAGMA` 写/事务/存储过程等仍拒绝。SQLite 可写连接另有窄 authorizer，仅放行 SELECT/READ/FUNCTION/RECURSIVE/PRAGMA 读 + INSERT/UPDATE/DELETE。图表/透视表/分析/自动化等内部 `query.run` 不带写意图，因此即使保存过写 SQL 也不会被这些视图意外重放；写成功后清空客户端查询结果缓存。所有读路径限制返回行数。
+- **只读为默认，按源显式授权写**：SQL 词法守卫（字符串/注释识别、PRAGMA 写入黑名单、多语句和锁定读拒绝）+ SQLite 只读连接和 authorizer；DuckDB 读查询以 READ_ONLY 打开实例；PostgreSQL/MySQL 的只读会话只在只读模式强制。数据源保存 `accessMode: readonly|readwrite`，默认 `readonly`；只有 Host 确认来源为 SQLite、DuckDB 或实时外部数据库且客户端 `query.run` 显式带 `write: true`（仅 SQL 编辑器在可写源上发送）时才使用可写校验：一条 DML 语句（`INSERT`/`UPDATE`/`DELETE`/`REPLACE`），查询仍可只读；`DROP`/`ALTER`/`CREATE`/`TRUNCATE`/`GRANT`/`REVOKE`/`ATTACH`/`DETACH`/`VACUUM`/`PRAGMA` 写/事务/存储过程等仍拒绝。SQLite 可写连接另有窄 authorizer，仅放行 SELECT/READ/FUNCTION/RECURSIVE/PRAGMA 读 + INSERT/UPDATE/DELETE。DuckDB 的 `enable_external_access`、扩展加载与配置锁定在实例创建时关闭，读路径与 DDL 拒绝共同兜底。图表/透视表/分析/自动化等内部 `query.run` 不带写意图，因此即使保存过写 SQL 也不会被这些视图意外重放；写成功后清空客户端查询结果缓存。所有读路径限制返回行数。
 - **工作区约束**：本地数据源必须解析到当前对话工作区内；拒绝出走的符号链接。上传只写 `.kungfu-studio/uploads/`，自动化导出只写 `.kungfu-studio/exports/`。页面中的 CSV、SVG/PNG、Markdown/HTML，以及分析报告的 HTML、PDF、Word、Markdown、JSON 下载，均由浏览器在本地生成并下载到用户选择的位置，不写入工作区；PDF/Word 导出不发起网络请求。Host 不使用客户端传来的任意写入路径。
 - **密码不落盘**：数据库密码只保存在 Host 内存 Map 中；不出现在 RPC 返回值、工具结果、`studio.json`、.kungfu-studio 文件或日志中。Host 重启后需要重新输入密码。插件不需要也不保存模型 API Key。
 - **演示隔离**：demo 文档只在内存中，Host 拒绝将它写入真实工作区。
@@ -70,7 +71,7 @@
 
 ## 已知限制
 
-- 五种外部数据库驱动和查询/错误路径通过了 fake-driver 与关闭端口测试，但本次构建期间没有可用的真实 PostgreSQL/MySQL/SQL Server/Oracle/Trino 实例，因此**尚未对真实远端数据库完成端到端验证**。请用自己的实例验证认证、schema 方言和超时行为。
+- 五种外部数据库驱动和查询/错误路径通过了 fake-driver 与关闭端口测试，但本次构建期间没有可用的真实 PostgreSQL/MySQL/SQL Server/Oracle/Trino 实例，因此**尚未对真实远端数据库完成端到端验证**。请用自己的实例验证认证、schema 方言和超时行为。DuckDB 本地源已用真实 `.duckdb` 文件覆盖只读、可写、schema/约束、危险函数与工作区路由测试。
 - 外部数据库的**可修改模式**依赖账号自身写权限与驱动结果处理，本次未在真实远端实例上验证；SQLite 可写路径（持久化、只读源拒绝、写意图必需、DDL 拒绝、authorizer）已通过 3 组自动化测试，并在 DSH 中完成真实 UI 端到端验证。数据文件、Parquet、Access 是导入只读快照，**不写回原文件**。
 - Access 只支持本地 `.mdb`/`.accdb` 文件；不支持 ODBC 链接表、DSN、加密 Access、查询/窗体/VBA。Parquet/Access 首次打开会物化到 `.kungfu-studio/cache` 的 SQLite 缓存。
 - SQLite 和文件物化是同步 `node:sqlite` 调用，跑在 Host 线程。已有行数/列数/文件大小上限；非常大的导入会暂时阻塞 Host。后续应把这条路径移到 Worker。

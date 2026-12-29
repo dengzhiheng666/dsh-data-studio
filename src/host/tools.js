@@ -226,7 +226,7 @@ export function registerStudioTools(ctx, service) {
   register({
     ...toolBase(
       'data_studio_sources',
-      'Inspect, discover or add local data sources for the current KFW Data Studio workspace. Actions: list (sources and cached tables), describe (live schema + tables for one source), catalog (tables and inferred relationships across all sources), scan (data files found inside the workspace), add_local (add a CSV/TSV/JSON/JSONL/XLSX/Parquet/SQLite/Access file from inside the workspace). Remote database passwords are never accepted by this tool.',
+      'Inspect, discover or add local data sources for the current KFW Data Studio workspace. Actions: list (sources and cached tables), describe (live schema + tables for one source), catalog (tables and inferred relationships across all sources), scan (data files found inside the workspace), add_local (add a CSV/TSV/JSON/JSONL/XLSX/Parquet/SQLite/DuckDB/Access file from inside the workspace). Remote database passwords are never accepted by this tool.',
       {
         type: 'object', additionalProperties: false,
         properties: {

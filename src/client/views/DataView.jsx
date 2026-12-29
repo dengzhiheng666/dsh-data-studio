@@ -582,7 +582,7 @@ export default function DataView() {
         </div>
         <div className="kds-source-list">
           {sources.map((s) => {
-            const dotState = s.status === 'error' ? 'error' : (['sqlite', 'file', 'parquet', 'access'].includes(s.kind) ? 'ok' : 'idle')
+            const dotState = s.status === 'error' ? 'error' : (['sqlite', 'file', 'duckdb', 'parquet', 'access'].includes(s.kind) ? 'ok' : 'idle')
             return (
             <div key={s.id} className={`kds-source-block ${s.id === activeSource?.id ? 'is-active' : ''}`}>
               <button type="button" className="kds-source-row" onClick={() => selectSource(s.id)} onContextMenu={(event) => showExplorerMenu(event, { kind: 'source', sourceId: s.id })} title={s.path || s.host || s.name}>
@@ -618,7 +618,7 @@ export default function DataView() {
             <Button size="sm" kind="ghost" icon={refreshing ? undefined : 'refresh'} onClick={() => refreshSchema()} disabled={refreshing || !activeSource}>{refreshing ? <Spinner /> : null}{tr('refreshSchema')}</Button>
             <Button size="sm" kind="ghost" icon="key" onClick={() => setEditSource(activeSource)} disabled={!activeSource || demo}>{tr('reconnect')}</Button>
           </div>
-          {activeSource && !['sqlite', 'file', 'parquet', 'access'].includes(activeSource.kind) ? <div className="kds-side-hint">{tr('sourceNeedsReconnect')}</div> : null}
+          {activeSource && !['sqlite', 'file', 'duckdb', 'parquet', 'access'].includes(activeSource.kind) ? <div className="kds-side-hint">{tr('sourceNeedsReconnect')}</div> : null}
         </div>
       </aside>
 

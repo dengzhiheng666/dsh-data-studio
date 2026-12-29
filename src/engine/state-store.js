@@ -36,6 +36,10 @@ export const DB_FILE_EXTS = Object.freeze({
   ".db": "sqlite", ".sqlite": "sqlite", ".sqlite3": "sqlite", ".db3": "sqlite",
 });
 
+export const DUCKDB_FILE_EXTS = Object.freeze({
+  ".duckdb": "duckdb", ".ddb": "duckdb",
+});
+
 const SKIP_DIRS = new Set([
   ".git", "node_modules", "__pycache__", ".venv", "venv", ".kungfu-studio",
   ".checkpoints", ".checkpoints-trash", ".sessions", "dist",
@@ -525,8 +529,9 @@ export function scanDataFiles(workspaceRoot, optionsOrDepth = {}) {
       if (SKIP_FILES.has(lowerName)) continue;
       const ext = path.extname(name).toLowerCase();
       const isDb = Object.prototype.hasOwnProperty.call(DB_FILE_EXTS, ext);
+      const isDuckDb = Object.prototype.hasOwnProperty.call(DUCKDB_FILE_EXTS, ext);
       const isData = Object.prototype.hasOwnProperty.call(DATA_FILE_EXTS, ext);
-      if (!isDb && !isData) continue;
+      if (!isDb && !isDuckDb && !isData) continue;
       let stat;
       try { stat = fs.lstatSync(full); } catch { continue; }
       if (!stat.isFile() || stat.isSymbolicLink()) continue;
@@ -535,7 +540,7 @@ export function scanDataFiles(workspaceRoot, optionsOrDepth = {}) {
         relativePath: path.relative(root, full).split(path.sep).join("/"),
         path: full,
         ext: ext.slice(1),
-        kind: isDb ? "sqlite" : "file",
+        kind: isDb ? "sqlite" : isDuckDb ? "duckdb" : "file",
         size: stat.size,
         modified: stat.mtimeMs / 1000,
       });

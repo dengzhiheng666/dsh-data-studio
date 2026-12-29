@@ -74,6 +74,64 @@ test('Host service loads, tests, saves and queries a workspace-local CSV with a 
   }
 })
 
+test('Host service connects a workspace-local DuckDB file and enforces read-only then guarded write mode', async () => {
+  const { root, sessionId, service } = makeService()
+  try {
+    const file = path.join(root, 'analytics.duckdb')
+    const { DuckDBInstance } = await import('@duckdb/node-api')
+    const instance = await DuckDBInstance.create(file)
+    const connection = await instance.connect()
+    try {
+      await connection.run('CREATE TABLE items (id BIGINT PRIMARY KEY, label VARCHAR)')
+      await connection.run("INSERT INTO items VALUES (1, 'one'), (2, 'two')")
+    } finally {
+      connection.closeSync()
+      instance.closeSync()
+    }
+
+    const boot = await service.bootstrap(sessionId)
+    const desc = await service.invoke(sessionId, 'sources.test', {
+      source: { id: 'duck1', name: 'Analytics', kind: 'duckdb', path: 'analytics.duckdb' },
+    })
+    assert.equal(desc.kind, 'duckdb')
+    assert.equal(desc.dialect, 'DuckDB')
+    assert.equal(desc.tables[0].name, 'items')
+    assert.equal(desc.source.path, fs.realpathSync.native(file))
+
+    const state = boot.state
+    state.sources.push({
+      id: 'duck1', name: 'Analytics', kind: 'duckdb', path: desc.source.path, accessMode: 'readonly',
+      status: 'connected', dialect: desc.dialect, tables: desc.tables, tableCount: desc.tableCount,
+    })
+    state.queries.push({ id: 'dq1', name: 'Items', sourceId: 'duck1', sql: 'SELECT id, label FROM items ORDER BY id', history: [] })
+    state.settings = { ...state.settings, activeTab: 'sql', activeSourceId: 'duck1', activeQueryId: 'dq1' }
+    const saved = await service.invoke(sessionId, 'doc.save', { state, baseRevision: boot.revision })
+
+    const result = await service.invoke(sessionId, 'query.run', { queryId: 'dq1' })
+    assert.deepEqual(result.rows, [[1, 'one'], [2, 'two']])
+    assert.equal(result.mutated, false)
+    await assert.rejects(
+      () => service.invoke(sessionId, 'query.run', { sourceId: 'duck1', sql: "INSERT INTO items VALUES (3, 'three')", write: true }),
+      /read-only/i,
+    )
+
+    const afterRun = await service.bootstrap(sessionId)
+    const next = afterRun.state
+    next.sources[0].accessMode = 'readwrite'
+    await service.invoke(sessionId, 'doc.save', { state: next, baseRevision: afterRun.revision })
+    const write = await service.invoke(sessionId, 'query.run', {
+      sourceId: 'duck1', sql: "INSERT INTO items VALUES (3, 'three')", write: true,
+    })
+    assert.equal(write.mutated, true)
+    assert.equal(write.affectedRows, 1)
+    const after = await service.invoke(sessionId, 'query.run', { sourceId: 'duck1', sql: 'SELECT COUNT(*) FROM items' })
+    assert.deepEqual(after.rows, [[3]])
+  } finally {
+    service.dispose()
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test('demo is isolated, runs real tool actions, and its automation can execute deterministic steps', async () => {
   const { root, sessionId, service } = makeService()
   try {

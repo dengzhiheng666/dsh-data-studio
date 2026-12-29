@@ -41894,7 +41894,7 @@ var EN = {
   reportOutline: "Report outline",
   chartSettings: "Chart settings",
   sqlNoSourcesTitle: "Connect data to start querying",
-  sqlNoSourcesBody: "Add a CSV, JSON, XLSX, Parquet, SQLite file or an enterprise database. Built-in demo data is one click away.",
+  sqlNoSourcesBody: "Add a CSV, JSON, XLSX, Parquet, SQLite or DuckDB file, or connect to Oracle, PostgreSQL, MySQL, SQL Server or Trino. Built-in demo data is one click away.",
   dataNoSourcesTitle: "No data sources yet",
   dataNoSourcesBody: "Add a file or database to create a governed Data Studio workspace.",
   pivotNoQueryTitle: "Run a SQL query first",
@@ -42451,8 +42451,8 @@ var EN = {
   sourceReadwriteHint: "Allows SELECT plus one INSERT, UPDATE, DELETE or REPLACE statement at a time.",
   sourceReadonlyShort: "Read-only",
   sourceReadwriteShort: "Writable",
-  sourceWriteUnsupported: "Flat data files and imported snapshots are read-only. Writable mode is available for SQLite and live database connections.",
-  sourceWriteAccountHint: "The database account must also have write permission. DDL, ATTACH and admin statements remain blocked.",
+  sourceWriteUnsupported: "Flat data files and imported snapshots are read-only. Writable mode is available for SQLite, DuckDB and live database connections.",
+  sourceWriteAccountHint: "When the source has a database account it must also have write permission. DDL, ATTACH and admin statements remain blocked.",
   writeSuccess: "Data updated",
   writeAffected: "Affected rows: {count}",
   writeLastInsert: "Last inserted row id: {id}",
@@ -42787,7 +42787,7 @@ var ZH_ROWS = [
   ["trustCert", "\u4FE1\u4EFB\u670D\u52A1\u5668\u8BC1\u4E66"],
   ["enterpriseSecurityHint", "\u5BC6\u7801\u53EA\u4FDD\u5B58\u5728 Host \u5185\u5B58\u4E2D\uFF0C\u4E0D\u4F1A\u5199\u5165 studio.json \u6216 .kungfu-studio \u6587\u4EF6\u3002\u672C\u5730\u6E90\u6587\u4EF6\u4E0E\u81EA\u52A8\u5316\u5199\u5165\u7684\u5BFC\u51FA\u88AB\u9650\u5236\u5728\u5F53\u524D\u5BF9\u8BDD\u5DE5\u4F5C\u533A\u5185\uFF1B\u9875\u9762\u91CC\u7684 CSV\u3001SVG/PNG\u3001Markdown/HTML \u4E0B\u8F7D\u7531\u6D4F\u89C8\u5668\u4FDD\u5B58\u5230\u4F60\u9009\u62E9\u7684\u4F4D\u7F6E\u3002\u8BF7\u4E3A\u4F01\u4E1A\u6570\u636E\u5E93\u4F7F\u7528\u6700\u5C0F\u6743\u9650\u53EA\u8BFB\u8D26\u53F7\u3002"],
   ["sqlNoSourcesTitle", "\u5148\u8FDE\u63A5\u6570\u636E\uFF0C\u518D\u5F00\u59CB\u67E5\u8BE2"],
-  ["sqlNoSourcesBody", "\u6DFB\u52A0 CSV\u3001JSON\u3001XLSX\u3001Parquet\u3001SQLite \u6587\u4EF6\u6216\u4F01\u4E1A\u6570\u636E\u5E93\u3002\u4E5F\u53EF\u4EE5\u4E00\u952E\u52A0\u8F7D\u5185\u7F6E\u6F14\u793A\u6570\u636E\u3002"],
+  ["sqlNoSourcesBody", "\u6DFB\u52A0 CSV\u3001JSON\u3001XLSX\u3001Parquet\u3001SQLite \u6216 DuckDB \u6587\u4EF6\uFF0C\u6216\u8FDE\u63A5 Oracle\u3001PostgreSQL\u3001MySQL\u3001SQL Server\u3001Trino\u3002\u4E5F\u53EF\u4EE5\u4E00\u952E\u52A0\u8F7D\u5185\u7F6E\u6F14\u793A\u6570\u636E\u3002"],
   ["dataNoSourcesTitle", "\u8FD8\u6CA1\u6709\u6570\u636E\u6E90"],
   ["dataNoSourcesBody", "\u6DFB\u52A0\u6587\u4EF6\u6216\u6570\u636E\u5E93\uFF0C\u521B\u5EFA\u53D7\u6CBB\u7406\u7684 Data Studio \u5DE5\u4F5C\u533A\u3002"],
   ["loadDemo", "\u52A0\u8F7D\u6F14\u793A"],
@@ -43381,8 +43381,8 @@ var ZH_ROWS = [
   ["sourceReadwriteHint", "\u5141\u8BB8 SELECT\uFF0C\u4EE5\u53CA\u6BCF\u6B21\u4E00\u6761 INSERT\u3001UPDATE\u3001DELETE \u6216 REPLACE\u3002"],
   ["sourceReadonlyShort", "\u53EA\u8BFB"],
   ["sourceReadwriteShort", "\u53EF\u5199"],
-  ["sourceWriteUnsupported", "\u6570\u636E\u6587\u4EF6\u548C\u5BFC\u5165\u5FEB\u7167\u4EC5\u652F\u6301\u53EA\u8BFB\uFF1B\u53EF\u4FEE\u6539\u6A21\u5F0F\u9002\u7528\u4E8E SQLite \u4E0E\u5B9E\u65F6\u6570\u636E\u5E93\u8FDE\u63A5\u3002"],
-  ["sourceWriteAccountHint", "\u6570\u636E\u5E93\u8D26\u53F7\u672C\u8EAB\u4E5F\u5FC5\u987B\u5177\u5907\u5199\u6743\u9650\uFF1BDDL\u3001ATTACH \u4E0E\u7BA1\u7406\u8BED\u53E5\u4ECD\u88AB\u62E6\u622A\u3002"],
+  ["sourceWriteUnsupported", "\u6570\u636E\u6587\u4EF6\u548C\u5BFC\u5165\u5FEB\u7167\u4EC5\u652F\u6301\u53EA\u8BFB\uFF1B\u53EF\u4FEE\u6539\u6A21\u5F0F\u9002\u7528\u4E8E SQLite\u3001DuckDB \u4E0E\u5B9E\u65F6\u6570\u636E\u5E93\u8FDE\u63A5\u3002"],
+  ["sourceWriteAccountHint", "\u82E5\u6570\u636E\u6E90\u4F7F\u7528\u6570\u636E\u5E93\u8D26\u53F7\uFF0C\u8BE5\u8D26\u53F7\u4E5F\u5FC5\u987B\u5177\u5907\u5199\u6743\u9650\uFF1BDDL\u3001ATTACH \u4E0E\u7BA1\u7406\u8BED\u53E5\u4ECD\u88AB\u62E6\u622A\u3002"],
   ["writeSuccess", "\u6570\u636E\u5DF2\u66F4\u65B0"],
   ["writeAffected", "\u5F71\u54CD\u884C\u6570\uFF1A{count}"],
   ["writeLastInsert", "\u6700\u540E\u63D2\u5165\u884C ID\uFF1A{id}"],
@@ -45442,6 +45442,7 @@ function buildCellIdentity(columns, values, tableColumns) {
 // src/shared/access.js
 var READ_WRITE_KINDS = Object.freeze(/* @__PURE__ */ new Set([
   "sqlite",
+  "duckdb",
   "postgres",
   "mysql",
   "sqlserver",
@@ -48880,12 +48881,17 @@ var SQL_DOLLAR_TAG = /^\$[A-Za-z_][A-Za-z0-9_]*\$|^\$\$/;
 var SQL_PRAGMA_RE = /^PRAGMA\s+(?:[A-Za-z_][A-Za-z0-9_]*\s*\.\s*)?([A-Za-z_][A-Za-z0-9_]*)/i;
 var SQL_LOCKING_RE = /\bFOR\s+(?:NO\s+KEY\s+)?UPDATE\b/i;
 var SQL_REPLACE_INTO_RE = /\bREPLACE\s+INTO\b/i;
+var SQL_DUCKDB_BLOCKED_FUNCTION = new RegExp(
+  "\\b(query|query_table|glob|getenv|read_[a-z0-9_]+|parquet_[a-z0-9_]+|csv_[a-z0-9_]+|json_[a-z0-9_]+|sqlite_[a-z0-9_]+|postgres_scan|mysql_scan|iceberg_[a-z0-9_]+|delta_scan|st_read[a-z0-9_]*)\\s*\\(",
+  "i"
+);
 function validationError(message) {
   return new StudioError(message, { kind: "validation" });
 }
 function scanSql(sql2, options = {}) {
   const dialectKey = String(options && typeof options === "object" ? options.dialect : options || "sqlite").trim().toLowerCase();
   const isMysql = dialectKey.includes("mysql") || dialectKey.includes("maria");
+  const keepQuotedIdentifiers = Boolean(options && typeof options === "object" && options.keepQuotedIdentifiers === true);
   const text4 = String(sql2 ?? "");
   const out = [];
   let index2 = 0;
@@ -48938,14 +48944,14 @@ function scanSql(sql2, options = {}) {
         cursor += 1;
       }
       if (!closed) return unterminated("quoted identifier");
-      out.push(" ");
+      out.push(keepQuotedIdentifiers ? text4.slice(index2, cursor) : " ");
       index2 = cursor;
       continue;
     }
     if (char === "[") {
       const cursor = text4.indexOf("]", index2 + 1);
       if (cursor < 0) return unterminated("bracketed identifier");
-      out.push(" ");
+      out.push(keepQuotedIdentifiers ? text4.slice(index2, cursor + 1) : " ");
       index2 = cursor + 1;
       continue;
     }
@@ -48997,6 +49003,18 @@ function normalizeOptions(options) {
   if (!options || typeof options !== "object") return { dialect: "sqlite" };
   return { dialect: options.dialect ?? "sqlite" };
 }
+function assertDuckDbFunctionSurface(sql2, dialectKey) {
+  if (dialectKey !== "duckdb") return;
+  const scanned = scanSql(sql2, { dialect: dialectKey, keepQuotedIdentifiers: true });
+  if (scanned.error) return;
+  const code2 = scanned.code.replace(/["`]/g, "");
+  const match = SQL_DUCKDB_BLOCKED_FUNCTION.exec(code2);
+  if (match) {
+    throw validationError(
+      `The DuckDB function ${match[1]} is disabled in Data Studio because it can access files, the network or arbitrary SQL.`
+    );
+  }
+}
 function validateReadSql(sql2, options = {}) {
   const { dialect: dialect2 } = normalizeOptions(options);
   const stmt = String(sql2 ?? "").trim();
@@ -49004,6 +49022,7 @@ function validateReadSql(sql2, options = {}) {
   const dialectKey = String(dialect2 || "sqlite").trim().toLowerCase();
   const { code: code2, error: scanError } = scanSql(stmt, { dialect: dialectKey });
   if (scanError) throw validationError(scanError);
+  assertDuckDbFunctionSurface(stmt, dialectKey);
   for (let position = 0; position < code2.length; position += 1) {
     if (code2[position] === ";" && code2.slice(position + 1).trim()) {
       throw validationError("Run one statement at a time. Write operations are disabled in Data Studio.");
@@ -49082,6 +49101,7 @@ function validateWritableSql(sql2, options = {}) {
   const dialectKey = String(dialect2 || "sqlite").trim().toLowerCase();
   const { code: code2, error: scanError } = scanSql(stmt, { dialect: dialectKey });
   if (scanError) throw validationError(scanError);
+  assertDuckDbFunctionSurface(stmt, dialectKey);
   for (let position = 0; position < code2.length; position += 1) {
     if (code2[position] === ";" && code2.slice(position + 1).trim()) {
       throw validationError("Run one statement at a time.");
@@ -73547,6 +73567,7 @@ var DIALECTS = {
   file: SQLite,
   parquet: SQLite,
   access: SQLite,
+  duckdb: PostgreSQL,
   postgres: PostgreSQL,
   mysql: MySQL,
   sqlserver: MSSQL,
@@ -73925,7 +73946,7 @@ function SqlEditor({ value, onChange, onRun, onReferenceSelection, source, disab
   }
   const kind = String(source?.kind || "sqlite").toLowerCase();
   const dialect2 = DIALECTS[kind] || SQLite;
-  const dialectLabel = source?.dialect || { sqlite: "SQLite", file: "SQLite", parquet: "Parquet \u2192 SQLite", access: "Access \u2192 SQLite", postgres: "PostgreSQL", mysql: "MySQL", sqlserver: "SQL Server", oracle: "Oracle", trino: "Trino" }[kind] || kind;
+  const dialectLabel = source?.dialect || { sqlite: "SQLite", file: "SQLite", duckdb: "DuckDB", parquet: "Parquet \u2192 SQLite", access: "Access \u2192 SQLite", postgres: "PostgreSQL", mysql: "MySQL", sqlserver: "SQL Server", oracle: "Oracle", trino: "Trino" }[kind] || kind;
   const dialectKey = kind;
   (0, import_react7.useEffect)(() => {
     const container = containerRef.current;
@@ -75044,6 +75065,7 @@ var import_jsx_runtime9 = require("react/jsx-runtime");
 var KINDS = [
   ["file", "Data file (CSV, TSV, TXT, JSON, XLSX)"],
   ["sqlite", "SQLite"],
+  ["duckdb", "DuckDB (.duckdb / .ddb)"],
   ["parquet", "Parquet"],
   ["access", "Access (.mdb / .accdb)"],
   ["postgres", "PostgreSQL"],
@@ -75052,9 +75074,9 @@ var KINDS = [
   ["oracle", "Oracle"],
   ["trino", "Trino"]
 ];
-var LOCAL = /* @__PURE__ */ new Set(["file", "sqlite", "parquet", "access"]);
+var LOCAL = /* @__PURE__ */ new Set(["file", "sqlite", "duckdb", "parquet", "access"]);
 var DEFAULT_PORTS = { postgres: 5432, mysql: 3306, sqlserver: 1433, oracle: 1521, trino: 8080 };
-var EXT_KIND = { ".csv": "file", ".tsv": "file", ".txt": "file", ".json": "file", ".jsonl": "file", ".xlsx": "file", ".xlsm": "file", ".db": "sqlite", ".sqlite": "sqlite", ".sqlite3": "sqlite", ".parquet": "parquet", ".mdb": "access", ".accdb": "access" };
+var EXT_KIND = { ".csv": "file", ".tsv": "file", ".txt": "file", ".json": "file", ".jsonl": "file", ".xlsx": "file", ".xlsm": "file", ".db": "sqlite", ".sqlite": "sqlite", ".sqlite3": "sqlite", ".duckdb": "duckdb", ".ddb": "duckdb", ".parquet": "parquet", ".mdb": "access", ".accdb": "access" };
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -75301,7 +75323,7 @@ function SourceDialog({ onClose, initialSource = null }) {
               ] }, file.path)) })
             ] }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "kds-form-hint", children: tr2("noWorkspaceFiles") })
           ] }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "kds-upload-box", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("input", { ref: fileRef, type: "file", onChange: upload, style: { display: "none" }, accept: ".csv,.tsv,.txt,.json,.jsonl,.xlsx,.xlsm,.parquet,.db,.sqlite,.sqlite3,.mdb,.accdb" }),
+            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("input", { ref: fileRef, type: "file", onChange: upload, style: { display: "none" }, accept: ".csv,.tsv,.txt,.json,.jsonl,.xlsx,.xlsm,.parquet,.db,.sqlite,.sqlite3,.duckdb,.ddb,.mdb,.accdb" }),
             /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { icon: "upload", onClick: () => fileRef.current?.click(), disabled: uploading, children: uploading ? tr2("uploading") : tr2("chooseFile") }),
             /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { children: tr2("uploadHint") })
           ] }),
@@ -76785,7 +76807,7 @@ FROM ${tableRef(source, table)};`, tr2("ctxQueryNameCount", { column }), true) }
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "kds-source-list", children: [
         sources.map((s3) => {
-          const dotState = s3.status === "error" ? "error" : ["sqlite", "file", "parquet", "access"].includes(s3.kind) ? "ok" : "idle";
+          const dotState = s3.status === "error" ? "error" : ["sqlite", "file", "duckdb", "parquet", "access"].includes(s3.kind) ? "ok" : "idle";
           return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: `kds-source-block ${s3.id === activeSource?.id ? "is-active" : ""}`, children: [
             /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("button", { type: "button", className: "kds-source-row", onClick: () => selectSource(s3.id), onContextMenu: (event) => showExplorerMenu(event, { kind: "source", sourceId: s3.id }), title: s3.path || s3.host || s3.name, children: [
               /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: `kds-dot kds-dot-${dotState}` }),
@@ -76856,7 +76878,7 @@ FROM ${tableRef(source, table)};`, tr2("ctxQueryNameCount", { column }), true) }
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { size: "sm", kind: "ghost", icon: "key", onClick: () => setEditSource(activeSource), disabled: !activeSource || demo, children: tr2("reconnect") })
         ] }),
-        activeSource && !["sqlite", "file", "parquet", "access"].includes(activeSource.kind) ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "kds-side-hint", children: tr2("sourceNeedsReconnect") }) : null
+        activeSource && !["sqlite", "file", "duckdb", "parquet", "access"].includes(activeSource.kind) ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "kds-side-hint", children: tr2("sourceNeedsReconnect") }) : null
       ] })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "kds-data-main", children: [

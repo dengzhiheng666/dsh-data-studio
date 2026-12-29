@@ -26,6 +26,7 @@ const EXTERNAL_DIALECTS = {
 export function dialectForSource(source) {
   const kind = String(source?.kind || 'file').toLowerCase()
   if (['file', 'sqlite', 'parquet', 'access'].includes(kind)) return 'sqlite'
+  if (kind === 'duckdb') return 'duckdb'
   return EXTERNAL_DIALECTS[kind] ?? kind
 }
 
@@ -147,7 +148,7 @@ function normalizeDescription(raw, source, started) {
     truncated: raw?.truncated === true,
     warnings: Array.isArray(raw?.warnings) ? raw.warnings : (raw?.warning ? [raw.warning] : []),
     latencyMs: raw?.latencyMs ?? raw?.elapsedMs ?? Math.max(0, Math.round(performance.now() - started)),
-    filePath: raw?.filePath ?? (['file', 'sqlite', 'parquet', 'access'].includes(String(source.kind || '').toLowerCase()) ? source.path : undefined),
+    filePath: raw?.filePath ?? (['file', 'sqlite', 'duckdb', 'parquet', 'access'].includes(String(source.kind || '').toLowerCase()) ? source.path : undefined),
     ...(raw?.parser ? { parser: raw.parser } : {}),
   }
 }
@@ -168,6 +169,11 @@ export async function describeSourceForHost(source, options = {}) {
     const effective = await readableSourceForLocal(rootSource, root)
     const described = describeSource(effective)
     return normalizeDescription({ ...described, kind, dialect: kind === 'parquet' ? 'Parquet (SQLite cache)' : 'Access (SQLite cache)' }, rootSource, started)
+  }
+  if (kind === 'duckdb') {
+    const mod = await import('../engine/duckdb.js')
+    const described = await mod.describeDuckDbSource(rootSource, { signal: options.signal })
+    return normalizeDescription(described, rootSource, started)
   }
   if (isExternal(kind)) {
     const mod = await import('../engine/connectors.js')
@@ -191,6 +197,10 @@ export async function querySourceForHost(source, sql, options = {}) {
   if (kind === 'parquet' || kind === 'access') {
     const effective = await readableSourceForLocal(source, root)
     return runSqliteQuery(effective, sql, { limit })
+  }
+  if (kind === 'duckdb') {
+    const mod = await import('../engine/duckdb.js')
+    return mod.runDuckDbQuery(source, sql, { limit, signal: options.signal, allowWrite: options.allowWrite === true })
   }
   if (isExternal(kind)) {
     const mod = await import('../engine/connectors.js')

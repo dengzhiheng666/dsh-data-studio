@@ -1,20 +1,20 @@
-<svg width="113.3" height="20" viewBox="0 0 1133 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="tests: 210 passing">
-  <title>tests: 210 passing</title>
-  <linearGradient id="IoXfj" x2="0" y2="100%">
+<svg width="113.3" height="20" viewBox="0 0 1133 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="tests: 218 passing">
+  <title>tests: 218 passing</title>
+  <linearGradient id="rfQgD" x2="0" y2="100%">
     <stop offset="0" stop-opacity=".1" stop-color="#EEE"/>
     <stop offset="1" stop-opacity=".1"/>
   </linearGradient>
-  <mask id="UkvUF"><rect width="1133" height="200" rx="30" fill="#FFF"/></mask>
-  <g mask="url(#UkvUF)">
+  <mask id="ZovSH"><rect width="1133" height="200" rx="30" fill="#FFF"/></mask>
+  <g mask="url(#ZovSH)">
     <rect width="366" height="200" fill="#555"/>
     <rect width="767" height="200" fill="#16A34A" x="366"/>
-    <rect width="1133" height="200" fill="url(#IoXfj)"/>
+    <rect width="1133" height="200" fill="url(#rfQgD)"/>
   </g>
   <g aria-hidden="true" text-anchor="start" font-family="Verdana,DejaVu Sans,sans-serif" font-size="110">
     <text x="60" y="148" textLength="266" fill="#000" opacity="0.25">tests</text>
     <text x="50" y="138" textLength="266" fill="#fff">tests</text>
-    <text x="421" y="148" textLength="667" fill="#000" opacity="0.25">210 passing</text>
-    <text x="411" y="138" textLength="667" fill="#fff">210 passing</text>
+    <text x="421" y="148" textLength="667" fill="#000" opacity="0.25">218 passing</text>
+    <text x="411" y="138" textLength="667" fill="#fff">218 passing</text>
   </g>
   
 </svg>
