@@ -1,20 +1,20 @@
-<svg width="103.4" height="20" viewBox="0 0 1034 200" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="npm: v0.3.1">
-  <title>npm: v0.3.1</title>
-  <linearGradient id="DyUSH" x2="0" y2="100%">
+<svg width="103.4" height="20" viewBox="0 0 1034 200" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="npm: v0.4.0">
+  <title>npm: v0.4.0</title>
+  <linearGradient id="BoNPc" x2="0" y2="100%">
     <stop offset="0" stop-opacity=".1" stop-color="#EEE"/>
     <stop offset="1" stop-opacity=".1"/>
   </linearGradient>
-  <mask id="uvfqS"><rect width="1034" height="200" rx="30" fill="#FFF"/></mask>
-  <g mask="url(#uvfqS)">
+  <mask id="ljROH"><rect width="1034" height="200" rx="30" fill="#FFF"/></mask>
+  <g mask="url(#ljROH)">
     <rect width="579" height="200" fill="#555"/>
     <rect width="455" height="200" fill="#CB3837" x="579"/>
-    <rect width="1034" height="200" fill="url(#DyUSH)"/>
+    <rect width="1034" height="200" fill="url(#BoNPc)"/>
   </g>
   <g aria-hidden="true" text-anchor="start" font-family="Verdana,DejaVu Sans,sans-serif" font-size="110">
     <text x="290" y="148" textLength="249" fill="#000" opacity="0.25">npm</text>
     <text x="280" y="138" textLength="249" fill="#fff">npm</text>
-    <text x="634" y="148" textLength="355" fill="#000" opacity="0.25">v0.3.1</text>
-    <text x="624" y="138" textLength="355" fill="#fff">v0.3.1</text>
+    <text x="634" y="148" textLength="355" fill="#000" opacity="0.25">v0.4.0</text>
+    <text x="624" y="138" textLength="355" fill="#fff">v0.4.0</text>
   </g>
   <image x="40" y="35" width="200" height="130" xlink:href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDUgMjQgMTIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgNy4zMzR2OGg2LjY2NnYxLjMzMkgxMnYtMS4zMzJoMTJ2LThIMHptNi42NjYgNi42NjRINS4zMzR2LTRIMy45OTl2NEgxLjMzNVY4LjY2N2g1LjMzMXY1LjMzMXptNCAwdjEuMzM2SDguMDAxVjguNjY3aDUuMzM0djUuMzMyaC0yLjY2OXYtLjAwMXptMTIuMDAxIDBoLTEuMzN2LTRoLTEuMzM2djRoLTEuMzM1di00aC0xLjMzdjRoLTIuNjcxVjguNjY3aDguMDAydjUuMzMxek0xMC42NjUgMTBIMTJ2Mi42NjdoLTEuMzM1VjEweiIvPjwvc3ZnPgo="/>
 </svg>
