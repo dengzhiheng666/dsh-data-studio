@@ -1,6 +1,6 @@
 {
   "name": "dsh-data-studio",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "type": "module",
   "description": "A native Data Studio for DeepSeek Harness: a schema-aware SQL editor, Oracle/DuckDB/PostgreSQL/MySQL/SQL Server/Trino/SQLite connections, pivot tables, 20 chart types, dashboards, reports and a citation-backed knowledge base beside your AI agent.",
   "license": "Apache-2.0",
